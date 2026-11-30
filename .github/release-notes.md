@@ -1,6 +1,13 @@
-**Mischpult 4.8** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 4.9** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 4.9 – Stream Deck
+- Eigenes **Plugin für die Stream-Deck-Software** von Elgato: Unter OPTIONEN → Fenster & Verbindungen **„Stream Deck“** einschalten, dann **„Plugin installieren …“** – in der Stream-Deck-Software erscheint die Gruppe „Mischpult“.
+- Tasten für **MUTE**, **SOLO**, **Lautstärke** (Taste oder **Drehregler beim Stream Deck +**), **Szene**, **DUCKING**, **Aufnahme**, **Mute-Gruppe**, **ALLE STUMM** und **Musik** – die Tasten zeigen live, was gerade an ist.
+- Läuft nur auf diesem PC (127.0.0.1), keine Firewall-Freigabe. Stream-Deck-Software ab 6.5.
+
+![Stream Deck](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/streamdeck.png)
 
 ### Neu in 4.8 – mehr fürs Studio-Pult
 Sechs neue Schalter unter OPTIONEN → Fenster & Verbindungen → Fernbedienung, alle zuerst aus (im Studio-Fenster am PC ist alles dabei):
@@ -11,8 +18,6 @@ Sechs neue Schalter unter OPTIONEN → Fenster & Verbindungen → Fernbedienung,
 - **Name und Farbe am Handy** – EDIT → KANAL.
 - **Lautheit am Handy** – LUFS (Momentan, Kurzzeit, Integriert) mit Zielwert in PEGEL.
 - Im Fenster „Fernbedienung“: Hinweis für Chrome auf Android („Geräte in der Nähe“ erlauben).
-
-![Spektrum hinter der EQ-Kurve](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/studio-rta.png)
 
 ### Neu in 4.7 – Studio-Fenster am PC
 - Die **Studio-Ansicht** (MIX, EDIT mit EQ-Kurve, PEGEL, Szenen, DUCKING, Musik-Tasten) als **eigenes Fenster hier am PC** – ohne Handy und auch, wenn die Fernbedienung aus ist.

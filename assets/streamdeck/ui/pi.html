@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mischpult</title>
+<style>
+  html, body { margin: 0; background: #2d2d2d; color: #d8d8d8; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+  .wrap { padding: 10px 14px 14px 0; }
+  .item { display: flex; align-items: center; min-height: 32px; margin: 0 0 6px; }
+  .item[hidden] { display: none; }
+  .item label { width: 106px; flex: none; text-align: right; padding-right: 12px; color: #9a9a9a; font-size: 12px; }
+  select { flex: 1; min-width: 0; height: 28px; background: #3d3d3d; color: #e6e6e6; border: 1px solid #4c4c4c; border-radius: 3px; padding: 0 6px; font: inherit; }
+  select:focus { outline: 1px solid #ffb347; }
+  .msg { margin: 8px 0 0 106px; padding: 8px 10px; border-radius: 4px; font-size: 12px; line-height: 1.45; }
+  .msg.err { background: #4a2a12; color: #ffd38a; }
+  .msg.ok { color: #7d7d7d; padding-top: 2px; }
+  .msg[hidden] { display: none; }
+  b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="item" id="r-id"><label for="id">Kanal</label><select id="id"></select></div>
+  <div class="item" id="r-dir"><label for="dir">Taste</label><select id="dir"><option value="up">lauter</option><option value="down">leiser</option></select></div>
+  <div class="item" id="r-step"><label for="step">Schritt (Taste)</label><select id="step"></select></div>
+  <div class="item" id="r-estep"><label for="estep">Schritt (Drehen)</label><select id="estep"></select></div>
+  <div class="item" id="r-scene"><label for="scene">Szene</label><select id="scene"></select></div>
+  <div class="item" id="r-mg"><label for="mg">Mute-Gruppe</label><select id="mg"></select></div>
+  <div class="msg" id="msg" hidden></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var ws = null, uuid = '', action = '', kind = '', settings = {};
+  var $ = function (id) { return document.getElementById(id); };
+  var SHOW = { mute: ['id'], solo: ['id'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'] };
+
+  function save() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings })); }
+  function ask() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action: action, context: uuid, payload: { req: 'lists' } })); }
+  function opt(sel, value, text) { var o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); return o; }
+  function fill(sel, items, key, empty) {
+    var cur = settings[key] === undefined || settings[key] === null ? '' : String(settings[key]);
+    sel.innerHTML = '';
+    opt(sel, '', empty);
+    var found = false;
+    items.forEach(function (it) { opt(sel, it[0], it[1]); if (String(it[0]) === cur) found = true; });
+    if (cur && !found) opt(sel, cur, '(nicht mehr da)');
+    sel.value = cur;
+  }
+  function steps() {
+    var cur = $('id').value, out = cur === 'master' || cur.indexOf('out:') === 0;
+    return out ? [['1', '1 %'], ['2', '2 %'], ['5', '5 %'], ['10', '10 %']] : [['0.5', '0,5 dB'], ['1', '1 dB'], ['2', '2 dB'], ['3', '3 dB'], ['5', '5 dB']];
+  }
+  function fillSteps() {
+    var out = $('id').value === 'master' || $('id').value.indexOf('out:') === 0;
+    fill($('step'), steps(), 'step', out ? 'Standard (5 %)' : 'Standard (2 dB)');
+    fill($('estep'), steps(), 'estep', out ? 'Standard (2 %)' : 'Standard (1 dB)');
+  }
+  function lists(p) {
+    var rows = (p.rows || []).map(function (r) { return [r.id, (r.kind === 'grp' ? 'Gruppe: ' : r.kind === 'out' ? 'Ausgang: ' : '') + r.name, r.kind]; });
+    if (kind === 'solo') rows = rows.filter(function (r) { return r[2] === 'ch'; });
+    fill($('id'), rows, 'id', '– Kanal wählen –');
+    fill($('scene'), (p.scenes || []).map(function (s) { return [s.id, s.name]; }), 'scene', '– Szene wählen –');
+    fill($('mg'), (p.mg || []).map(function (g) { return [String(g.i), g.n]; }), 'mg', (p.mg || []).length ? '– Gruppe wählen –' : 'keine Mute-Gruppen');
+    if (settings.dir) $('dir').value = settings.dir;
+    fillSteps();
+    var m = $('msg');
+    if (!p.ok) {
+      m.className = 'msg err'; m.hidden = false;
+      m.innerHTML = p.status === 'nocfg'
+        ? 'Das Mischpult antwortet nicht. Im Mischpult unter <b>OPTIONEN → Fenster &amp; Verbindungen</b> den Schalter <b>„Stream Deck“</b> einschalten.'
+        : p.status === 'auth' ? 'Der Zugangscode passt nicht mehr. Im Mischpult den Schalter <b>„Stream Deck“</b> einmal aus- und wieder einschalten.'
+        : 'Das Mischpult läuft gerade nicht. Bitte das Mischpult starten.';
+    } else if (kind === 'mutegroup' && !(p.mg || []).length) {
+      m.className = 'msg err'; m.hidden = false;
+      m.innerHTML = 'Noch keine Mute-Gruppen. Im Mischpult unter <b>OPTIONEN</b> Mute-Gruppen einrichten.';
+    } else { m.className = 'msg ok'; m.hidden = false; m.textContent = 'Verbunden mit Mischpult ' + (p.ver || ''); }
+  }
+  ['id', 'dir', 'step', 'estep', 'scene', 'mg'].forEach(function (k) {
+    $(k).addEventListener('change', function () {
+      var v = $(k).value;
+      if (v === '') delete settings[k]; else settings[k] = v;
+      if (k === 'id') { delete settings.step; delete settings.estep; fillSteps(); }
+      save();
+    });
+  });
+
+  // Stream Deck ruft diese Funktion auf, sobald die Seite geladen ist
+  window.connectElgatoStreamDeckSocket = function (port, inUuid, registerEvent, info, actionInfo) {
+    uuid = inUuid;
+    try {
+      var ai = typeof actionInfo === 'string' ? JSON.parse(actionInfo) : actionInfo;
+      action = ai.action || ''; settings = (ai.payload && ai.payload.settings) || {};
+    } catch (e) {}
+    kind = action.replace('com.d3rjan.mischpult.', '');
+    ['id', 'dir', 'step', 'estep', 'scene', 'mg'].forEach(function (k) { $('r-' + k).hidden = (SHOW[kind] || []).indexOf(k) < 0; });
+    if (!SHOW[kind]) { var m = $('msg'); m.className = 'msg ok'; m.hidden = false; m.textContent = 'Hier gibt es nichts einzustellen.'; }
+    ws = new WebSocket('ws://127.0.0.1:' + port);
+    ws.onopen = function () { ws.send(JSON.stringify({ event: registerEvent, uuid: uuid })); ask(); };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.event === 'sendToPropertyInspector' && m.payload) lists(m.payload);
+      if (m.event === 'didReceiveSettings' && m.payload) { settings = m.payload.settings || {}; }
+    };
+  };
+})();
+</script>
+</body>
+</html>

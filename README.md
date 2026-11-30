@@ -57,10 +57,23 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - Bewegte Hintergründe (z. B. Gewitter, das zum Bass blitzt), Wände hinter dem Pult, Deko wie der Plattenspieler mit dem Album-Cover, Pultlampe, RGB-Welle, spiegelnder Tisch – alles einzeln abschaltbar
 
 **Bedienung**
+- **Stream Deck**: eigene Tasten fürs Mischpult – MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik
 - **Fernbedienung vom Handy**: Handy, Tablet oder ein anderer PC im selben WLAN regeln das Pult im Browser – ohne App, Verbinden per QR-Code. Auf dem Tablet sieht sie aus wie ein großes Digitalpult, mit EQ-Kurve, PAN, SOLO, COMP und Musik-Tasten
 - Tastenkürzel, die überall funktionieren – auch im Spiel
 - MIDI-Controller, Xbox-Controller, Mini-Ansicht, Overlay, Desktop-Widget
 - Einstellungsfenster mit Suche (Strg+F) und Übersicht „Was ist eingeschaltet“
+
+## Stream Deck
+
+Das Mischpult hat ein eigenes Plugin für die **Stream-Deck-Software von Elgato** (neu in 4.9). Unter **OPTIONEN → Fenster & Verbindungen → „Stream Deck“** einschalten und **„Plugin installieren …“** klicken – in der Stream-Deck-Software erscheint die Gruppe **„Mischpult“** mit diesen Tasten:
+
+- **MUTE** und **SOLO** für Kanäle, Gruppen und Ausgänge – die Taste zeigt, ob es an ist
+- **Lautstärke** – Taste lauter/leiser oder **Drehregler beim Stream Deck +** (drehen = Lautstärke, drücken = MUTE, Name, Wert und Balken auf dem Display)
+- **Szene**, **DUCKING** (mit „wer löst aus“), **Aufnahme** (mit laufender Zeit), **Mute-Gruppe**, **ALLE STUMM**, **Musik** (zurück, Play/Pause, weiter)
+
+Läuft nur auf diesem PC (127.0.0.1), braucht die Stream-Deck-Software ab 6.5.
+
+![Stream Deck](bilder/streamdeck.png)
 
 ## Fernbedienung vom Handy
 
@@ -205,6 +218,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **4.9** | Stream Deck: eigenes Plugin – MUTE, SOLO, Lautstärke (auch Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM, Musik; Tasten zeigen den Zustand |
 | **4.8** | Studio-Pult: Aufnahme, Spektrum (RTA) im EQ, Mute-Gruppen, Szenen speichern, Name und Farbe, Lautheit (LUFS) – je ein Schalter · Chrome-Hinweis im Fenster „Fernbedienung“ |
 | **4.7** | Studio-Fenster am PC: die Studio-Ansicht als eigenes Fenster – ohne Handy, auch wenn die Fernbedienung aus ist, nur auf diesem PC |
 | **4.6** | Studio-Ansicht fürs Tablet: MIX mit Kanalzügen und Master, EDIT mit EQ-Kurve zum Ziehen, DYN (COMP, AUTO), APPS und STREAM-Anteil, PEGEL-Übersicht, Ebenen, Szenen, DUCKING, ALLE STUMM, Musik-Tasten |

@@ -25,6 +25,7 @@ namespace Mischpult.UI
             "DuckWhoOn", "DuckHoldKeyOn", "DuckPresetsOn", "DuckWhenOn", "AppProfilesOn", "ChanTimerOn", "SysQuietGameOn", "BatteryOn",   // 4.3
             "RemoteOn",   // 4.4
             "StudioWinOn", "RemoteRecOn", "RemoteRtaOn", "RemoteMuteGrpOn", "RemoteSceneSaveOn", "RemoteEditOn", "RemoteLufsOn",   // 4.7, 4.8
+            "StreamDeckOn",   // 4.9
         };
 
         private void ApplyLook420(MixerSettings s, bool demo)

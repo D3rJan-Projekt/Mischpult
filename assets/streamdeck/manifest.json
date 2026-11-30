@@ -1,0 +1,275 @@
+{
+  "Name": "Mischpult",
+  "Version": "4.9.0.0",
+  "Author": "D3r_Jan",
+  "Description": "Steuert das Mischpult (App-Audio-Mixer für Windows) vom Stream Deck: MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik, Mute-Gruppen und ALLE STUMM.",
+  "UUID": "com.d3rjan.mischpult",
+  "Icon": "imgs/plugin",
+  "Category": "Mischpult",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/pi.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "disabled"
+  },
+  "URL": "https://github.com/D3rJan-Projekt/Mischpult",
+  "Actions": [
+    {
+      "UUID": "com.d3rjan.mischpult.mute",
+      "Name": "Kanal stumm (MUTE)",
+      "Icon": "imgs/act-mute",
+      "Tooltip": "Schaltet einen Kanal, eine Gruppe oder einen Ausgang stumm – die Taste zeigt, ob er stumm ist.",
+      "States": [
+        {
+          "Image": "imgs/key-mute-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-mute-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.volume",
+      "Name": "Lautstärke",
+      "Icon": "imgs/act-vol",
+      "Tooltip": "Taste: lauter oder leiser in Schritten. Drehregler (Stream Deck +): drehen = Lautstärke, drücken = MUTE.",
+      "States": [
+        {
+          "Image": "imgs/key-vol",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "imgs/enc-vol",
+        "TriggerDescription": {
+          "Rotate": "Lauter / leiser",
+          "Push": "MUTE an/aus",
+          "Touch": "MUTE an/aus"
+        }
+      }
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.solo",
+      "Name": "SOLO",
+      "Icon": "imgs/act-solo",
+      "Tooltip": "Nur diesen Kanal hören (SOLO an/aus).",
+      "States": [
+        {
+          "Image": "imgs/key-solo-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-solo-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.scene",
+      "Name": "Szene",
+      "Icon": "imgs/act-scene",
+      "Tooltip": "Ruft eine Szene ab – die Taste leuchtet, solange die Szene aktiv ist.",
+      "States": [
+        {
+          "Image": "imgs/key-scene-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-scene-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.duck",
+      "Name": "DUCKING",
+      "Icon": "imgs/act-duck",
+      "Tooltip": "DUCKING an/aus – die Taste zeigt, wer gerade auslöst.",
+      "States": [
+        {
+          "Image": "imgs/key-duck-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-duck-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.rec",
+      "Name": "Aufnahme",
+      "Icon": "imgs/act-rec",
+      "Tooltip": "Startet und stoppt die Aufnahme am PC – mit laufender Zeit.",
+      "States": [
+        {
+          "Image": "imgs/key-rec-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-rec-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.mutegroup",
+      "Name": "Mute-Gruppe",
+      "Icon": "imgs/act-mg",
+      "Tooltip": "Schaltet eine Mute-Gruppe stumm (Mute-Gruppen im Mischpult unter OPTIONEN einrichten).",
+      "States": [
+        {
+          "Image": "imgs/key-mg-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-mg-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.muteall",
+      "Name": "ALLE STUMM",
+      "Icon": "imgs/act-muteall",
+      "Tooltip": "Alle Kanäle stumm – nochmal drücken: wieder wie vorher.",
+      "States": [
+        {
+          "Image": "imgs/key-muteall-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-muteall-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.play",
+      "Name": "Musik: Play / Pause",
+      "Icon": "imgs/act-play",
+      "Tooltip": "Play / Pause für die Musik am PC.",
+      "States": [
+        {
+          "Image": "imgs/key-play",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.next",
+      "Name": "Musik: Nächster Titel",
+      "Icon": "imgs/act-next",
+      "Tooltip": "Nächster Titel.",
+      "States": [
+        {
+          "Image": "imgs/key-next",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.prev",
+      "Name": "Musik: Vorheriger Titel",
+      "Icon": "imgs/act-prev",
+      "Tooltip": "Vorheriger Titel.",
+      "States": [
+        {
+          "Image": "imgs/key-prev",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    }
+  ]
+}

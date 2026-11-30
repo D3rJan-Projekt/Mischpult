@@ -29,7 +29,7 @@ namespace Mischpult.UI
 
         private void TickStudio470(double now)
         {
-            if (!_settings.StudioWinOn) { if (_studio470 != null) StopStudio470(); return; }
+            if (!LocalApiOn490) { if (_studio470 != null) StopStudio470(); SyncSdConfig490(); return; }   // 4.9: auch fuers Stream Deck
             if (_studio470 == null)
             {
                 if (now < _studioRetry470) return;
@@ -59,7 +59,7 @@ namespace Mischpult.UI
                     State = () => _studioState470, Icon = RemoteIcon440,
                 };
                 srv.Command = (n, a) => { _rl470 = true; try { return RemoteCommand440(n, a); } finally { _rl470 = false; } };
-                if (srv.Start()) { _studio470 = srv; _studioErr470 = null; _nextStudioState470 = 0; return true; }
+                if (srv.Start()) { _studio470 = srv; _studioErr470 = null; _nextStudioState470 = 0; SyncSdConfig490(); return true; }
                 _studioErr470 = srv.Error;
                 srv.Dispose();
             }
@@ -137,7 +137,7 @@ namespace Mischpult.UI
                 () => _settings.StudioWinOn, v =>
                 {
                     _settings.StudioWinOn = v;
-                    if (v) BeginInvoke(new Action(OpenStudio470)); else StopStudio470();
+                    if (v) BeginInvoke(new Action(OpenStudio470)); else if (!LocalApiOn490) StopStudio470();
                     ScheduleSave();
                 });
             p.Button("Studio-Fenster öffnen", "Öffnet die Studio-Ansicht als eigenes Fenster (über Microsoft Edge oder Chrome, ohne Adressleiste).", "Öffnen", r => OpenStudio470())

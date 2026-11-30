@@ -374,7 +374,7 @@ namespace Mischpult.UI
             {
                 BeginInvoke(new Action(() =>
                 {
-                    if ((local ? !_settings.StudioWinOn : !_settings.RemoteOn) || PultLockedNow) return;
+                    if ((local ? !LocalApiOn490 : !_settings.RemoteOn) || PultLockedNow) return;   // 4.9: lokal = Studio-Fenster oder Stream Deck
                     _rl470 = local;
                     try { act(); } catch { }
                     finally { _rl470 = false; }

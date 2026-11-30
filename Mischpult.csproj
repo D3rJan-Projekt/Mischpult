@@ -20,7 +20,7 @@
     <Prefer32Bit>false</Prefer32Bit>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <Version>4.8</Version>
+    <Version>4.9</Version>
     <Product>Mischpult</Product>
     <Company>D3r_Jan</Company>
     <Authors>D3r_Jan</Authors>
@@ -38,6 +38,7 @@
   <ItemGroup>
     <EmbeddedResource Include="assets\app.ico" LogicalName="Mischpult.app.ico" />
     <EmbeddedResource Include="assets\remote.html" LogicalName="Mischpult.remote.html" />
+    <EmbeddedResource Include="assets\streamdeck\**\*" LogicalName="Mischpult.sd/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Bauzeit: damit eine neue EXE eine noch laufende alte Version abloesen kann -->

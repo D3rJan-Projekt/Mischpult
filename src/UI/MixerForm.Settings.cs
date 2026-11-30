@@ -117,6 +117,7 @@ namespace Mischpult.UI
             AddExtern400(p);
             AddRemote440(p);         // 4.4: Fernbedienung im Browser
             AddStudio470(p);         // 4.7: Studio-Fenster am PC
+            AddStreamDeck490(p);     // 4.9: Stream Deck
             pages.Add(p);
 
             // ------------------------------------------------------------ Aussehen
