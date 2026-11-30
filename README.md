@@ -67,9 +67,11 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 
 Das Mischpult hat ein eigenes Plugin für die **Stream-Deck-Software von Elgato** (neu in 4.9). Unter **OPTIONEN → Fenster & Verbindungen → „Stream Deck“** einschalten und **„Plugin installieren …“** klicken – in der Stream-Deck-Software erscheint die Gruppe **„Mischpult“** mit diesen Tasten:
 
-- **MUTE** und **SOLO** für Kanäle, Gruppen und Ausgänge – die Taste zeigt, ob es an ist
-- **Lautstärke** – Taste lauter/leiser oder **Drehregler beim Stream Deck +** (drehen = Lautstärke, drücken = MUTE, Name, Wert und Balken auf dem Display)
-- **Szene**, **DUCKING** (mit „wer löst aus“), **Aufnahme** (mit laufender Zeit), **Mute-Gruppe**, **ALLE STUMM**, **Musik** (zurück, Play/Pause, weiter)
+- **MUTE** und **SOLO** für Kanäle, Gruppen und Ausgänge – mit Kanalname in der Kanalfarbe und live dem **Pegel**
+- **Lautstärke** – Taste lauter/leiser mit Wert, Fader und Pegel, oder **Drehregler beim Stream Deck +** (drehen = Lautstärke, drücken = MUTE)
+- **Pegel (wie laut)** – zeigt live links/rechts, wie laut ein Kanal gerade ist
+- **DUCKING** – zeigt groß, **welcher Kanal auslöst** und **wie viel leiser** es wird
+- **Szene**, **Aufnahme** (mit laufender Zeit), **Mute-Gruppe**, **ALLE STUMM**, **Musik** (zurück, Play/Pause, weiter)
 
 Läuft nur auf diesem PC (127.0.0.1), braucht die Stream-Deck-Software ab 6.5.
 
@@ -218,6 +220,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **4.9.1** | Stream Deck: Tasten neu gezeichnet mit Kanalfarbe und live Pegel, neue Pegel-Taste, DUCKING zeigt Auslöser und wie viel leiser |
 | **4.9** | Stream Deck: eigenes Plugin – MUTE, SOLO, Lautstärke (auch Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM, Musik; Tasten zeigen den Zustand |
 | **4.8** | Studio-Pult: Aufnahme, Spektrum (RTA) im EQ, Mute-Gruppen, Szenen speichern, Name und Farbe, Lautheit (LUFS) – je ein Schalter · Chrome-Hinweis im Fenster „Fernbedienung“ |
 | **4.7** | Studio-Fenster am PC: die Studio-Ansicht als eigenes Fenster – ohne Handy, auch wenn die Fernbedienung aus ist, nur auf diesem PC |

@@ -450,7 +450,7 @@ namespace Mischpult.UI
             // 4.6
             { "EQ-Kurve zum Ziehen", "Studio-Ansicht fürs Tablet" }, { "PEGEL-Übersicht", "Studio-Ansicht fürs Tablet" },
             // 4.5
-            { "Apps im Pult", "Lautstärke einzelner Apps am Handy" }, { "Fein einstellen", "Pult-Ansicht fürs Tablet" }, { "Schmale Kanäle", "Pult-Ansicht fürs Tablet" },
+            { "Apps im Pult", "Lautstärke einzelner Apps am Handy" }, { "Fein einstellen", "Pult-Ansicht fürs Tablet" }, { "Schmale Kanäle", "Pult-Ansicht fürs Tablet" }, { "Pegel auf dem Stream Deck", "Stream Deck" },
             // 4.3
             { "Plattenspieler", "Animierte Deko" },
             // 4.2

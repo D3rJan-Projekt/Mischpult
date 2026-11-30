@@ -12,7 +12,8 @@ namespace Mischpult.UI
         internal static readonly string[][] Sections44 =
         {
             new[] { "Stream Deck (4.9)",
-                "Stream Deck", "Eigenes Plugin für die Stream-Deck-Software von Elgato: Tasten für MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM und Musik – die Tasten zeigen, was gerade an ist. Einschalten, dann „Plugin installieren …“." },
+                "Stream Deck", "Eigenes Plugin für die Stream-Deck-Software von Elgato: Tasten für MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM und Musik – die Tasten zeigen, was gerade an ist. Einschalten, dann „Plugin installieren …“.",
+                "Pegel auf dem Stream Deck", "Die Tasten zeigen Kanalfarbe, Namen und live den Pegel; neue Taste „Pegel (wie laut)“; DUCKING zeigt, welcher Kanal auslöst und wie viel leiser es wird (4.9.1)." },
             new[] { "Mehr fürs Studio-Pult (4.8)",
                 "Aufnahme am Handy", "Am Ausgang eine Aufnahme-Taste: startet und stoppt die Aufnahme am PC, mit laufender Zeit.",
                 "Spektrum im EQ am Handy", "Taste RTA in EDIT → EQ: Hinter der EQ-Kurve läuft live das Spektrum des Kanals mit – so siehst du, wo es dröhnt oder zischt.",

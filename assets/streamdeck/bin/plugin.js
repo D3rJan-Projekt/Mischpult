@@ -10,6 +10,7 @@ const os = require('os');
 const path = require('path');
 
 const PRE = 'com.d3rjan.mischpult.';
+const { K, GL } = require('./keys.js');
 const args = {};
 for (let i = 2; i < process.argv.length - 1; i++) if (process.argv[i].startsWith('-')) args[process.argv[i].slice(1)] = process.argv[i + 1];
 
@@ -135,57 +136,87 @@ function fmt(id, p) {
 function row(id) { return st && st.rows ? st.rows.find(r => r.id === id) : null; }
 function short(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
-function view(c) {   // was die Taste zeigen soll: { state, title, feedback }
+// Pegel 0..1 (wie im Pult: -60 dB .. 0 dB) mit Spitzenwert, der 1,2 s stehen bleibt
+const holds = {};
+function meter(pk) { if (!(pk > 0)) return 0; return Math.max(0, Math.min(1, (20 * Math.log10(pk) + 60) / 60)); }
+function level(r, side) {
+  const v = side === 0 ? (typeof r.pl === 'number' ? r.pl : r.pk) : side === 1 ? (typeof r.pr === 'number' ? r.pr : r.pk) : Math.max(r.pl || 0, r.pr || 0, r.pk || 0);
+  const lv = Math.round(meter(r.mute ? 0 : v) * 60) / 60, now = Date.now(), k = r.id + ':' + side;
+  const h = holds[k] || (holds[k] = { v: 0, t: 0, at: 0 });
+  if (now - h.at > 60) {   // je Abruf nur einmal fallen lassen
+    h.at = now;
+    if (lv >= h.v) { h.v = lv; h.t = now; } else if (now - h.t > 1200) h.v = Math.max(lv, h.v - 0.04);
+  }
+  return [lv, Math.round(h.v * 60) / 60];
+}
+function duckInfo() {
+  const d = st.duck; if (!d) return null;
+  const who = String(d.who || ''), m = /\s([−-]\d+)$/.exec(who);
+  const name = m ? who.slice(0, m.index) : who;
+  const trig = (st.rows || []).filter(r => r.badge === 'LÖST AUS');
+  return {
+    on: !!d.on, active: !!(d.on && d.active), wait: who === 'WARTET',
+    who: trig.length ? trig[0].name + (trig.length > 1 ? ' +' + (trig.length - 1) : '') : (name || 'AN'),
+    color: trig.length ? trig[0].color : name === 'MIKRO' ? '#ff5da2' : '#2b2f36',
+    db: m ? m[1].replace('-', '−') : null,
+  };
+}
+
+function view(c) {   // was die Taste zeigen soll: { state, svg, dial }
   const s = c.settings || {}, a = c.action;
   if (status !== 'ok' || !st) {
-    const t = status === 'nocfg' ? 'Stream Deck\nim Pult an' : status === 'auth' ? 'Code?' : 'Mischpult\naus';
-    return { state: 0, title: t, feedback: { title: 'Mischpult', value: status === 'nocfg' ? 'aus' : '–', indicator: 0 } };
+    const t = status === 'nocfg' ? 'im Pult einschalten' : status === 'auth' ? 'Code passt nicht' : 'aus';
+    return { state: 0, svg: K.offline(t), dial: K.dialOffline(status === 'nocfg' ? 'Stream Deck im Pult einschalten' : t) };
   }
   switch (a) {
-    case 'mute': case 'solo': case 'volume': {
+    case 'mute': case 'solo': case 'volume': case 'meter': {
       const r = row(s.id);
-      if (!r) return { state: 0, title: s.id ? 'fehlt' : 'Kanal\nwählen', feedback: { title: 'Kanal wählen', value: '', indicator: 0 } };
-      const name = short(r.name, 10);
-      if (a === 'mute') return { state: r.mute ? 1 : 0, title: name };
-      if (a === 'solo') return { state: r.solo ? 1 : 0, title: name };
+      if (!r) return { state: 0, svg: K.choose(a === 'meter' ? GL.meter : a === 'volume' ? GL.vol : a === 'solo' ? GL.solo : GL.mute, s.id ? 'fehlt' : 'Kanal'), dial: K.dialOffline('Kanal wählen') };
       const val = busy['p:' + r.id] > Date.now() ? fmt(r.id, r.pos) : r.val;
-      return { state: 0, title: name + '\n' + (r.mute ? 'MUTE' : val), feedback: { title: short(r.name, 14), value: r.mute ? 'MUTE' : val, indicator: { value: Math.round(r.pos * 100), opacity: r.mute ? 0.35 : 1 } } };
+      if (a === 'mute') return { state: r.mute ? 1 : 0, svg: K.mute(r, level(r, 2)) };
+      if (a === 'solo') return { state: r.solo ? 1 : 0, svg: K.solo(r, level(r, 2)) };
+      if (a === 'meter') return { state: 0, svg: K.meter(r, level(r, 0), level(r, 1), val) };
+      return { state: 0, svg: K.volume(r, level(r, 2), val, c.controller === 'Keypad' ? (s.dir === 'down' ? 'down' : 'up') : null), dial: K.dial(r, level(r, 2), val) };
     }
     case 'scene': {
       const sc = (st.scenes || []).find(x => x.id === s.scene);
-      if (!sc) return { state: 0, title: s.scene ? 'fehlt' : 'Szene\nwählen' };
-      return { state: st.scene === sc.id ? 1 : 0, title: short(sc.name, 10) };
+      if (!sc) return { state: 0, svg: K.choose(GL.scene, s.scene ? 'fehlt' : 'Szene') };
+      return { state: st.scene === sc.id ? 1 : 0, svg: K.scene(sc.name, st.scene === sc.id) };
     }
-    case 'duck':
-      if (!st.duck) return { state: 0, title: 'aus' };
-      return { state: st.duck.on ? 1 : 0, title: st.duck.on ? short(st.duck.who || 'AN', 10) : 'AUS' };
+    case 'duck': { const d = duckInfo(); return { state: d && d.on ? 1 : 0, svg: K.duck(d) }; }
     case 'rec':
-      if (!st.rec) return { state: 0, title: 'aus' };
-      return { state: st.rec.on ? 1 : 0, title: st.rec.on ? (st.rec.t || 'REC') : 'REC' };
+      if (!st.rec) return { state: 0, svg: K.offline('Aufnahme aus') };
+      return { state: st.rec.on ? 1 : 0, svg: K.rec(!!st.rec.on, st.rec.t, Math.floor(Date.now() / 600) % 2 === 0) };
     case 'mutegroup': {
       const g = (st.mg || [])[+s.mg];
-      if (!g) return { state: 0, title: st.mg && st.mg.length ? 'Gruppe\nwählen' : 'keine\nGruppen' };
-      return { state: g.on ? 1 : 0, title: short(g.n, 10) };
+      if (!g) return { state: 0, svg: K.choose(GL.mg, st.mg && st.mg.length ? 'Gruppe' : 'keine Gruppen') };
+      return { state: g.on ? 1 : 0, svg: K.mutegroup(g.n, g.on) };
     }
     case 'muteall': {
       const ch = (st.rows || []).filter(r => r.id.startsWith('ch:'));
-      return { state: ch.length && ch.every(r => r.mute) ? 1 : 0, title: '' };
+      const on = ch.length > 0 && ch.every(r => r.mute);
+      return { state: on ? 1 : 0, svg: K.muteall(on) };
     }
-    case 'play': return { state: 0, title: st.np ? short(st.np.t || '', 10) : '' };
+    case 'play': return { state: 0, svg: K.play(st.np) };
+    case 'next': return { state: 0, svg: K.next() };
+    case 'prev': return { state: 0, svg: K.prev() };
   }
-  return { state: 0, title: '' };
+  return { state: 0, svg: K.offline('') };
 }
 
 let sd = null;
+const MULTI = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall'];
+const LIVE = ['mute', 'solo', 'volume', 'meter'];   // zeigen den Pegel -> oefter abfragen
+function dataUrl(svgText) { return 'data:image/svg+xml;base64,' + Buffer.from(svgText, 'utf8').toString('base64'); }
 function render(c, ctx, force) {
   if (!sd) return;
   const v = view(c), last = c.last || (c.last = {});
-  const multi = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall'].includes(c.action);
-  if (multi && (force || last.state !== v.state)) { last.state = v.state; sd.send({ event: 'setState', context: ctx, payload: { state: v.state } }); }
-  if (v.title !== undefined && (force || last.title !== v.title)) { last.title = v.title; sd.send({ event: 'setTitle', context: ctx, payload: { title: v.title } }); }
-  if (c.controller === 'Encoder' && v.feedback) {
-    const fb = JSON.stringify(v.feedback);
-    if (force || last.fb !== fb) { last.fb = fb; sd.send({ event: 'setFeedback', context: ctx, payload: v.feedback }); }
+  if (MULTI.includes(c.action) && (force || last.state !== v.state)) { last.state = v.state; sd.send({ event: 'setState', context: ctx, payload: { state: v.state } }); }
+  if (force) sd.send({ event: 'setTitle', context: ctx, payload: { title: '' } });   // die Schrift steckt im Bild
+  if (c.controller === 'Encoder') {
+    if (v.dial && (force || last.dial !== v.dial)) { last.dial = v.dial; sd.send({ event: 'setFeedback', context: ctx, payload: { canvas: dataUrl(v.dial) } }); }
+  } else if (v.svg && (force || last.svg !== v.svg)) {
+    last.svg = v.svg; sd.send({ event: 'setImage', context: ctx, payload: { image: dataUrl(v.svg) } });
   }
 }
 function renderAll(force) { ctxs.forEach((c, ctx) => render(c, ctx, force)); }
@@ -216,7 +247,9 @@ function poll() {
 function nextPoll(ms) {
   if (!ctxs.size) return;
   if (timer) clearTimeout(timer);
-  timer = setTimeout(poll, ms === undefined ? 400 : ms);
+  let live = false;
+  ctxs.forEach(c => { if (LIVE.includes(c.action) || c.controller === 'Encoder') live = true; });
+  timer = setTimeout(poll, ms === undefined ? (live ? 120 : 400) : ms);
 }
 
 function fail(ctx) { if (sd) sd.send({ event: 'showAlert', context: ctx }); }
@@ -244,7 +277,7 @@ function press(c, ctx) {
   if (status !== 'ok' || !st) { fail(ctx); poll(); return; }
   let p = null;
   switch (c.action) {
-    case 'mute': { const r = row(s.id); if (!r) return fail(ctx); p = toggleMute(r); break; }
+    case 'mute': case 'meter': { const r = row(s.id); if (!r) return fail(ctx); p = toggleMute(r); break; }
     case 'solo': { const r = row(s.id); if (!r || !r.id.startsWith('ch:')) return fail(ctx); r.solo = !r.solo; busy['s:' + r.id] = Date.now() + 1500; p = cmd({ do: 'solo', id: r.id, v: r.solo ? 1 : 0 }); break; }
     case 'volume': {
       const r = row(s.id); if (!r) return fail(ctx);

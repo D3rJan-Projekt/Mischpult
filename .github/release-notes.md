@@ -1,6 +1,13 @@
-**Mischpult 4.9** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 4.9.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 4.9.1 – schönere Stream-Deck-Tasten mit Pegel
+- Tasten werden **live gezeichnet**: Kanalname in der Kanalfarbe, Symbol und unten der **Pegel** (wie laut der Kanal gerade spielt).
+- **Lautstärke-Taste** mit großem Wert, Fader und Pegel; **Drehregler** (Stream Deck +) mit Name, Wert, Fader und Pegel.
+- Neue Taste **„Pegel (wie laut)“** – links/rechts als große LED-Anzeige, drücken = MUTE.
+- **DUCKING** zeigt groß, **welcher Kanal auslöst** (in seiner Farbe) und **wie viel leiser** es wird.
+- Nach dem Update im Mischpult einmal **„Plugin installieren …“** klicken.
 
 ### Neu in 4.9 – Stream Deck
 - Eigenes **Plugin für die Stream-Deck-Software** von Elgato: Unter OPTIONEN → Fenster & Verbindungen **„Stream Deck“** einschalten, dann **„Plugin installieren …“** – in der Stream-Deck-Software erscheint die Gruppe „Mischpult“.

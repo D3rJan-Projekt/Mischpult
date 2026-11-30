@@ -33,7 +33,7 @@
   'use strict';
   var ws = null, uuid = '', action = '', kind = '', settings = {};
   var $ = function (id) { return document.getElementById(id); };
-  var SHOW = { mute: ['id'], solo: ['id'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'] };
+  var SHOW = { mute: ['id'], solo: ['id'], meter: ['id'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'] };
 
   function save() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings })); }
   function ask() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action: action, context: uuid, payload: { req: 'lists' } })); }
