@@ -63,6 +63,7 @@ const G = {
   grid: c => '<rect x="6" y="6" width="16" height="16" rx="3" fill="' + c + '"/><rect x="26" y="6" width="16" height="16" rx="3" fill="' + c + '"/><rect x="6" y="26" width="16" height="16" rx="3" fill="' + c + '"/><rect x="26" y="26" width="16" height="16" rx="3" fill="' + c + '"/>',
   duck: c => '<path d="M3 20c4-6 7-6 10 0s6 6 10 0 7-6 10 0 6 6 12 0" fill="none" stroke="' + c + '" stroke-width="3.6" stroke-linecap="round"/><path d="M16 29h16l-8 11z" fill="' + c + '"/>',
   fader: c => '<rect x="10" y="4" width="3" height="40" rx="1.5" fill="' + c + '"/><rect x="22.5" y="4" width="3" height="40" rx="1.5" fill="' + c + '"/><rect x="35" y="4" width="3" height="40" rx="1.5" fill="' + c + '"/><rect x="5" y="26" width="13" height="8" rx="2" fill="' + c + '"/><rect x="17.5" y="12" width="13" height="8" rx="2" fill="' + c + '"/><rect x="30" y="30" width="13" height="8" rx="2" fill="' + c + '"/>',
+  rule: c => '<rect x="6" y="6" width="36" height="14" rx="4" fill="' + c + '" opacity="0.55"/><path d="M24 22v8" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><path d="M17 28l7 8 7-8z" fill="' + c + '"/><rect x="6" y="36" width="36" height="8" rx="3" fill="' + c + '"/>',
   undo: c => '<path d="M15 17h15a11 11 0 0 1 0 22H17" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 6L5 17l13 11z" fill="' + c + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>',
   meter: c => '<rect x="8" y="22" width="8" height="22" rx="1.5" fill="' + c + '"/><rect x="20" y="10" width="8" height="34" rx="1.5" fill="' + c + '"/><rect x="32" y="16" width="8" height="28" rx="1.5" fill="' + c + '"/>',
 };
@@ -182,6 +183,11 @@ K.undo = (u) => {
   else body += text(72, 108, 'nichts mehr', 15, C.faint);
   return svg(144, 144, b.defs, b.body + body);
 };
+// 5.1: Regel per Taste – Name, und bei „nochmal drücken = wie vorher“ ob sie gerade an ist
+K.rule = (name, on, tg, off) => {
+  const b = base(on ? [C.grn0, C.grn1] : null);
+  return svg(144, 144, b.defs, b.body + label(off ? 'REGEL AUS' : tg ? (on ? 'REGEL AN' : 'REGEL') : 'REGEL', 26, on ? '#e6ffef' : C.dim) + icon(G.rule(off ? C.faint : C.text), 48, 36, 1) + text(72, 120, name || '?', 20, off ? C.faint : C.text, { maxW: 128, min: 11 }));
+};
 K.play = (np) => {
   const b = base(), playing = !!(np && np.p);
   const t = np ? (np.t || np.a || '') : '';
@@ -235,14 +241,14 @@ K.dialOffline = (msg) => svg(200, 100, '', '<rect x="0" y="0" width="200" height
 K.listIcon = (name) => {
   const w = '#ffffff';
   const g = { mute: G.speaker(w) + G.cross(w), vol: G.speaker(w) + G.waves(w, 2), solo: '', scene: G.scene(w), duck: G.duck(w), rec: G.rec(w), play: G.playpause(w, false), next: G.next(w), prev: G.prev(w),
-    mg: G.grid(w), muteall: G.speaker(w) + G.cross(w), fader: G.fader(w), meter: G.meter(w), undo: G.undo(w) }[name] || '';
+    mg: G.grid(w), muteall: G.speaker(w) + G.cross(w), fader: G.fader(w), meter: G.meter(w), undo: G.undo(w), rule: G.rule(w) }[name] || '';
   const body = name === 'solo' ? '<text x="24" y="38" font-family="' + FONT + '" font-size="38" font-weight="bold" fill="#fff" text-anchor="middle">S</text>' : g;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' + body + '</svg>';
 };
 
 // zusammengesetzte Symbole fuer „bitte waehlen“-Tasten
 const GL = {
-  mute: c => G.speaker(c) + G.cross(c), vol: c => G.speaker(c) + G.waves(c, 2), meter: G.meter, scene: G.scene, mg: G.grid,
+  mute: c => G.speaker(c) + G.cross(c), vol: c => G.speaker(c) + G.waves(c, 2), meter: G.meter, scene: G.scene, mg: G.grid, rule: G.rule,
   solo: c => '<text x="24" y="38" font-family="' + FONT + '" font-size="38" font-weight="bold" fill="' + c + '" text-anchor="middle">S</text>',
 };
 

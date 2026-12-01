@@ -23,6 +23,7 @@ namespace Mischpult.UI
             if (src.StartsWith("Stream Deck")) return Color.FromArgb(255, 155, 61);
             if (src.StartsWith("Schnittstelle")) return Color.FromArgb(46, 196, 182);
             if (src.StartsWith("Regel")) return Color.FromArgb(95, 208, 104);
+            if (src.StartsWith("Home Assistant")) return Color.FromArgb(65, 189, 245);   // 5.1
             return Color.FromArgb(138, 147, 160);
         }
 
@@ -167,15 +168,27 @@ namespace Mischpult.UI
                 _m.ShowWhenMenu500(nr, PointToScreen(new Point((int)zr.X, (int)zr.Bottom + 2)));
                 return true;
             }
-            int c = z.IndexOf(':');
-            if (c < 0 || !int.TryParse(z.Substring(c + 1), out int i) || i < 0 || i >= rules.Count) return true;
+            var zp = z.Split(':');
+            if (zp.Length < 2 || !int.TryParse(zp[1], out int i) || i < 0 || i >= rules.Count) return true;
             var r = rules[i];
             var rr = ZoneRect(z);
             var below = PointToScreen(new Point((int)rr.X, (int)rr.Bottom + 2));
-            switch (z.Substring(0, c))
+            switch (zp[0])
             {
                 case "w": _m.ShowWhenMenu500(r, below); break;
                 case "d": _m.ShowDoMenu500(r, below); break;
+                case "m": if (zp.Length > 2 && int.TryParse(zp[2], out int k)) _m.ShowDoMenu510(r, k, below); break;   // 5.1: weitere Aktion
+                case "o": _m.ShowOnlyMenu510(r, below); break;
+                case "f": _m.ShowFadeMenu510(r, below); break;
+                case "u":
+                {
+                    int nk = _m.AddAct510(r);
+                    if (nk < 0) break;
+                    Invalidate(); Update();
+                    var nr = ZoneRect("m:" + i + ":" + nk);
+                    _m.ShowDoMenu510(r, nk, PointToScreen(new Point((int)nr.X, (int)nr.Bottom + 2)));
+                    break;
+                }
                 case "on": r.Off = !r.Off; _m.RuleToggled500(r); break;
                 case "b": r.Back = !r.Back; _m.RuleToggled500(r); break;
                 case "t": _m.TestRule500(r); break;
@@ -229,12 +242,15 @@ namespace Mischpult.UI
             }
             var clip = g.Clip;
             g.SetClip(_listR);
-            float rowH = Theme.F(74), ry = _listR.Y + Theme.F(6) - _scroll;
+            float ry = _listR.Y + Theme.F(6) - _scroll, total = 0;
             for (int i = 0; i < rules.Count; i++)
             {
                 var rule = rules[i];
+                int extra = rule.More?.Count ?? 0;
+                float rowH = Theme.F(74) + extra * Theme.F(34);
                 var row = new RectangleF(_listR.X + Theme.F(6), ry, _listR.Width - Theme.F(12), rowH - Theme.F(6));
                 ry += rowH;
+                total += rowH;
                 bool dim = rule.Off;
                 Theme.FillRound(g, Theme.Alpha(Theme.PanelTop, 200), row, Theme.F(8));
                 var tr = new RectangleF(row.X + Theme.F(12), row.Y + Theme.F(12), Theme.F(38), Theme.F(20));
@@ -244,19 +260,53 @@ namespace Mischpult.UI
                 var wr = new RectangleF(x0, row.Y + Theme.F(8), half, Theme.F(28));
                 var dr = new RectangleF(wr.Right + Theme.F(10), wr.Y, half, wr.Height);
                 Chip(g, wr, "w:" + i, "WENN", rule.When < 0 ? "… wählen" : _m.WhenText500(rule).Substring(5), rule.When < 0, dim);
-                Chip(g, dr, "d:" + i, "DANN", rule.Do < 0 ? "… wählen" : _m.DoText500(rule), rule.Do < 0, dim);
+                var acts = MixerForm.Acts510(rule);
+                Chip(g, dr, "d:" + i, "DANN", rule.Do < 0 ? "… wählen" : _m.ActText510(acts[0]), rule.Do < 0, dim);
+                for (int k = 0; k < extra; k++)   // 5.1: weitere Aktionen
+                {
+                    var mr = new RectangleF(dr.X, dr.Bottom + Theme.F(6) + k * Theme.F(34), dr.Width, dr.Height);
+                    var ak = rule.More[k];
+                    Chip(g, mr, "m:" + i + ":" + k, "UND", ak.Do < 0 ? "… wählen" : _m.ActText510(ak), ak.Do < 0, dim);
+                }
+                float ly = wr.Bottom + Theme.F(7) + extra * Theme.F(34);
+                // 5.1: nur wenn …, Uebergang, + UND
+                float cx = x0 + Theme.F(240);
+                if (rule.Ready)
+                {
+                    var orr = new RectangleF(cx, ly, Theme.F(200), Theme.F(20));
+                    bool ho = Hover == "o:" + i;
+                    Theme.FillRound(g, rule.Only != Rule500.OAlways ? Theme.Alpha(Theme.Accent, ho ? 90 : 55) : Theme.Alpha(Theme.Text, ho ? 36 : 16), orr, Theme.F(10));
+                    Label(g, (rule.Only == Rule500.OAlways ? "nur wenn … (immer)" : MixerForm.OnlyText510(rule)) + "  ▾", orr, Theme.Alpha(Theme.Text, dim ? 120 : 230), 8.5f, rule.Only != Rule500.OAlways, Theme.Center);
+                    _zones.Add(new KeyValuePair<RectangleF, string>(orr, "o:" + i));
+                    cx = orr.Right + Theme.F(8);
+                    if (MixerForm.HasVolAct510(rule))
+                    {
+                        var fr = new RectangleF(cx, ly, Theme.F(150), Theme.F(20));
+                        bool hf = Hover == "f:" + i;
+                        Theme.FillRound(g, rule.Fade > 0 ? Theme.Alpha(Theme.Accent, hf ? 90 : 55) : Theme.Alpha(Theme.Text, hf ? 36 : 16), fr, Theme.F(10));
+                        Label(g, (rule.Fade > 0 ? "langsam: " + (rule.Fade >= 60 ? rule.Fade / 60 + " min" : rule.Fade + " s") : "Übergang: sofort") + "  ▾", fr, Theme.Alpha(Theme.Text, dim ? 120 : 230), 8.5f, rule.Fade > 0, Theme.Center);
+                        _zones.Add(new KeyValuePair<RectangleF, string>(fr, "f:" + i));
+                    }
+                    if (extra < 4)
+                    {
+                        var ur = new RectangleF(dr.Right - Theme.F(90), ly, Theme.F(90), Theme.F(20));
+                        Theme.FillRound(g, Theme.Alpha(Theme.Text, Hover == "u:" + i ? 40 : 18), ur, Theme.F(10));
+                        Label(g, "＋ UND …", ur, Theme.Alpha(Theme.AccentText, dim ? 120 : 255), 8.5f, true, Theme.Center);
+                        _zones.Add(new KeyValuePair<RectangleF, string>(ur, "u:" + i));
+                    }
+                }
                 // unten: danach zurueck
                 if (rule.HasEnd && rule.Do != Rule500.DHint)
                 {
-                    var br = new RectangleF(x0, wr.Bottom + Theme.F(7), Theme.F(230), Theme.F(20));
+                    var br = new RectangleF(x0, ly, Theme.F(230), Theme.F(20));
                     bool hb = Hover == "b:" + i;
                     Theme.FillRound(g, rule.Back ? Theme.Alpha(Theme.LedGreen, hb ? 90 : 60) : Theme.Alpha(Theme.Text, hb ? 36 : 16), br, Theme.F(10));
-                    Label(g, (rule.Back ? "✓  " : "") + "danach wieder wie vorher", br, Theme.Alpha(rule.Back ? Theme.Lighten(Theme.LedGreen, 0.4f) : Theme.TextDim, dim ? 120 : 255), 8.5f, rule.Back, Theme.Center);
+                    Label(g, (rule.Back ? "✓  " : "") + (rule.When == Rule500.WManual ? "nochmal drücken: wie vorher" : "danach wieder wie vorher"), br, Theme.Alpha(rule.Back ? Theme.Lighten(Theme.LedGreen, 0.4f) : Theme.TextDim, dim ? 120 : 255), 8.5f, rule.Back, Theme.Center);
                     _zones.Add(new KeyValuePair<RectangleF, string>(br, "b:" + i));
                 }
                 else if (rule.Ready)
                     Label(g, rule.When == Rule500.WTime ? "einmal pro Tag" : rule.When == Rule500.WScene ? "jedes Mal, wenn die Szene geladen wird" : rule.When == Rule500.WAppEnd ? "beim Beenden" : "",
-                        new RectangleF(x0 + Theme.F(4), wr.Bottom + Theme.F(7), Theme.F(320), Theme.F(20)), Theme.TextFaint, 8.5f);
+                        new RectangleF(x0 + Theme.F(4), ly, Theme.F(230), Theme.F(20)), Theme.TextFaint, 8.5f);
                 var tb = new RectangleF(row.Right - Theme.F(70), row.Y + Theme.F(8), Theme.F(30), Theme.F(28));
                 var xb = new RectangleF(row.Right - Theme.F(36), tb.Y, Theme.F(28), Theme.F(28));
                 if (rule.Ready)
@@ -270,7 +320,7 @@ namespace Mischpult.UI
                 _zones.Add(new KeyValuePair<RectangleF, string>(xb, "x:" + i));
             }
             g.Clip = clip;
-            _contentH = rules.Count * rowH + Theme.F(10);
+            _contentH = total + Theme.F(10);
             if (_scroll > Math.Max(0f, _contentH - _listR.Height)) { _scroll = Math.Max(0f, _contentH - _listR.Height); Invalidate(); }
             if (_contentH > _listR.Height)
             {

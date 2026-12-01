@@ -16,6 +16,18 @@ namespace Mischpult.UI
         private string _sideSig500;
         private double _nextSide500, _sideNow500;
         private List<string> _muteAllSet500;
+        private int _layer510;   // 5.1: Ebene der Studio-Leiste: 0 alle, 1 Kanaele, 2 Gruppen
+
+        /// <summary>5.1: zeigt das Pult diese Ebene? (1 = Kanaele, 2 = Gruppen)</summary>
+        private bool LayerShows510(int kind) => !_settings.StudioUiOn || _layer510 == 0 || _layer510 == kind || (kind == 2 && _settings.Groups.Count == 0);
+
+        private void SetLayer510(int l)
+        {
+            if (_layer510 == l) return;
+            _layer510 = l;
+            BuildChannelStrips();
+            _sideSig500 = null;
+        }
 
         private void SetStudioUi500(bool on)
         {
@@ -48,6 +60,7 @@ namespace Mischpult.UI
             if (_settings.StudioUiOn && _side500 == null)
             {
                 _side500 = new StudioSide500 { Dock = DockStyle.Right, Items = SideItems500, Tip = SideTip500 };
+                ApplyTouch510();
                 _side500.Clicked += OnSide500;
                 SuspendLayout();
                 Controls.Add(_side500);
@@ -57,6 +70,7 @@ namespace Mischpult.UI
             }
             else if (!_settings.StudioUiOn && _side500 != null)
             {
+                if (_layer510 != 0) { _layer510 = 0; BuildChannelStrips(); }
                 SuspendLayout();
                 Controls.Remove(_side500);
                 _side500.Dispose();
@@ -86,6 +100,17 @@ namespace Mischpult.UI
             if (np != null && (!string.IsNullOrEmpty(np.Title) || !string.IsNullOrEmpty(np.Artist)))
                 l.Add(new StudioSide500.Item { Kind = 4, Small = np.Playing ? "▶ LÄUFT" : "❚❚ PAUSE", Text = string.Join(" – ", new[] { np.Artist, np.Title }.Where(x => !string.IsNullOrEmpty(x))) });
             else l.Add(new StudioSide500.Item { Kind = 4, Small = sc != null ? "SZENE" : "MISCHPULT", Text = sc != null ? sc.Name : Environment.MachineName });
+            // 5.1: Ebenen (nur mit Gruppen), EDIT mit grosser EQ-Kurve, A/B
+            if (_settings.Groups.Count > 0)
+            {
+                l.Add(new StudioSide500.Item { Kind = 2, Text = "EBENE" });
+                l.Add(new StudioSide500.Item { Id = "lay:0", Text = "ALLE", On = _layer510 == 0 });
+                l.Add(new StudioSide500.Item { Id = "lay:1", Text = "KANÄLE", On = _layer510 == 1 });
+                l.Add(new StudioSide500.Item { Id = "lay:2", Text = "GRUPPEN", On = _layer510 == 2 });
+            }
+            l.Add(new StudioSide500.Item { Id = "edit", Text = "EDIT ▾", Small = "EQ-Kurve" });
+            if (_settings.AbOn)
+                l.Add(new StudioSide500.Item { Id = "ab", Text = "A / B", Small = _settings.AbA == null ? "A merken" : _settings.AbB == null ? "B merken" : _abCur510 == 1 ? "jetzt B" : _abCur510 == 0 ? "jetzt A" : "wechseln", On = _abCur510 >= 0 && _settings.AbB != null });
             l.Add(new StudioSide500.Item { Kind = 2, Text = "SZENEN" });
             foreach (var s in _settings.Scenes)
                 if (s != null && !string.IsNullOrEmpty(s.Id)) l.Add(new StudioSide500.Item { Id = "sc:" + s.Id, Text = s.Name ?? "Szene", On = s.Id == _sceneLit346 });
@@ -113,6 +138,10 @@ namespace Mischpult.UI
         {
             if (id == null) return null;
             if (id.StartsWith("sc:")) return "Szene laden";
+            if (id == "scmore") return "Alle Szenen";
+            if (id.StartsWith("lay:")) return "Welche Züge im Pult stehen";
+            if (id == "edit") return "Große EQ-Kurve für einen Kanal";
+            if (id == "ab") return "A/B-Vergleich – Rechtsklick: Menü";
             if (id == "scadd") return "Aktuellen Mix als neue Szene speichern";
             if (id.StartsWith("mg:")) return "Mute-Gruppe an/aus";
             if (id == "undo") return (UndoText500 != null ? "Rückgängig: " + UndoText500 : "Nichts mehr rückgängig zu machen") + "\nRechtsklick: Verlauf";
@@ -123,6 +152,10 @@ namespace Mischpult.UI
 
         private void OnSide500(string id, bool right)
         {
+            if (id == "scmore") { ShowScenesMenu(); return; }
+            if (id.StartsWith("lay:") && int.TryParse(id.Substring(4), out int lay)) { SetLayer510(lay); return; }
+            if (id == "edit") { ShowEditMenu510(); return; }
+            if (id == "ab") { if (right) ShowAbMenu510(Cursor.Position); else AbSwitch510(); _sideSig500 = null; return; }
             if (id.StartsWith("sc:"))
             {
                 if (right) { ShowScenesMenu(); return; }
@@ -165,6 +198,34 @@ namespace Mischpult.UI
             p.Toggle("… mit Design „Digitalpult“", "Fast schwarze Züge mit Linie in der Kanalfarbe, graue Tasten, Anzeigen in Cyan. Aus = nur die Studio-Leiste, dein Design bleibt.",
                 () => !_settings.StudioUiDesignOff, v => { _settings.StudioUiDesignOff = !v; SetStudioDesign500(v && _settings.StudioUiOn); ScheduleSave(); })
                 .Enabled = () => _settings.StudioUiOn;
+            p.Toggle("Große Tasten für Touchscreens", "Die Studio-Leiste wird breiter und ihre Tasten größer – gut zum Tippen auf Touchscreen-PCs und Tablets mit Windows.",
+                () => _settings.StudioUiTouch, v => { _settings.StudioUiTouch = v; ApplyTouch510(); ScheduleSave(); })
+                .Enabled = () => _settings.StudioUiOn;
+        }
+
+        /// <summary>5.1: Breite und Tastengroesse der Studio-Leiste (normal oder fuer Touch).</summary>
+        private void ApplyTouch510()
+        {
+            if (_side500 == null) return;
+            _side500.Big = _settings.StudioUiTouch ? 1.35f : 1f;
+            _side500.Width = Theme.Px(_settings.StudioUiTouch ? 158 : 118);
+            _sideSig500 = null;
+            _side500.Invalidate();
+        }
+
+        /// <summary>5.1: EDIT – grosse EQ-Kurve fuer einen Kanal (wie EDIT in der Studio-Ansicht am Tablet).</summary>
+        private void ShowEditMenu510()
+        {
+            var m = NewMenu();
+            m.ShowCheckMargin = false; m.ShowImageMargin = false;
+            m.Items.Add(Header("EDIT – EQ-Kurve für …"));
+            m.Items.Add(new ToolStripSeparator());
+            foreach (var c in _settings.Channels.Where(x => !x.Hidden))
+            {
+                var cc = c;
+                m.Items.Add(new ToolStripMenuItem(c.Name, null, (s, e) => BeginInvoke(new Action(() => ShowBigEq(cc)))) { ForeColor = System.Drawing.Color.FromArgb(c.Color) });
+            }
+            m.Show(Cursor.Position);
         }
     }
 }

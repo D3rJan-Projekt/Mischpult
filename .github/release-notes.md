@@ -1,6 +1,18 @@
-**Mischpult 5.0** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.1
+Alles einzeln schaltbar und zuerst aus:
+- **Regeln können mehr** (OPTIONEN → Automatik → Regeln): bis zu fünf Aktionen pro Regel („＋ UND …“), **„nur wenn …“** (Spiel läuft, Uhrzeit von–bis, Mo–Fr, Wochenende), neue Auslöser **„Nur per Taste“** (Tastenkürzel, Stream Deck, Schnittstelle, Home Assistant), **PC gesperrt/entsperrt**, **Kopfhörer-Akku unter …**, **langsame Übergänge** von 5 Sekunden bis 30 Minuten.
+- **Verlauf nach einem Neustart behalten** und **A/B-Vergleich** (OPTIONEN → Steuerung): zwei Stände merken und per Klick wechseln – Taste A/B oben, in der Studio-Leiste, per Tastenkürzel und Schnittstelle.
+- **Studio-Leiste**: **EDIT** (große EQ-Kurve), **EBENE** (alle, Kanäle, Gruppen), **A/B**, **große Tasten für Touchscreens**.
+- **Gast-Code** für die Fernbedienung: nur zuschauen, nur Musik oder Kanäle regeln.
+- **Home Assistant per MQTT** (OPTIONEN → Fenster & Verbindungen): meldet sich selbst an – Kanäle als Regler und Schalter, Ausgang, Szene, DUCKING, „Läuft gerade“, Knöpfe. Braucht einen MQTT-Broker (z. B. Mosquitto-Add-on).
+- **Companion-Rückmeldung**: Werte als Custom Variables (`mp_musik_db`, `mp_musik_mute`, `mp_scene` …) an Companion.
+- **Stream Deck**: neue Taste **„Regel“** – nach dem Update einmal **„Plugin installieren …“** klicken.
+
+![Regeln mit mehreren Aktionen](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/regeln51.png)
 
 ### Neu in 5.0 – das große Update
 Alles ist zuerst aus. Nach dem Update erscheint einmal eine kurze **Tour**, in der du jede Neuheit gleich einschalten kannst (später: OPTIONEN → Allgemein → „Tour zu 5.0“).

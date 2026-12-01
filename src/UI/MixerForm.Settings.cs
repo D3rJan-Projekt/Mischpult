@@ -120,6 +120,7 @@ namespace Mischpult.UI
             AddStreamDeck490(p);     // 4.9: Stream Deck
             AddLive500(p);           // 5.0: Live-Verbindung
             AddApi500(p);            // 5.0: Offene Schnittstelle
+            AddSmartHome510(p);      // 5.1: Home Assistant (MQTT), Companion
             pages.Add(p);
 
             // ------------------------------------------------------------ Aussehen

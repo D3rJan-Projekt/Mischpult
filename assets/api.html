@@ -59,6 +59,8 @@ td:first-child{white-space:nowrap}
 <tr><td><code>media/play</code></td><td>Musik: Play/Pause – auch <code>media/next</code>, <code>media/prev</code>.</td></tr>
 <tr><td><code>record/start</code></td><td>Aufnahme starten (<code>/stop</code>, ohne Zusatz: umschalten).</td></tr>
 <tr><td><code>undo</code> · <code>redo</code></td><td>Letzte Änderung rückgängig / wiederholen (wenn „Rückgängig und Verlauf“ an ist).</td></tr>
+<tr><td><code>rule/Stream</code></td><td>Regel ausführen (Name oder Nummer) – bei „Nur per Taste“ mit „nochmal drücken: wie vorher“ schaltet sie an und aus (wenn „Regeln“ an ist).</td></tr>
+<tr><td><code>ab</code> · <code>ab/a</code> · <code>ab/b</code></td><td>A/B-Vergleich: wechseln bzw. A oder B laden (wenn „A/B-Vergleich“ an ist).</td></tr>
 </table>
 <p>Antwort immer JSON: <code>{"ok":true,…}</code> – bei Fehlern <code>{"ok":false,"err":"…"}</code> mit passendem Status (401 falscher Schlüssel, 403 „Nur lesen“, 404 nicht gefunden).</p>
 
@@ -104,6 +106,9 @@ sensor:
     json_attributes: [mute, percent]
     scan_interval: 10</pre>
 <p>Den Schlüssel besser in die <code>secrets.yaml</code> schreiben.</p>
+<p><b>Noch einfacher (seit 5.1):</b> Im Mischpult „Home Assistant (MQTT)“ einschalten und den MQTT-Broker eintragen (z. B. das Mosquitto-Add-on). Dann meldet sich das Pult selbst an – jeder Kanal als Regler und Schalter, ganz ohne YAML.</p>
+<h3>Companion: Zustand auf den Tasten</h3>
+<p>Im Mischpult „Companion: Werte schicken“ einschalten. Das Pult schickt dann Werte wie <code>mp_musik_db</code>, <code>mp_musik_mute</code>, <code>mp_scene</code> oder <code>mp_duck</code> als Custom Variables an Companion – auf einer Taste z. B. als Text <code>$(custom:mp_musik_db) dB</code> oder als Rückmeldung „Variable hat Wert 1“ für eine rote MUTE-Taste. Die Variablen vorher in Companion unter Variables → Custom Variables anlegen.</p>
 </main>
 <script>
 (function () {

@@ -57,7 +57,7 @@ namespace Mischpult.UI
             if (!MixerSettings.ValidRemoteCode(_settings.RemoteCode)) { _settings.RemoteCode = MixerSettings.NewRemoteCode(); ScheduleSave(); }
             if (_remote != null)
             {
-                if (_remote.Port == _settings.RemotePort) { _remote.Code = _settings.RemoteCode; return; }
+                if (_remote.Port == _settings.RemotePort) { _remote.Code = _settings.RemoteCode; SyncGuest510(); return; }
                 StopRemote440();
             }
             string sig = _settings.RemotePort.ToString(CultureInfo.InvariantCulture);
@@ -71,6 +71,7 @@ namespace Mischpult.UI
             srv.NewClient += ip => { try { BeginInvoke(new Action(() => ShowOsd("Fernbedienung", "Neues Gerät verbunden (" + ip + ")", -1, Theme.LedGreen))); } catch { } };
             if (!srv.Start()) { _remoteErr = srv.Error; _remoteFailedSig = sig; _remoteRetryAt = _remoteNow + 10.0; srv.Dispose(); return; }
             _remote = srv;
+            SyncGuest510();   // 5.1: Gast-Code
             _remoteErr = null; _remoteFailedSig = null;
             _nextRemoteState = 0;
         }
@@ -359,7 +360,7 @@ namespace Mischpult.UI
                 raw = pv;
                 v = Math.Max(0f, Math.Min(1f, pv));
             }
-            Action act = RemoteCommand500(name) ?? RemoteCommand450(name, id, raw, a);   // 5.0: Rueckgaengig · 4.5: EQ, Balance, SOLO, COMP
+            Action act = RemoteCommand500(name, a) ?? RemoteCommand450(name, id, raw, a);   // 5.0: Rueckgaengig · 4.5: EQ, Balance, SOLO, COMP
             if (act == null)
             switch (name)
             {
@@ -370,6 +371,7 @@ namespace Mischpult.UI
                 case "duck": if (!float.IsNaN(v)) act = () => { if (!ROff470(_settings.RemoteScenesOff) && _settings.DuckOn != (v >= 0.5f)) ToggleDuck(true); }; break;
             }
             if (act == null) return "{\"ok\":false}";
+            if (a.TryGetValue("_role", out string role) && role == "guest" && !GuestAllowed510(name, id, a)) return "{\"ok\":false,\"err\":\"guest\"}";   // 5.1: Gast-Code
             bool local = _rl470;   // 4.7: Befehl aus dem Studio-Fenster am PC
             string src = RemoteSrc500(local, a);   // 5.0: fuer den Verlauf
             try
@@ -462,6 +464,7 @@ namespace Mischpult.UI
             p.Toggle("Lautstärke einzelner Apps am Handy", "Unter jedem Kanal lassen sich die Apps aufklappen und einzeln lauter oder leiser stellen.",
                 () => !_settings.RemoteAppsOff, v => { _settings.RemoteAppsOff = !v; ScheduleSave(); }).Visible = () => _settings.RemoteOn;
             AddRemote450(p);   // 4.5: EQ, Balance, SOLO und COMP am Tablet
+            AddGuest510(p);    // 5.1: Gast-Code
         }
 
         private static string FormatCode440(string c) => MixerSettings.ValidRemoteCode(c) ? c.Substring(0, 3) + " " + c.Substring(3) : "–";

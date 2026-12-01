@@ -44,6 +44,8 @@ namespace Mischpult.Native
         public const int MaxLive = 8;
         /// <summary>5.0 Offene Schnittstelle: /api/v1/… (Methode, Pfad hinter /api/v1/, Parameter) -> Status und JSON.</summary>
         public Func<string, string, Dictionary<string, string>, KeyValuePair<int, string>> Api;
+        /// <summary>5.1 Gast-Code: zweiter Code mit weniger Rechten (null = keiner). GuestInfo kommt vorne in den Zustand fuer Gaeste.</summary>
+        public volatile string GuestCode, GuestInfo;
         public string Error { get; private set; }
         public DateTime LastRequestUtc => new DateTime(Interlocked.Read(ref _lastTicks), DateTimeKind.Utc);
 
@@ -454,8 +456,9 @@ namespace Mischpult.Native
                     return new Resp { Status = 404 };
             }
             if (!r.Path.StartsWith("/api/")) return Json(404, "{\"ok\":false}");
-            var denied = Auth(r, ip);
+            var denied = Auth(r, ip, out bool guest);
             if (denied != null) return denied;
+            if (guest && r.Path.StartsWith("/api/v1/", StringComparison.OrdinalIgnoreCase)) return Json(403, "{\"ok\":false,\"err\":\"guest\"}");
             if (r.Path.StartsWith("/api/v1/", StringComparison.OrdinalIgnoreCase) && Api != null)   // 5.0: offene Schnittstelle
             {
                 var args = ParseQuery(r.Query);
@@ -470,7 +473,7 @@ namespace Mischpult.Native
             switch (r.Path)
             {
                 case "/api/state":
-                    return Json(200, State?.Invoke() ?? "{}");
+                    return Json(200, guest ? ForGuest(State?.Invoke() ?? "{}") : State?.Invoke() ?? "{}");
                 case "/api/cmd":
                 {
                     if (r.Method != "POST") return Json(405, "{\"ok\":false}");
@@ -478,6 +481,7 @@ namespace Mischpult.Native
                     if (r.Body != null && r.Body.Length > 0)
                         foreach (var kv in ParseQuery(Encoding.UTF8.GetString(r.Body))) args[kv.Key] = kv.Value;
                     args["_via"] = (r.H("X-Client") ?? "").Trim().ToLowerInvariant();   // 5.0: wer fragt (Stream Deck …) – fuer den Verlauf
+                    args["_role"] = guest ? "guest" : "";   // 5.1: Gast-Code – das Pult prueft, was erlaubt ist
                     string name = Arg(args, "do");
                     if (string.IsNullOrEmpty(name)) return Json(400, "{\"ok\":false}");
                     return Json(200, Command?.Invoke(name, args) ?? "{\"ok\":false}");
@@ -492,8 +496,19 @@ namespace Mischpult.Native
         }
 
         /// <summary>Zugangscode pruefen (null = in Ordnung, sonst die Antwort 401/429).</summary>
-        private Resp Auth(Req r, string ip)
+        private Resp Auth(Req r, string ip) => Auth(r, ip, out _);
+
+        /// <summary>5.1: Zustand fuer Gaeste – vorne steht, was sie duerfen.</summary>
+        private string ForGuest(string st)
         {
+            string gi = GuestInfo;
+            if (string.IsNullOrEmpty(st) || st.Length < 2 || st[0] != '{') return st;
+            return "{\"guest\":" + (string.IsNullOrEmpty(gi) ? "{}" : gi) + (st.Length > 2 ? "," : "") + st.Substring(1);
+        }
+
+        private Resp Auth(Req r, string ip, out bool guest)
+        {
+            guest = false;
             var q = ParseQuery(r.Query);
             string bearer = r.H("Authorization");
             if (bearer != null && bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) bearer = bearer.Substring(7).Trim(); else bearer = null;
@@ -502,7 +517,9 @@ namespace Mischpult.Native
             lock (fail)
             {
                 if (fail.Until > DateTime.UtcNow) return Json(429, "{\"ok\":false,\"err\":\"wait\"}");
-                if (!CodeOk(code))
+                bool main = CodeOk(code, Code);
+                guest = !main && CodeOk(code, GuestCode);   // 5.1
+                if (!main && !guest)
                 {
                     if (++fail.N >= MaxFails) { fail.N = 0; fail.Until = DateTime.UtcNow + Block; }
                     return Json(401, "{\"ok\":false,\"err\":\"code\"}");
@@ -523,7 +540,8 @@ namespace Mischpult.Native
         {
             Resp no = null;
             if (!HostOk(r.H("Host"), Environment.MachineName)) no = Json(403, "{\"ok\":false}");
-            else if ((no = Auth(r, ip)) != null) { }
+            bool guest = false;
+            if (no == null && (no = Auth(r, ip, out guest)) != null) { }
             else if (Live == null || !Live()) no = Json(404, "{\"ok\":false,\"err\":\"live\"}");
             if (no != null) { Note(ip, no.Status == 401 ? "falscher Code" : no.Status == 429 ? "gesperrt (zu viele falsche Codes)" : "Live-Verbindung abgelehnt", false); Write(s, no, true); return; }
             if (Interlocked.Increment(ref _live) > MaxLive) { Interlocked.Decrement(ref _live); Write(s, Json(429, "{\"ok\":false,\"err\":\"busy\"}"), true); return; }
@@ -540,7 +558,7 @@ namespace Mischpult.Native
                     Interlocked.Exchange(ref _lastTicks, DateTime.UtcNow.Ticks);   // „jemand schaut zu“ – das Pult rechnet weiter
                     string st = State?.Invoke();
                     byte[] msg = null;
-                    if (st != null && st.Length > 2 && !ReferenceEquals(st, last) && st != last) { msg = Encoding.UTF8.GetBytes("data: " + st + "\n\n"); last = st; }
+                    if (st != null && st.Length > 2 && !ReferenceEquals(st, last) && st != last) { msg = Encoding.UTF8.GetBytes("data: " + (guest ? ForGuest(st) : st) + "\n\n"); last = st; }
                     else if ((DateTime.UtcNow - beat).TotalSeconds >= 15) msg = Encoding.ASCII.GetBytes(": da\n\n");
                     if (msg != null)
                     {
@@ -556,9 +574,10 @@ namespace Mischpult.Native
         }
 
         /// <summary>Code vergleichen, ohne dass die Laufzeit verraet, wie viele Ziffern stimmen.</summary>
-        private bool CodeOk(string given)
+        private bool CodeOk(string given) => CodeOk(given, Code);
+
+        private static bool CodeOk(string given, string want)
         {
-            string want = Code;
             if (string.IsNullOrEmpty(want) || given == null) return false;
             int diff = want.Length ^ given.Length;
             for (int i = 0; i < want.Length; i++) diff |= want[i] ^ (i < given.Length ? given[i] : 0);

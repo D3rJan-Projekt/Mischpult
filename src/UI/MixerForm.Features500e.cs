@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Windows.Forms;
+using Mischpult.Native;
 
 namespace Mischpult.UI
 {
@@ -21,9 +23,16 @@ namespace Mischpult.UI
             public int Fired;                      // Zaehler gegen Endlos-Schleifen
             public double FiredWindow;
             public string TimeDone;                // Uhrzeit: heute schon ausgeloest
-            public float PrevF = float.NaN;        // vorheriger Wert fuer „danach zurück“
-            public bool PrevB, HasPrev;
-            public Scene PrevScene;
+            public bool HasPrev;                   // „danach zurück“ hat etwas zum Zurueckstellen
+            public readonly List<ActPrev> Prev = new List<ActPrev>();   // 5.1: pro Aktion
+            public float BatLast = -1;
+        }
+
+        private sealed class ActPrev
+        {
+            public float F = float.NaN;
+            public bool B, Has;
+            public Scene Scene;
         }
 
         private readonly Dictionary<string, RuleRun500> _ruleRun500 = new Dictionary<string, RuleRun500>();
@@ -35,7 +44,9 @@ namespace Mischpult.UI
 
         private void TickRules500(double now)
         {
-            if (!_settings.RulesOn || _settings.Rules == null || _settings.Rules.Count == 0) { _lastScene500 = _sceneLit346; return; }
+            TickRamps510(now);   // 5.1: langsame Uebergaenge
+            if (!_settings.RulesOn || _settings.Rules == null || _settings.Rules.Count == 0) { _lastScene500 = _sceneLit346; _lockEdge510 = 0; return; }
+            HookLock510();
             if (now < _nextRules500) return;
             _nextRules500 = now + 0.25;
             var apps = new HashSet<string>(_snap.Apps.Where(a => a != null && a.Key != null).Select(a => a.Key), StringComparer.OrdinalIgnoreCase);
@@ -43,6 +54,9 @@ namespace Mischpult.UI
             bool sceneChanged = scene != _lastScene500;
             _lastScene500 = scene;
             var nowT = DateTime.Now;
+            int lockEdge = _lockEdge510;
+            _lockEdge510 = 0;
+            int bat = _settings.BatteryOn ? _top.BatteryPct : -1;
             foreach (var r in _settings.Rules.ToList())
             {
                 if (r == null || !r.Ready || r.Off) continue;
@@ -98,6 +112,20 @@ namespace Mischpult.UI
                     case Rule500.WScene:
                         if (sceneChanged && scene != null && scene == r.WhenArg) Fire500(r, run, now);
                         break;
+                    case Rule500.WLock:   // 5.1: gesperrt = an, entsperrt = vorbei
+                        if (lockEdge == 1 && !run.Active) { run.Active = true; Fire500(r, run, now); }
+                        else if (lockEdge == 2 && run.Active) { run.Active = false; End500(r, run); }
+                        break;
+                    case Rule500.WUnlock:
+                        if (lockEdge == 2) Fire500(r, run, now);
+                        break;
+                    case Rule500.WBattery:   // 5.1: Akku unter … % (erst ab 5 % darueber wieder vorbei)
+                    {
+                        if (bat < 0) break;
+                        if (!run.Active && bat < r.WhenNum) { run.Active = true; Fire500(r, run, now); }
+                        else if (run.Active && bat >= r.WhenNum + 5) { run.Active = false; End500(r, run); }
+                        break;
+                    }
                 }
             }
         }
@@ -110,98 +138,297 @@ namespace Mischpult.UI
             return v > 0.004f;   // etwa −48 dBFS
         }
 
-        private void Fire500(Rule500 r, RuleRun500 run, double now)
+        /// <summary>5.1: alle Aktionen einer Regel – die erste steht direkt in der Regel, weitere in More.</summary>
+        internal static List<RuleAct510> Acts510(Rule500 r)
+        {
+            var l = new List<RuleAct510> { new RuleAct510 { Do = r.Do, DoArg = r.DoArg, DoName = r.DoName, DoNum = r.DoNum, Fade = r.Fade } };
+            if (r.More != null) l.AddRange(r.More.Where(x => x != null && x.Do >= 0));
+            return l;
+        }
+
+        /// <summary>5.1: „nur wenn …“ erfuellt?</summary>
+        private bool OnlyOk510(Rule500 r)
+        {
+            var t = DateTime.Now;
+            switch (r.Only)
+            {
+                case Rule500.OGame: return GameRunning430;
+                case Rule500.ONoGame: return !GameRunning430;
+                case Rule500.OHours:
+                {
+                    int m = t.Hour * 60 + t.Minute;
+                    return r.OnlyFrom <= r.OnlyTo ? m >= r.OnlyFrom && m < r.OnlyTo : m >= r.OnlyFrom || m < r.OnlyTo;   // ueber Mitternacht
+                }
+                case Rule500.OWorkdays: return t.DayOfWeek != DayOfWeek.Saturday && t.DayOfWeek != DayOfWeek.Sunday;
+                case Rule500.OWeekend: return t.DayOfWeek == DayOfWeek.Saturday || t.DayOfWeek == DayOfWeek.Sunday;
+            }
+            return true;
+        }
+
+        private void Fire500(Rule500 r, RuleRun500 run, double now, bool force = false)
         {
             if (now - run.FiredWindow > 10.0) { run.FiredWindow = now; run.Fired = 0; }
             if (++run.Fired > 4) return;   // Schutz: hoechstens 4x in 10 s
-            if (PultLockedNow) return;
+            if (PultLockedNow || (!force && !OnlyOk510(r))) return;
             NoteSrc500("Regel");
+            var acts = Acts510(r);
             run.HasPrev = false;
-            run.PrevScene = null;
-            var c = r.DoArg != null ? _settings.Channels.FirstOrDefault(x => x.Id == r.DoArg) : null;
-            switch (r.Do)
+            run.Prev.Clear();
+            bool any = false, hintOnly = true;
+            foreach (var a in acts)
+            {
+                var prev = new ActPrev();
+                run.Prev.Add(prev);
+                if (DoAct510(r, a, prev)) any = true;
+                if (a.Do != Rule500.DHint) hintOnly = false;
+            }
+            run.HasPrev = run.Prev.Any(x => x.Has);
+            if (any && !hintOnly) ShowOsd("Regel", WhenText500(r) + " → " + DoText500(r), -1, Theme.LedGreen);
+            _rulesWin500?.Invalidate();
+        }
+
+        /// <summary>Eine Aktion ausfuehren; prev bekommt den Wert vorher (fuer „danach zurück“). false = ging nicht.</summary>
+        private bool DoAct510(Rule500 r, RuleAct510 a, ActPrev prev)
+        {
+            var c = a.DoArg != null ? _settings.Channels.FirstOrDefault(x => x.Id == a.DoArg) : null;
+            switch (a.Do)
             {
                 case Rule500.DScene:
                 {
-                    var sc = _settings.Scenes.FirstOrDefault(x => x != null && x.Id == r.DoArg);
-                    if (sc == null) return;
-                    if (r.Back && r.HasEnd) { run.PrevScene = CaptureScene("vorher"); run.HasPrev = true; }
+                    var sc = _settings.Scenes.FirstOrDefault(x => x != null && x.Id == a.DoArg);
+                    if (sc == null) return false;
+                    if (r.Back && r.HasEnd) { prev.Scene = CaptureScene("vorher"); prev.Has = true; }
                     ApplyScene(sc, null);
-                    break;
+                    return true;
                 }
                 case Rule500.DMute:
                 case Rule500.DUnmute:
-                    if (c == null) return;
-                    run.PrevB = c.Mute; run.HasPrev = true;
-                    if (c.Mute != (r.Do == Rule500.DMute)) MiniToggleMute("ch:" + c.Id);
-                    break;
+                    if (c == null) return false;
+                    prev.B = c.Mute; prev.Has = true;
+                    if (c.Mute != (a.Do == Rule500.DMute)) MiniToggleMute("ch:" + c.Id);
+                    return true;
                 case Rule500.DVol:
-                    if (c == null || c.FaderLock) return;
-                    run.PrevF = c.Fader; run.HasPrev = true;
-                    MiniSetLevel("ch:" + c.Id, r.DoNum <= -60f ? 0f : FaderLaw.DbToPos(Math.Min(0f, r.DoNum)));
-                    break;
+                    if (c == null || c.FaderLock) return false;
+                    prev.F = c.Fader; prev.Has = true;
+                    Ramp510("ch:" + c.Id, a.DoNum <= -60f ? 0f : FaderLaw.DbToPos(Math.Min(0f, a.DoNum)), a.Fade);
+                    return true;
                 case Rule500.DDuckOn:
                 case Rule500.DDuckOff:
-                    run.PrevB = _settings.DuckOn; run.HasPrev = true;
-                    if (_settings.DuckOn != (r.Do == Rule500.DDuckOn)) ToggleDuck(false);
-                    break;
+                    prev.B = _settings.DuckOn; prev.Has = true;
+                    if (_settings.DuckOn != (a.Do == Rule500.DDuckOn)) ToggleDuck(false);
+                    return true;
                 case Rule500.DOutVol:
                 {
-                    var d = RuleDevice500(r.DoArg, r.DoName);
-                    if (d == null) return;
-                    run.PrevF = d.Volume; run.HasPrev = true;
-                    SetDeviceVol500(d, Math.Max(0f, Math.Min(1f, r.DoNum / 100f)));
-                    break;
+                    var d = RuleDevice500(a.DoArg, a.DoName);
+                    if (d == null) return false;
+                    prev.F = d.Volume; prev.Has = true;
+                    Ramp510("dev:" + d.Id, Math.Max(0f, Math.Min(1f, a.DoNum / 100f)), a.Fade);
+                    return true;
                 }
                 case Rule500.DMgOn:
                 case Rule500.DMgOff:
                 {
-                    int i = MuteGroupIndex500(r.DoArg);
-                    if (i < 0) return;
-                    run.PrevB = _settings.MuteGroups[i].On; run.HasPrev = true;
-                    if (_settings.MuteGroups[i].On != (r.Do == Rule500.DMgOn)) ToggleMuteGroup400(i);
-                    break;
+                    int i = MuteGroupIndex500(a.DoArg);
+                    if (i < 0) return false;
+                    prev.B = _settings.MuteGroups[i].On; prev.Has = true;
+                    if (_settings.MuteGroups[i].On != (a.Do == Rule500.DMgOn)) ToggleMuteGroup400(i);
+                    return true;
                 }
                 case Rule500.DPause:
                 case Rule500.DPlay:
                 {
                     var np = _nowPlaying?.Current;
                     bool playing = np != null && np.Playing;
-                    run.PrevB = playing; run.HasPrev = np != null;
-                    if (r.Do == Rule500.DPause ? playing : !playing) SendMedia("play", false);
-                    break;
+                    prev.B = playing; prev.Has = np != null;
+                    if (a.Do == Rule500.DPause ? playing : !playing) SendMedia("play", false);
+                    return true;
                 }
                 case Rule500.DHint:
-                    ShowOsd("Regel", string.IsNullOrEmpty(r.DoArg) ? "Hinweis" : r.DoArg, -1, Theme.Accent);
-                    return;
+                    ShowOsd("Regel", string.IsNullOrEmpty(a.DoArg) ? "Hinweis" : a.DoArg, -1, Theme.Accent);
+                    return true;
             }
-            ShowOsd("Regel", WhenText500(r) + " → " + DoText500(r), -1, Theme.LedGreen);
+            return false;
+        }
+
+        /// <summary>Bedingung vorbei: bei „danach zurück“ die vorherigen Werte wiederherstellen (rueckwaerts).</summary>
+        private void End500(Rule500 r, RuleRun500 run)
+        {
+            if (!r.Back || !run.HasPrev || PultLockedNow) { run.HasPrev = false; run.Prev.Clear(); return; }
+            run.HasPrev = false;
+            NoteSrc500("Regel");
+            var acts = Acts510(r);
+            for (int k = Math.Min(acts.Count, run.Prev.Count) - 1; k >= 0; k--)
+            {
+                var a = acts[k];
+                var prev = run.Prev[k];
+                if (!prev.Has) continue;
+                var c = a.DoArg != null ? _settings.Channels.FirstOrDefault(x => x.Id == a.DoArg) : null;
+                switch (a.Do)
+                {
+                    case Rule500.DScene: if (prev.Scene != null) ApplyScene(prev.Scene, null); break;
+                    case Rule500.DMute:
+                    case Rule500.DUnmute: if (c != null && c.Mute != prev.B) MiniToggleMute("ch:" + c.Id); break;
+                    case Rule500.DVol: if (c != null && !float.IsNaN(prev.F) && !c.FaderLock) Ramp510("ch:" + c.Id, prev.F, a.Fade); break;
+                    case Rule500.DDuckOn:
+                    case Rule500.DDuckOff: if (_settings.DuckOn != prev.B) ToggleDuck(false); break;
+                    case Rule500.DOutVol: { var d = RuleDevice500(a.DoArg, a.DoName); if (d != null && !float.IsNaN(prev.F)) Ramp510("dev:" + d.Id, prev.F, a.Fade); break; }
+                    case Rule500.DMgOn:
+                    case Rule500.DMgOff: { int i = MuteGroupIndex500(a.DoArg); if (i >= 0 && _settings.MuteGroups[i].On != prev.B) ToggleMuteGroup400(i); break; }
+                    case Rule500.DPause:
+                    case Rule500.DPlay: { var np = _nowPlaying?.Current; if (np != null && np.Playing != prev.B) SendMedia("play", false); break; }
+                }
+            }
+            run.Prev.Clear();
+            ShowOsd("Regel", "vorbei – wieder wie vorher", -1, Theme.TextDim);
             _rulesWin500?.Invalidate();
         }
 
-        /// <summary>Bedingung vorbei: bei „danach zurück“ den vorherigen Wert wiederherstellen.</summary>
-        private void End500(Rule500 r, RuleRun500 run)
+        // ================================================================ 5.1 Langsame Uebergaenge
+
+        private sealed class Ramp
         {
-            if (!r.Back || !run.HasPrev || PultLockedNow) { run.HasPrev = false; return; }
-            run.HasPrev = false;
-            NoteSrc500("Regel");
-            var c = r.DoArg != null ? _settings.Channels.FirstOrDefault(x => x.Id == r.DoArg) : null;
-            switch (r.Do)
+            public string Id;                 // "ch:…" oder "dev:…"
+            public float From, To;            // Kanal: dB (−60 … 0), Ausgang: 0 … 1
+            public double Start, Dur;
+            public double Next;
+        }
+        private readonly List<Ramp> _ramps510 = new List<Ramp>();
+
+        /// <summary>Kanal/Ausgang auf einen Wert bringen – sofort oder langsam ueber sec Sekunden (Kanaele in dB, damit es gleichmaessig klingt).</summary>
+        private void Ramp510(string id, float target, int sec)
+        {
+            _ramps510.RemoveAll(x => x.Id == id);
+            if (id.StartsWith("ch:"))
             {
-                case Rule500.DScene: if (run.PrevScene != null) ApplyScene(run.PrevScene, null); run.PrevScene = null; break;
-                case Rule500.DMute:
-                case Rule500.DUnmute: if (c != null && c.Mute != run.PrevB) MiniToggleMute("ch:" + c.Id); break;
-                case Rule500.DVol: if (c != null && !float.IsNaN(run.PrevF) && !c.FaderLock) MiniSetLevel("ch:" + c.Id, run.PrevF); break;
-                case Rule500.DDuckOn:
-                case Rule500.DDuckOff: if (_settings.DuckOn != run.PrevB) ToggleDuck(false); break;
-                case Rule500.DOutVol: { var d = RuleDevice500(r.DoArg, r.DoName); if (d != null && !float.IsNaN(run.PrevF)) SetDeviceVol500(d, run.PrevF); break; }
-                case Rule500.DMgOn:
-                case Rule500.DMgOff: { int i = MuteGroupIndex500(r.DoArg); if (i >= 0 && _settings.MuteGroups[i].On != run.PrevB) ToggleMuteGroup400(i); break; }
-                case Rule500.DPause:
-                case Rule500.DPlay: { var np = _nowPlaying?.Current; if (np != null && np.Playing != run.PrevB) SendMedia("play", false); break; }
-                default: return;
+                var c = _settings.Channels.FirstOrDefault(x => "ch:" + x.Id == id);
+                if (c == null) return;
+                if (sec <= 0) { MiniSetLevel(id, target); return; }
+                float from = FaderLaw.PosToDb(c.Fader), to = FaderLaw.PosToDb(target);
+                _ramps510.Add(new Ramp { Id = id, From = float.IsNegativeInfinity(from) ? -60f : Math.Max(-60f, from), To = float.IsNegativeInfinity(to) ? -60f : Math.Max(-60f, to), Start = Now, Dur = sec });
             }
-            ShowOsd("Regel", "vorbei – wieder wie vorher", -1, Theme.TextDim);
+            else
+            {
+                var d = _snap.Devices.FirstOrDefault(x => x != null && "dev:" + x.Id == id);
+                if (d == null) return;
+                if (sec <= 0) { SetDeviceVol500(d, target); return; }
+                _ramps510.Add(new Ramp { Id = id, From = d.Volume, To = target, Start = Now, Dur = sec });
+            }
+        }
+
+        private void TickRamps510(double now)
+        {
+            if (_ramps510.Count == 0) return;
+            foreach (var rp in _ramps510.ToList())
+            {
+                if (now < rp.Next) continue;
+                rp.Next = now + 0.05;   // 20 Schritte pro Sekunde
+                double f = Math.Max(0, Math.Min(1, (now - rp.Start) / rp.Dur));
+                float v = (float)(rp.From + (rp.To - rp.From) * f);
+                if (rp.Id.StartsWith("ch:"))
+                {
+                    var c = _settings.Channels.FirstOrDefault(x => "ch:" + x.Id == rp.Id);
+                    if (c == null || c.FaderLock) { _ramps510.Remove(rp); continue; }
+                    MiniSetLevel(rp.Id, v <= -59.9f ? 0f : FaderLaw.DbToPos(Math.Min(0f, v)));
+                }
+                else
+                {
+                    var d = _snap.Devices.FirstOrDefault(x => x != null && "dev:" + x.Id == rp.Id);
+                    if (d == null) { _ramps510.Remove(rp); continue; }
+                    SetDeviceVol500(d, v);
+                }
+                if (f >= 1) _ramps510.Remove(rp);
+            }
+        }
+
+        // ================================================================ 5.1 Regel per Taste ausloesen (Tastenkuerzel, Stream Deck, Schnittstelle)
+
+        /// <summary>Regel nach Id, Name oder Nummer (1 = erste).</summary>
+        internal Rule500 FindRule510(string key)
+        {
+            if (string.IsNullOrEmpty(key) || _settings.Rules == null) return null;
+            return _settings.Rules.FirstOrDefault(x => x != null && (x.Id == key || string.Equals(x.Name, key, StringComparison.CurrentCultureIgnoreCase)))
+                ?? (int.TryParse(key, out int n) && n >= 1 && n <= _settings.Rules.Count ? _settings.Rules[n - 1] : null);
+        }
+
+        internal static string RuleLabel510(Rule500 r, int index) => !string.IsNullOrEmpty(r.Name) ? r.Name : "Regel " + (index + 1);
+
+        /// <summary>„Nur per Taste“ mit „danach zurück“ = umschalten (an/aus), sonst einfach ausfuehren.</summary>
+        internal bool RunRule510(Rule500 r)
+        {
+            if (r == null || !r.Ready || r.Off || !_settings.RulesOn) return false;
+            if (r.Id == null) r.Id = Guid.NewGuid().ToString("N");
+            if (!_ruleRun500.TryGetValue(r.Id, out var run)) _ruleRun500[r.Id] = run = new RuleRun500();
+            if (r.When == Rule500.WManual && r.Back)
+            {
+                if (run.Active) { run.Active = false; End500(r, run); }
+                else { run.Active = true; Fire500(r, run, Now); }
+            }
+            else Fire500(r, run, Now);
+            _nextRemoteState = 0; _nextStudioState470 = 0;
+            return true;
+        }
+
+        internal bool RuleActive510(Rule500 r) => r?.Id != null && _ruleRun500.TryGetValue(r.Id, out var run) && run.Active && r.HasEnd;
+
+        // ---- PC gesperrt / entsperrt (Windows meldet das ueber SystemEvents)
+        private bool _lockHooked510, _pcLocked510;
+        private int _lockEdge510;   // 1 = gerade gesperrt, 2 = gerade entsperrt
+
+        private void HookLock510()
+        {
+            if (_lockHooked510 || !Win32.IsWindows) return;
+            _lockHooked510 = true;
+            try { Microsoft.Win32.SystemEvents.SessionSwitch += OnSessionSwitch510; } catch { }
+        }
+
+        private void UnhookLock510()
+        {
+            if (!_lockHooked510) return;
+            _lockHooked510 = false;
+            try { Microsoft.Win32.SystemEvents.SessionSwitch -= OnSessionSwitch510; } catch { }
+        }
+
+        private void OnSessionSwitch510(object sender, Microsoft.Win32.SessionSwitchEventArgs e)
+        {
+            bool? locked = e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock ? true : e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock ? false : (bool?)null;
+            if (locked == null) return;
+            try { BeginInvoke(new Action(() => { _pcLocked510 = locked.Value; _lockEdge510 = locked.Value ? 1 : 2; _nextRules500 = 0; })); } catch { }
+        }
+
+        private void AddHotkeyActions510(List<HotkeyAction> list)
+        {
+            if (!_settings.RulesOn || _settings.Rules == null) return;
+            for (int i = 0; i < _settings.Rules.Count; i++)
+            {
+                var r = _settings.Rules[i];
+                if (r?.Id == null || !r.Ready) continue;
+                list.Add(new HotkeyAction("rule:" + r.Id, "Regel: " + RuleLabel510(r, i) + (r.When == Rule500.WManual ? "" : " (" + WhenText500(r) + ")"), "Regeln"));
+            }
+        }
+
+        private bool ExecuteHotkey510(string action)
+        {
+            if (action == null || !action.StartsWith("rule:")) return false;
+            RunRule510(FindRule510(action.Substring(5)));
+            return true;
+        }
+
+        /// <summary>Regeln fuer Handy/Stream Deck (Name, an/aus) – nur wenn „Regeln“ an ist.</summary>
+        private void AppendRules510(StringBuilder sb)
+        {
+            if (!_settings.RulesOn || _settings.Rules == null) return;
+            sb.Append(",\"rules\":[");
+            bool first = true;
+            for (int i = 0; i < _settings.Rules.Count; i++)
+            {
+                var r = _settings.Rules[i];
+                if (r?.Id == null || !r.Ready) continue;
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append("{\"id\":").Append(J(r.Id)).Append(",\"n\":").Append(J(RuleLabel510(r, i))).Append(",\"on\":").Append(RuleActive510(r) ? "true" : "false")
+                  .Append(",\"off\":").Append(r.Off ? "true" : "false").Append(",\"tg\":").Append(r.When == Rule500.WManual && r.Back ? "true" : "false").Append('}');
+            }
+            sb.Append(']');
         }
 
         private Audio.DeviceState RuleDevice500(string id, string name) =>
@@ -245,28 +472,49 @@ namespace Mischpult.UI
                 case Rule500.WSilent: return "Wenn " + ChanName500(r.WhenArg, r.WhenName) + " " + Secs500(Math.Max(1, r.WhenNum)) + " still ist";
                 case Rule500.WDevice: return "Wenn " + (r.WhenName ?? "der Ausgang") + " Standard wird";
                 case Rule500.WScene: return "Wenn Szene „" + (_settings.Scenes.FirstOrDefault(x => x?.Id == r.WhenArg)?.Name ?? r.WhenName ?? "?") + "“ geladen wird";
+                case Rule500.WManual: return "Wenn ich „" + (string.IsNullOrEmpty(r.Name) ? "die Taste" : r.Name) + "“ drücke";
+                case Rule500.WLock: return "Wenn der PC gesperrt wird";
+                case Rule500.WUnlock: return "Wenn der PC entsperrt wird";
+                case Rule500.WBattery: return "Wenn der Kopfhörer-Akku unter " + r.WhenNum + " % ist";
             }
             return "Wenn … (wählen)";
         }
 
-        internal string DoText500(Rule500 r)
+        internal string ActText510(RuleAct510 a)
         {
-            switch (r.Do)
+            string fade = a.Fade > 0 && (a.Do == Rule500.DVol || a.Do == Rule500.DOutVol) ? " (in " + Secs500(a.Fade) + ")" : "";
+            switch (a.Do)
             {
-                case Rule500.DScene: return "Szene „" + (_settings.Scenes.FirstOrDefault(x => x?.Id == r.DoArg)?.Name ?? r.DoName ?? "?") + "“ laden";
-                case Rule500.DMute: return ChanName500(r.DoArg, r.DoName) + " stumm";
-                case Rule500.DUnmute: return ChanName500(r.DoArg, r.DoName) + " wieder laut (MUTE aus)";
-                case Rule500.DVol: return ChanName500(r.DoArg, r.DoName) + " auf " + DbText500(r.DoNum);
+                case Rule500.DScene: return "Szene „" + (_settings.Scenes.FirstOrDefault(x => x?.Id == a.DoArg)?.Name ?? a.DoName ?? "?") + "“ laden";
+                case Rule500.DMute: return ChanName500(a.DoArg, a.DoName) + " stumm";
+                case Rule500.DUnmute: return ChanName500(a.DoArg, a.DoName) + " wieder laut (MUTE aus)";
+                case Rule500.DVol: return ChanName500(a.DoArg, a.DoName) + " auf " + DbText500(a.DoNum) + fade;
                 case Rule500.DDuckOn: return "DUCKING an";
                 case Rule500.DDuckOff: return "DUCKING aus";
-                case Rule500.DOutVol: return (r.DoName ?? "Ausgang") + " auf " + (int)Math.Round(r.DoNum) + " %";
-                case Rule500.DMgOn: return "Mute-Gruppe " + (r.DoArg ?? "?") + " an";
-                case Rule500.DMgOff: return "Mute-Gruppe " + (r.DoArg ?? "?") + " aus";
+                case Rule500.DOutVol: return (a.DoName ?? "Ausgang") + " auf " + (int)Math.Round(a.DoNum) + " %" + fade;
+                case Rule500.DMgOn: return "Mute-Gruppe " + (a.DoArg ?? "?") + " an";
+                case Rule500.DMgOff: return "Mute-Gruppe " + (a.DoArg ?? "?") + " aus";
                 case Rule500.DPause: return "Musik pausieren";
                 case Rule500.DPlay: return "Musik abspielen";
-                case Rule500.DHint: return "Hinweis „" + (r.DoArg ?? "") + "“";
+                case Rule500.DHint: return "Hinweis „" + (a.DoArg ?? "") + "“";
             }
-            return "dann … (wählen)";
+            return "… (wählen)";
+        }
+
+        /// <summary>Alle Aktionen als Text („SPIEL auf −20 dB + DUCKING an“).</summary>
+        internal string DoText500(Rule500 r) => r.Do < 0 ? "dann … (wählen)" : string.Join(" + ", Acts510(r).Select(ActText510));
+
+        internal static string OnlyText510(Rule500 r)
+        {
+            switch (r.Only)
+            {
+                case Rule500.OGame: return "nur wenn ein Spiel läuft";
+                case Rule500.ONoGame: return "nur wenn kein Spiel läuft";
+                case Rule500.OHours: return "nur " + (r.OnlyFrom / 60).ToString("00") + ":" + (r.OnlyFrom % 60).ToString("00") + "–" + (r.OnlyTo / 60).ToString("00") + ":" + (r.OnlyTo % 60).ToString("00") + " Uhr";
+                case Rule500.OWorkdays: return "nur Mo–Fr";
+                case Rule500.OWeekend: return "nur Sa + So";
+            }
+            return "immer";
         }
 
         // ================================================================ Auswahl-Menues (aus dem Fenster „Regeln“)
@@ -361,20 +609,54 @@ namespace Mischpult.UI
                 scn.DropDownItems.Add(Item500(sc.Name, () => { r.When = Rule500.WScene; r.WhenArg = s3.Id; r.WhenName = s3.Name; r.Back = false; RuleChanged500(r); }, r.When == Rule500.WScene && r.WhenArg == sc.Id));
             }
             if (scn.DropDownItems.Count > 0) m.Items.Add(scn);
+            // 5.1
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(Item500("Nur per Taste (Tastenkürzel, Stream Deck, Schnittstelle) …", () => BeginInvoke(new Action(() =>
+            {
+                int idx = Rules500.IndexOf(r);
+                using (var dlg = new InputDialog("Regel", "Name der Regel (erscheint beim Tastenkürzel, am Stream Deck und in der Schnittstelle):", string.IsNullOrEmpty(r.Name) ? "Regel " + (idx + 1) : r.Name, 30))
+                {
+                    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                    string n = (dlg.Value ?? "").Trim();
+                    r.When = Rule500.WManual; r.WhenArg = null; r.WhenName = null; r.Name = string.IsNullOrEmpty(n) ? null : n;
+                    RuleChanged500(r);
+                }
+            })), r.When == Rule500.WManual));
+            m.Items.Add(Item500("PC wird gesperrt (Windows+L)", () => { r.When = Rule500.WLock; RuleChanged500(r); }, r.When == Rule500.WLock));
+            m.Items.Add(Item500("PC wird entsperrt", () => { r.When = Rule500.WUnlock; r.Back = false; RuleChanged500(r); }, r.When == Rule500.WUnlock));
+            var bat = Sub(_settings.BatteryOn ? "Kopfhörer-Akku unter" : "Kopfhörer-Akku unter (Akku-Anzeige ist aus)");
+            foreach (int pc in new[] { 40, 30, 20, 10 })
+            {
+                int p2 = pc;
+                bat.DropDownItems.Add(Item500(pc + " %", () => { r.When = Rule500.WBattery; r.WhenNum = p2; RuleChanged500(r); }, r.When == Rule500.WBattery && r.WhenNum == pc));
+            }
+            m.Items.Add(bat);
             m.Show(screen);
         }
 
-        internal void ShowDoMenu500(Rule500 r, Point screen)
+        /// <summary>Menue „dann …“ fuer die Haupt-Aktion (idx = -1) oder eine weitere Aktion (idx = Index in More).</summary>
+        internal void ShowDoMenu500(Rule500 r, Point screen) => ShowDoMenu510(r, -1, screen);
+
+        internal void ShowDoMenu510(Rule500 r, int idx, Point screen)
         {
+            RuleAct510 cur = idx < 0 ? new RuleAct510 { Do = r.Do, DoArg = r.DoArg, DoName = r.DoName, DoNum = r.DoNum, Fade = r.Fade } : (r.More != null && idx < r.More.Count ? r.More[idx] : null);
+            if (cur == null) return;
+            void Set(int kind, string arg, string name, float num)
+            {
+                if (idx < 0) { r.Do = kind; r.DoArg = arg; r.DoName = name; r.DoNum = num; }
+                else { var x = r.More[idx]; x.Do = kind; x.DoArg = arg; x.DoName = name; x.DoNum = num; }
+                RuleChanged500(r);
+            }
+            bool Is(int kind, string arg = null) => cur.Do == kind && (arg == null || cur.DoArg == arg);
             var m = NewMenu();
             m.ShowCheckMargin = true; m.ShowImageMargin = false;
-            m.Items.Add(Header("… dann"));
+            m.Items.Add(Header(idx < 0 ? "… dann" : "… und"));
             m.Items.Add(new ToolStripSeparator());
             var scn = Sub("Szene laden");
             foreach (var sc in _settings.Scenes.Where(x => x != null))
             {
                 var s3 = sc;
-                scn.DropDownItems.Add(Item500(sc.Name, () => { r.Do = Rule500.DScene; r.DoArg = s3.Id; r.DoName = s3.Name; RuleChanged500(r); }, r.Do == Rule500.DScene && r.DoArg == sc.Id));
+                scn.DropDownItems.Add(Item500(sc.Name, () => Set(Rule500.DScene, s3.Id, s3.Name, 0), Is(Rule500.DScene, sc.Id)));
             }
             if (scn.DropDownItems.Count > 0) m.Items.Add(scn);
             var mute = Sub("Kanal stumm");
@@ -383,30 +665,30 @@ namespace Mischpult.UI
             foreach (var c in _settings.Channels.Where(x => !x.Hidden))
             {
                 var cc = c;
-                mute.DropDownItems.Add(Item500(c.Name, () => { r.Do = Rule500.DMute; r.DoArg = cc.Id; r.DoName = cc.Name; RuleChanged500(r); }, r.Do == Rule500.DMute && r.DoArg == c.Id));
-                unmute.DropDownItems.Add(Item500(c.Name, () => { r.Do = Rule500.DUnmute; r.DoArg = cc.Id; r.DoName = cc.Name; RuleChanged500(r); }, r.Do == Rule500.DUnmute && r.DoArg == c.Id));
+                mute.DropDownItems.Add(Item500(c.Name, () => Set(Rule500.DMute, cc.Id, cc.Name, 0), Is(Rule500.DMute, c.Id)));
+                unmute.DropDownItems.Add(Item500(c.Name, () => Set(Rule500.DUnmute, cc.Id, cc.Name, 0), Is(Rule500.DUnmute, c.Id)));
                 var s2 = Sub(c.Name);
-                foreach (float db in new[] { 0f, -3f, -6f, -10f, -15f, -20f, -30f, -40f })
+                foreach (float db in new[] { 0f, -3f, -6f, -10f, -15f, -20f, -30f, -40f, -60f })
                 {
                     float d2 = db;
-                    s2.DropDownItems.Add(Item500("auf " + DbText500(db), () => { r.Do = Rule500.DVol; r.DoArg = cc.Id; r.DoName = cc.Name; r.DoNum = d2; RuleChanged500(r); }, r.Do == Rule500.DVol && r.DoArg == c.Id && Math.Abs(r.DoNum - db) < 0.01f));
+                    s2.DropDownItems.Add(Item500("auf " + DbText500(db), () => Set(Rule500.DVol, cc.Id, cc.Name, d2), Is(Rule500.DVol, c.Id) && Math.Abs(cur.DoNum - db) < 0.01f));
                 }
                 vol.DropDownItems.Add(s2);
             }
             m.Items.Add(mute);
             m.Items.Add(unmute);
             m.Items.Add(vol);
-            m.Items.Add(Item500("DUCKING an", () => { r.Do = Rule500.DDuckOn; RuleChanged500(r); }, r.Do == Rule500.DDuckOn));
-            m.Items.Add(Item500("DUCKING aus", () => { r.Do = Rule500.DDuckOff; RuleChanged500(r); }, r.Do == Rule500.DDuckOff));
+            m.Items.Add(Item500("DUCKING an", () => Set(Rule500.DDuckOn, null, null, 0), Is(Rule500.DDuckOn)));
+            m.Items.Add(Item500("DUCKING aus", () => Set(Rule500.DDuckOff, null, null, 0), Is(Rule500.DDuckOff)));
             var outv = Sub("Ausgang-Lautstärke");
             foreach (var d in _snap.Devices.Where(x => x != null && !string.IsNullOrEmpty(x.Id)))
             {
                 var dd = d;
                 var s4 = Sub(string.IsNullOrEmpty(d.FullName) ? d.Name : d.FullName);
-                foreach (int pc in new[] { 10, 20, 30, 40, 50, 60, 70, 80, 100 })
+                foreach (int pc in new[] { 0, 10, 20, 30, 40, 50, 60, 70, 80, 100 })
                 {
                     int p2 = pc;
-                    s4.DropDownItems.Add(Item500("auf " + pc + " %", () => { r.Do = Rule500.DOutVol; r.DoArg = dd.Id; r.DoName = dd.Name; r.DoNum = p2; RuleChanged500(r); }, r.Do == Rule500.DOutVol && r.DoArg == d.Id && Math.Abs(r.DoNum - pc) < 0.5f));
+                    s4.DropDownItems.Add(Item500("auf " + pc + " %", () => Set(Rule500.DOutVol, dd.Id, dd.Name, p2), Is(Rule500.DOutVol, d.Id) && Math.Abs(cur.DoNum - pc) < 0.5f));
                 }
                 outv.DropDownItems.Add(s4);
             }
@@ -418,25 +700,96 @@ namespace Mischpult.UI
                 foreach (var g in _settings.MuteGroups)
                 {
                     string n = g.Name;
-                    mon.DropDownItems.Add(Item500(n, () => { r.Do = Rule500.DMgOn; r.DoArg = n; RuleChanged500(r); }, r.Do == Rule500.DMgOn && r.DoArg == n));
-                    moff.DropDownItems.Add(Item500(n, () => { r.Do = Rule500.DMgOff; r.DoArg = n; RuleChanged500(r); }, r.Do == Rule500.DMgOff && r.DoArg == n));
+                    mon.DropDownItems.Add(Item500(n, () => Set(Rule500.DMgOn, n, null, 0), Is(Rule500.DMgOn, n)));
+                    moff.DropDownItems.Add(Item500(n, () => Set(Rule500.DMgOff, n, null, 0), Is(Rule500.DMgOff, n)));
                 }
                 m.Items.Add(mon);
                 m.Items.Add(moff);
             }
-            m.Items.Add(Item500("Musik pausieren", () => { r.Do = Rule500.DPause; RuleChanged500(r); }, r.Do == Rule500.DPause));
-            m.Items.Add(Item500("Musik abspielen", () => { r.Do = Rule500.DPlay; RuleChanged500(r); }, r.Do == Rule500.DPlay));
+            m.Items.Add(Item500("Musik pausieren", () => Set(Rule500.DPause, null, null, 0), Is(Rule500.DPause)));
+            m.Items.Add(Item500("Musik abspielen", () => Set(Rule500.DPlay, null, null, 0), Is(Rule500.DPlay)));
             m.Items.Add(Item500("Hinweis zeigen …", () => BeginInvoke(new Action(() =>
             {
-                using (var dlg = new InputDialog("Regel", "Text des Hinweises:", r.Do == Rule500.DHint ? r.DoArg ?? "" : "", 80))
+                using (var dlg = new InputDialog("Regel", "Text des Hinweises:", cur.Do == Rule500.DHint ? cur.DoArg ?? "" : "", 80))
                 {
                     if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(dlg.Value)) return;
-                    r.Do = Rule500.DHint; r.DoArg = dlg.Value.Trim(); r.Back = false;
-                    RuleChanged500(r);
+                    Set(Rule500.DHint, dlg.Value.Trim(), null, 0);
                 }
-            })), r.Do == Rule500.DHint));
+            })), Is(Rule500.DHint)));
+            if (idx >= 0)
+            {
+                m.Items.Add(new ToolStripSeparator());
+                m.Items.Add(Item500("Diese Aktion entfernen", () => { r.More.RemoveAt(idx); if (r.More.Count == 0) r.More = null; RuleChanged500(r); }));
+            }
             m.Show(screen);
         }
+
+        /// <summary>5.1: weitere Aktion anhaengen („+ UND …“) – danach gleich auswaehlen.</summary>
+        internal int AddAct510(Rule500 r)
+        {
+            if (r.More == null) r.More = new List<RuleAct510>();
+            if (r.More.Count >= 4) return -1;
+            r.More.Add(new RuleAct510());
+            RuleChanged500(r);
+            return r.More.Count - 1;
+        }
+
+        /// <summary>5.1: Menue „nur wenn …“.</summary>
+        internal void ShowOnlyMenu510(Rule500 r, Point screen)
+        {
+            var m = NewMenu();
+            m.ShowCheckMargin = true; m.ShowImageMargin = false;
+            m.Items.Add(Header("Nur wenn …"));
+            m.Items.Add(new ToolStripSeparator());
+            void Add(string t, int o) => m.Items.Add(Item500(t, () => { r.Only = o; RuleChanged500(r); }, r.Only == o));
+            Add("immer", Rule500.OAlways);
+            Add("ein Spiel läuft", Rule500.OGame);
+            Add("kein Spiel läuft", Rule500.ONoGame);
+            m.Items.Add(Item500("zwischen … und … Uhr", () => BeginInvoke(new Action(() =>
+            {
+                string cur = r.Only == Rule500.OHours ? (r.OnlyFrom / 60).ToString("00") + ":" + (r.OnlyFrom % 60).ToString("00") + "-" + (r.OnlyTo / 60).ToString("00") + ":" + (r.OnlyTo % 60).ToString("00") : "22:00-06:00";
+                using (var dlg = new InputDialog("Regel", "Von–bis (z. B. 22:00-06:00):", cur, 11))
+                {
+                    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                    var parts = (dlg.Value ?? "").Replace('–', '-').Replace(" ", "").Split('-');
+                    int? Min(string x)
+                    {
+                        var q = x.Replace('.', ':').Split(':');
+                        return q.Length == 2 && int.TryParse(q[0], out int h) && int.TryParse(q[1], out int mi) && h >= 0 && h <= 24 && mi >= 0 && mi <= 59 ? (int?)Math.Min(1439, h * 60 + mi) : null;
+                    }
+                    var f = parts.Length == 2 ? Min(parts[0]) : null;
+                    var t = parts.Length == 2 ? Min(parts[1]) : null;
+                    if (f == null || t == null || f == t) { ShowOsd("Regel", "Bitte so: 22:00-06:00", -1, Theme.MuteRed); return; }
+                    r.Only = Rule500.OHours; r.OnlyFrom = f.Value; r.OnlyTo = t.Value;
+                    RuleChanged500(r);
+                }
+            })), r.Only == Rule500.OHours));
+            Add("Mo–Fr", Rule500.OWorkdays);
+            Add("Sa + So", Rule500.OWeekend);
+            m.Show(screen);
+        }
+
+        /// <summary>5.1: Menue „Übergang“ fuer Lautstaerke-Aktionen (alle Lautstaerke-Aktionen der Regel).</summary>
+        internal void ShowFadeMenu510(Rule500 r, Point screen)
+        {
+            var m = NewMenu();
+            m.ShowCheckMargin = true; m.ShowImageMargin = false;
+            m.Items.Add(Header("Lautstärke ändert sich …"));
+            m.Items.Add(new ToolStripSeparator());
+            foreach (int sec in new[] { 0, 5, 30, 60, 300, 600, 1800 })
+            {
+                int s2 = sec;
+                m.Items.Add(Item500(sec == 0 ? "sofort" : "langsam in " + Secs500(sec), () =>
+                {
+                    r.Fade = s2;
+                    if (r.More != null) foreach (var a in r.More) a.Fade = s2;
+                    RuleChanged500(r);
+                }, r.Fade == sec));
+            }
+            m.Show(screen);
+        }
+
+        internal static bool HasVolAct510(Rule500 r) => Acts510(r).Any(a => a.Do == Rule500.DVol || a.Do == Rule500.DOutVol);
 
         internal Rule500 AddRule500()
         {
@@ -460,7 +813,7 @@ namespace Mischpult.UI
         {
             if (!r.Ready) return;
             var run = new RuleRun500();
-            Fire500(r, run, Now);
+            Fire500(r, run, Now, true);   // ausprobieren: auch wenn „nur wenn …“ gerade nicht passt
         }
 
         internal void ShowRules500()
@@ -497,10 +850,14 @@ namespace Mischpult.UI
             var dev = _snap.Devices.FirstOrDefault(d => d != null && !d.IsDefault) ?? _snap.Devices.FirstOrDefault();
             _settings.Rules = new List<Rule500>
             {
-                new Rule500 { Id = "r1", When = Rule500.WApp, WhenArg = "discord.exe", WhenName = "Discord", Do = Rule500.DVol, DoArg = Ch("SPIEL").Id, DoName = "SPIEL", DoNum = -20f, Back = true },
+                new Rule500 { Id = "r1", When = Rule500.WApp, WhenArg = "discord.exe", WhenName = "Discord", Do = Rule500.DVol, DoArg = Ch("SPIEL").Id, DoName = "SPIEL", DoNum = -20f, Back = true, Fade = 5, Only = Rule500.OGame,
+                    More = new List<RuleAct510> { new RuleAct510 { Do = Rule500.DDuckOn } } },
                 new Rule500 { Id = "r2", When = Rule500.WPlays, WhenArg = Ch("CHAT").Id, WhenName = "CHAT", WhenNum = 1, Do = Rule500.DPause, Back = true },
                 new Rule500 { Id = "r3", When = Rule500.WTime, WhenNum = 22 * 60, Days = 127, Do = Rule500.DScene, DoArg = _settings.Scenes.Count > 1 ? _settings.Scenes[1].Id : null, DoName = _settings.Scenes.Count > 1 ? _settings.Scenes[1].Name : "Nacht" },
                 new Rule500 { Id = "r4", When = Rule500.WDevice, WhenArg = dev?.Id, WhenName = dev?.Name ?? "Headset", Do = Rule500.DOutVol, DoArg = dev?.Id, DoName = dev?.Name ?? "Headset", DoNum = 40, Back = false },
+                new Rule500 { Id = "r6", When = Rule500.WManual, Name = "Stream", Do = Rule500.DMute, DoArg = Ch("MUSIK").Id, DoName = "MUSIK", Back = true,
+                    More = new List<RuleAct510> { new RuleAct510 { Do = Rule500.DVol, DoArg = Ch("CHAT").Id, DoName = "CHAT", DoNum = 0f } } },
+                new Rule500 { Id = "r7", When = Rule500.WTime, WhenNum = 23 * 60, Days = 127, Do = Rule500.DOutVol, DoArg = dev?.Id, DoName = dev?.Name ?? "Headset", DoNum = 20, Fade = 600, Only = Rule500.OWorkdays },
                 new Rule500 { Id = "r5", When = Rule500.WSilent, WhenArg = Ch("MUSIK").Id, WhenName = "MUSIK", WhenNum = 300, Do = Rule500.DDuckOff, Off = true },
             };
             if (DemoOn("RULEMUTE")) { var r2 = _settings.Rules[1]; r2.Do = Rule500.DMute; r2.DoArg = Ch("MUSIK").Id; r2.DoName = "MUSIK"; }   // Vorschau-Test

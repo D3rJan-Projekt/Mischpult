@@ -36,7 +36,10 @@ namespace Mischpult
     internal sealed class Rule500
     {
         // Wenn: 0 App startet, 1 App wird beendet, 2 Uhrzeit, 3 Kanal spielt, 4 Kanal ist still, 5 Ausgang wird Standard, 6 Szene wird geladen
-        public const int WApp = 0, WAppEnd = 1, WTime = 2, WPlays = 3, WSilent = 4, WDevice = 5, WScene = 6;
+        //       5.1: 7 nur per Taste (Tastenkuerzel, Stream Deck, Schnittstelle), 8 PC wird gesperrt, 9 PC wird entsperrt, 10 Kopfhoerer-Akku unter …
+        public const int WApp = 0, WAppEnd = 1, WTime = 2, WPlays = 3, WSilent = 4, WDevice = 5, WScene = 6, WManual = 7, WLock = 8, WUnlock = 9, WBattery = 10;
+        // 5.1 Nur wenn: 0 immer, 1 ein Spiel laeuft, 2 kein Spiel laeuft, 3 zwischen OnlyFrom und OnlyTo Uhr, 4 Mo–Fr, 5 Sa + So
+        public const int OAlways = 0, OGame = 1, ONoGame = 2, OHours = 3, OWorkdays = 4, OWeekend = 5;
         // Dann: 0 Szene, 1 Kanal stumm, 2 Kanal laut, 3 Kanal-Lautstaerke, 4 DUCKING an, 5 DUCKING aus, 6 Ausgang-Lautstaerke,
         //       7 Mute-Gruppe an, 8 Mute-Gruppe aus, 9 Musik pausieren, 10 Musik abspielen, 11 Hinweis
         public const int DScene = 0, DMute = 1, DUnmute = 2, DVol = 3, DDuckOn = 4, DDuckOff = 5, DOutVol = 6, DMgOn = 7, DMgOff = 8, DPause = 9, DPlay = 10, DHint = 11;
@@ -53,9 +56,26 @@ namespace Mischpult
         [DataMember] public string DoName;
         [DataMember] public float DoNum;       // dB (Kanal) bzw. % (Ausgang)
         [DataMember] public bool Back;         // wenn vorbei: wieder wie vorher
+        // ---- 5.1
+        [DataMember] public string Name;       // fuer Tastenkuerzel, Stream Deck und Schnittstelle
+        [DataMember] public int Fade;          // Uebergang der Haupt-Aktion in Sekunden (Lautstaerke)
+        [DataMember] public int Only;          // Bedingung „nur wenn …“
+        [DataMember] public int OnlyFrom, OnlyTo;   // Minuten seit Mitternacht
+        [DataMember] public List<RuleAct510> More;  // weitere Aktionen („und …“)
 
         /// <summary>Regeln, die einen Zustand haben (laeuft/spielt/ist Standard) – nur die koennen „danach zurück“.</summary>
-        public bool HasEnd => When == WApp || When == WPlays || When == WSilent || When == WDevice;
+        public bool HasEnd => When == WApp || When == WPlays || When == WSilent || When == WDevice || When == WManual || When == WLock || When == WBattery;
         public bool Ready => When >= 0 && Do >= 0;
+    }
+
+    /// <summary>5.1: eine weitere Aktion einer Regel („… und dann …“).</summary>
+    [DataContract]
+    internal sealed class RuleAct510
+    {
+        [DataMember] public int Do = -1;
+        [DataMember] public string DoArg;
+        [DataMember] public string DoName;
+        [DataMember] public float DoNum;
+        [DataMember] public int Fade;   // Sekunden
     }
 }

@@ -27,6 +27,7 @@ namespace Mischpult.UI
             "StudioWinOn", "RemoteRecOn", "RemoteRtaOn", "RemoteMuteGrpOn", "RemoteSceneSaveOn", "RemoteEditOn", "RemoteLufsOn",   // 4.7, 4.8
             "StreamDeckOn",   // 4.9
             "UndoOn", "StudioUiOn", "LiveOn", "ApiOn", "ApiLanOn", "RulesOn",   // 5.0
+            "UndoKeepOn", "AbOn", "GuestOn", "StudioUiTouch", "MqttOn", "CompanionOn",   // 5.1
         };
 
         private void ApplyLook420(MixerSettings s, bool demo)

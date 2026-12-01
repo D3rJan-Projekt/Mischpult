@@ -157,6 +157,21 @@ namespace Mischpult.UI
                     if (v == null || v.Value != on) ToggleRecording();
                     return R500(200, "{\"ok\":true,\"record\":" + (_recWriter != null ? "true" : "false") + "}");
                 }
+                case "rule": case "regel":   // 5.1
+                {
+                    if (!_settings.RulesOn) return Err500(409, "„Regeln“ ist aus");
+                    var rr = p.Length > 1 ? FindRule510(p[1]) : null;
+                    if (rr == null) return Err500(404, "Regel nicht gefunden");
+                    if (!RunRule510(rr)) return Err500(409, "Regel ist aus oder unvollständig");
+                    return R500(200, "{\"ok\":true,\"rule\":" + J(RuleLabel510(rr, _settings.Rules.IndexOf(rr))) + ",\"active\":" + (RuleActive510(rr) ? "true" : "false") + "}");
+                }
+                case "ab":   // 5.1: A/B-Vergleich
+                {
+                    if (!_settings.AbOn) return Err500(409, "„A/B-Vergleich“ ist aus");
+                    string k = p.Length > 1 ? p[1].ToLowerInvariant() : "toggle";
+                    if (k == "a" || k == "b") AbRecall510(k == "a" ? 0 : 1); else AbSwitch510();
+                    return R500(200, "{\"ok\":true,\"ab\":" + J(_abCur510 == 0 ? "A" : _abCur510 == 1 ? "B" : null) + "}");
+                }
                 case "undo": case "redo":
                     if (!_settings.UndoOn) return Err500(409, "„Rückgängig und Verlauf“ ist aus");
                     if (what == "undo") Undo500(); else Redo500();

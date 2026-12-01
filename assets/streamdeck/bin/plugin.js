@@ -198,6 +198,12 @@ function view(c) {   // was die Taste zeigen soll: { state, svg, dial }
       return { state: on ? 1 : 0, svg: K.muteall(on) };
     }
     case 'undo': return { state: 0, svg: K.undo(st.undo) };
+    case 'rule': {   // 5.1
+      if (!st.rules) return { state: 0, svg: K.offline('Regeln aus') };
+      const r = st.rules.find(x => x.id === s.rule);
+      if (!r) return { state: 0, svg: K.choose(GL.rule || GL.scene, 'Regel') };
+      return { state: r.on ? 1 : 0, svg: K.rule(r.n, !!r.on, !!r.tg, !!r.off) };
+    }
     case 'play': return { state: 0, svg: K.play(st.np) };
     case 'next': return { state: 0, svg: K.next() };
     case 'prev': return { state: 0, svg: K.prev() };
@@ -206,7 +212,7 @@ function view(c) {   // was die Taste zeigen soll: { state, svg, dial }
 }
 
 let sd = null;
-const MULTI = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall'];
+const MULTI = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall', 'rule'];
 const LIVE = ['mute', 'solo', 'volume', 'meter'];   // zeigen den Pegel -> oefter abfragen
 function dataUrl(svgText) { return 'data:image/svg+xml;base64,' + Buffer.from(svgText, 'utf8').toString('base64'); }
 function render(c, ctx, force) {
@@ -346,6 +352,7 @@ function press(c, ctx) {
     }
     case 'play': case 'next': case 'prev': p = cmd({ do: 'media', k: c.action }); break;
     case 'undo': if (!st.undo || !st.undo.n) return fail(ctx); p = cmd({ do: 'undo' }).then(() => nextPoll(200)); break;
+    case 'rule': { const r = (st.rules || []).find(x => x.id === s.rule); if (!r || r.off) return fail(ctx); p = cmd({ do: 'rule', id: r.id }).then(() => { ok(ctx); nextPoll(200); }); break; }
   }
   renderAll(false);
   if (p) p.catch(() => { fail(ctx); renderAll(false); });
@@ -432,6 +439,7 @@ function lists() {
     ok: status === 'ok', status, ver: st ? st.ver : null, rows,
     scenes: st && st.scenes ? st.scenes.map(x => ({ id: x.id, name: x.name })) : [],
     mg: st && st.mg ? st.mg.map((g, i) => ({ i, n: g.n })) : [],
+    rules: st && st.rules ? st.rules.map(r => ({ id: r.id, n: r.n })) : null,
   };
 }
 

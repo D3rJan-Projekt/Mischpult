@@ -1,6 +1,6 @@
 {
   "Name": "Mischpult",
-  "Version": "5.0.0.0",
+  "Version": "5.1.0.0",
   "Author": "D3r_Jan",
   "Description": "Steuert das Mischpult (App-Audio-Mixer für Windows) vom Stream Deck: MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik, Mute-Gruppen und ALLE STUMM.",
   "UUID": "com.d3rjan.mischpult",
@@ -301,6 +301,30 @@
           "ShowTitle": true
         }
       ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.rule",
+      "Name": "Regel",
+      "Icon": "imgs/act-rule",
+      "Tooltip": "Führt eine Regel aus dem Mischpult aus (z. B. „Stream“). Mit „nochmal drücken: wie vorher“ schaltet die Taste die Regel an und aus.",
+      "States": [
+        {
+          "Image": "imgs/key-rule-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-rule-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
       "Controllers": [
         "Keypad"
       ]

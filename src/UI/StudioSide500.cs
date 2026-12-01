@@ -20,6 +20,8 @@ namespace Mischpult.UI
         }
 
         public Func<List<Item>> Items;
+        /// <summary>5.1: groessere Tasten fuer Touchscreens (1 = normal).</summary>
+        public float Big = 1f;
         public event Action<string, bool> Clicked;   // Id, rechte Maustaste
         private readonly List<KeyValuePair<RectangleF, string>> _hits = new List<KeyValuePair<RectangleF, string>>();
         private string _hover, _down;
@@ -49,8 +51,25 @@ namespace Mischpult.UI
             var items = Items?.Invoke() ?? new List<Item>();
             float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
             // Hoehen: alles ausser der Luecke
-            float H(Item it) => it.Kind == 1 ? Theme.F(50) : it.Kind == 2 ? Theme.F(16) : it.Kind == 4 ? Theme.F(46) : it.Kind == 3 ? 0f : Theme.F(32);
+            float H(Item it) => (it.Kind == 1 ? Theme.F(50) : it.Kind == 2 ? Theme.F(16) : it.Kind == 4 ? Theme.F(46) : it.Kind == 3 ? 0f : Theme.F(32)) * (it.Kind == 2 ? 1f : Big);
             float fixedH = 0; foreach (var it in items) fixedH += H(it) + gap;
+            // 5.1: zu wenig Platz – hintere Szenen weglassen und „+N SZENEN“ zeigen
+            float avail = r.Height - pad * 2;
+            int dropped = 0;
+            while (fixedH > avail)
+            {
+                int k = items.FindLastIndex(x => x.Id != null && x.Id.StartsWith("sc:"));
+                if (k < 0) break;
+                fixedH -= H(items[k]) + gap;
+                items.RemoveAt(k);
+                if (dropped++ == 0) fixedH += Theme.F(32) * Big + gap;   // Platz fuer „+N SZENEN“
+            }
+            if (dropped > 0)
+            {
+                int k = items.FindLastIndex(x => x.Id != null && x.Id.StartsWith("sc:"));
+                if (k < 0) k = items.FindIndex(x => x.Kind == 2 && x.Text == "SZENEN");
+                items.Insert(k + 1, new Item { Id = "scmore", Text = "+" + dropped + " SZENEN ▾" });
+            }
             float rest = Math.Max(0f, r.Height - pad * 2 - fixedH);
             float y = r.Y + pad;
             foreach (var it in items)
@@ -98,20 +117,20 @@ namespace Mischpult.UI
             using (var p = new Pen(Color.FromArgb(56, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
             int a = it.Off ? 110 : 255;
             bool two = !string.IsNullOrEmpty(it.Small);
-            float th = it.Kind == 1 ? Theme.F(18) : Theme.F(16);
+            float th = (it.Kind == 1 ? Theme.F(18) : Theme.F(16)) * Big;
             var tr = two ? new RectangleF(r.X + Theme.F(3), r.Y + (r.Height - th - Theme.F(13)) / 2f, r.Width - Theme.F(6), th) : new RectangleF(r.X + Theme.F(3), r.Y, r.Width - Theme.F(6), r.Height);
             using (var b = new SolidBrush(Color.FromArgb(a, fg)))
             {
                 var lines = it.Text.Split('\n');
                 if (lines.Length == 2 && !two)
                 {
-                    Theme.Str(g, lines[0], Theme.Ui(it.Kind == 1 ? 10f : 9f, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f - Theme.F(15), tr.Width, Theme.F(15)), Theme.Center);
-                    Theme.Str(g, lines[1], Theme.Ui(it.Kind == 1 ? 10f : 9f, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f, tr.Width, Theme.F(15)), Theme.Center);
+                    Theme.Str(g, lines[0], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f - Theme.F(15) * Big, tr.Width, Theme.F(15) * Big), Theme.Center);
+                    Theme.Str(g, lines[1], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f, tr.Width, Theme.F(15) * Big), Theme.Center);
                 }
-                else Theme.Str(g, it.Text, Theme.Ui(it.Kind == 1 ? 10f : 9f, FontStyle.Bold), b, tr, Theme.Center);
+                else Theme.Str(g, it.Text, Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, tr, Theme.Center);
                 if (two)
                     using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
-                        Theme.Str(g, it.Small, Theme.Ui(7.5f), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14)), Theme.Center);
+                        Theme.Str(g, it.Small, Theme.Ui(7.5f * Big), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14) * Big), Theme.Center);
             }
         }
 

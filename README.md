@@ -25,6 +25,22 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus.
 
+## Neu in 5.1
+
+Mehr aus 5.0 herausgeholt – wieder alles einzeln schaltbar und zuerst aus:
+
+- **Regeln können mehr**: bis zu fünf Aktionen pro Regel („＋ UND …“), **„nur wenn …“** (ein Spiel läuft, zwischen zwei Uhrzeiten, Mo–Fr, Wochenende), neue Auslöser **„Nur per Taste“** (Tastenkürzel, Stream Deck, Schnittstelle, Home Assistant – nochmal drücken = wie vorher), **PC gesperrt/entsperrt** und **Kopfhörer-Akku leer**, dazu **langsame Übergänge** (5 Sekunden bis 30 Minuten).
+- **Verlauf nach einem Neustart behalten** und **A/B-Vergleich**: zwei Stände merken und per Klick hin- und herschalten.
+- **Studio-Leiste**: **EDIT** mit der großen EQ-Kurve, **EBENE** (alle, nur Kanäle, nur Gruppen), **A/B** und **große Tasten für Touchscreens**.
+- **Gast-Code** für die Fernbedienung: Freunde dürfen nur zuschauen, nur die Musik steuern oder Kanäle regeln – das Pult prüft jeden Befehl selbst.
+- **Home Assistant per MQTT**: Das Pult meldet sich selbst an – jeder Kanal als Regler und Schalter, dazu Ausgang, Szene, DUCKING, „Läuft gerade“ und Knöpfe. Ganz ohne YAML.
+- **Companion-Rückmeldung**: Lautstärke, MUTE, Szene, DUCKING … als Custom Variables an Companion, damit die Tasten den Zustand zeigen.
+- **Stream Deck**: neue Taste **„Regel“**.
+
+![Regeln mit mehreren Aktionen](bilder/regeln51.png)
+
+![Studio-Leiste mit EDIT, A/B und großen Tasten](bilder/studio51.png)
+
 ## Neu in 5.0 – das große Update
 
 Alles ist zuerst aus und lässt sich einzeln einschalten – am einfachsten mit der **Tour**, die nach dem Update einmal erscheint (später unter OPTIONEN → Allgemein → „Tour zu 5.0“).
@@ -79,7 +95,7 @@ Alles ist zuerst aus und lässt sich einzeln einschalten – am einfachsten mit 
 
 **Bedienung**
 - **Stream Deck**: eigene Tasten fürs Mischpult – MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik, Kanal-Ordner, Rückgängig
-- **Rückgängig (Strg+Z) mit Verlauf**, **Regeln „Wenn … dann …“** und eine **offene Schnittstelle** für Companion, Touch Portal, Streamer.bot und Home Assistant
+- **Rückgängig (Strg+Z) mit Verlauf** und **A/B-Vergleich**, **Regeln „Wenn … dann …“** und eine **offene Schnittstelle** für Companion, Touch Portal, Streamer.bot und Home Assistant (auch per MQTT)
 - **Fernbedienung vom Handy**: Handy, Tablet oder ein anderer PC im selben WLAN regeln das Pult im Browser – ohne App, Verbinden per QR-Code. Auf dem Tablet sieht sie aus wie ein großes Digitalpult, mit EQ-Kurve, PAN, SOLO, COMP und Musik-Tasten
 - Tastenkürzel, die überall funktionieren – auch im Spiel
 - MIDI-Controller, Xbox-Controller, Mini-Ansicht, Overlay, Desktop-Widget
@@ -96,6 +112,7 @@ Das Mischpult hat ein eigenes Plugin für die **Stream-Deck-Software von Elgato*
 - **Szene**, **Aufnahme** (mit laufender Zeit), **Mute-Gruppe**, **ALLE STUMM**, **Musik** (zurück, Play/Pause, weiter)
 - **Kanal-Ordner** (neu in 5.0): Druck auf eine **Pegel-Taste** – die Mischpult-Tasten der Seite werden zum Ordner für diesen Kanal: **ZURÜCK**, **MUTE**, **LEISER**, **LAUTER** (halten = weiter), **SOLO**, **0 dB**, **EQ**, **COMP**. Nach 30 Sekunden, mit ZURÜCK oder beim Seitenwechsel ist alles wieder wie vorher. Wer lieber MUTE auf der Pegel-Taste hat, stellt das in der Taste um.
 - **Rückgängig** (neu in 5.0): nimmt die letzte Änderung zurück und zeigt, was – dafür im Mischpult „Rückgängig und Verlauf“ einschalten.
+- **Regel** (neu in 5.1): führt eine Regel aus dem Mischpult aus. Bei „Nur per Taste“ mit „nochmal drücken: wie vorher“ schaltet die Taste die Regel an und aus und leuchtet grün.
 
 Läuft nur auf diesem PC (127.0.0.1), braucht die Stream-Deck-Software ab 6.5. Nach einem Update im Mischpult einmal **„Plugin installieren …“** klicken.
 
@@ -117,6 +134,20 @@ http://127.0.0.1:8768/api/v1/scene/Zocken?key=SCHLÜSSEL
 Dazu `…/volume/up`, `…/volume/50%`, `output/master/volume/40`, `duck/on`, `muteall`, `mutegroup/NAME`, `media/play`, `record/start`, `undo` und mehr. Den Schlüssel gibt es auch als Kopfzeile `Authorization: Bearer SCHLÜSSEL` (z. B. für Home Assistant). **„Wer darf zugreifen“**: nur dieser PC (Standard) oder das Heimnetz, auf Wunsch **„Nur lesen“**. Alle Adressen mit Beispielen für Companion, Touch Portal, Streamer.bot und Home Assistant stehen auf der Startseite der Schnittstelle (Knopf **„Anleitung und Beispiele“**). Das Mikrofon lässt sich darüber nicht steuern.
 
 ![Schnittstelle: Anleitung](bilder/schnittstelle.png)
+
+### Home Assistant per MQTT (neu in 5.1)
+
+Unter **OPTIONEN → Fenster & Verbindungen → „Home Assistant (MQTT)“** einschalten, die Adresse des MQTT-Brokers eintragen (z. B. Home Assistant mit dem **Mosquitto-Add-on**) und Benutzer/Passwort angeben. Das Pult meldet sich dann selbst an (MQTT-Discovery) und erscheint unter **Einstellungen → Geräte → MQTT** als „Mischpult *PC-Name*“:
+
+- jeder Kanal als **Regler** (−60 bis 0 dB) und **Schalter** (stumm)
+- **Ausgang** (Lautstärke in %, stumm), **Szene** (Auswahl), **DUCKING**, **„Läuft gerade“**
+- Knöpfe für **Rückgängig** und für **„Nur per Taste“-Regeln**
+
+Das Passwort wird verschlüsselt gespeichert. Das Mikrofon bleibt draußen.
+
+### Companion: Zustand auf den Tasten (neu in 5.1)
+
+Mit **„Companion: Werte schicken“** schickt das Pult Werte als **Custom Variables** an Bitfocus Companion (Standard 127.0.0.1:8000), z. B. `mp_musik_db`, `mp_musik_mute`, `mp_master`, `mp_scene`, `mp_duck`, `mp_rec`, `mp_playing`. Auf einer Taste z. B. `$(custom:mp_musik_db) dB` als Text oder eine Rückmeldung „Variable = 1“ für eine rote MUTE-Taste. Die Variablen vorher in Companion unter **Variables → Custom Variables** anlegen – **„Namen kopieren“** im Mischpult hilft dabei.
 
 ## Fernbedienung vom Handy
 
@@ -147,6 +178,10 @@ Unter **OPTIONEN → Fenster & Verbindungen → „Fernbedienung im Browser“**
 **Fein einstellen** (4.5.1): Die Taste **FEIN** lässt Fader und Drehregler 4× langsamer laufen, EQ in 0,1-dB-Schritten. Den **Wert unter einem Fader antippen** – dann gibt es Tasten für ±0,1 / ±1 dB, EQ LO/MID/HI und PAN (Taste halten = weiterzählen).
 
 ![Fein einstellen](bilder/tablet-fein.png)
+
+- **Gast-Code** (neu in 5.1): ein zweiter Code für Freunde oder die Familie – sie dürfen **nur zuschauen**, **nur die Musik** steuern (Play/Pause, Weiter, Zurück und ein Kanal) oder **Kanäle regeln** (ohne Ausgänge, EQ, Aufnahme, Speichern). Das Pult prüft jeden Befehl selbst. Unter der Fernbedienung einschalten, „Link kopieren“ schickt den Link mit dem Gast-Code.
+
+![Gast-Code am Handy](bilder/gast.png)
 
 - Funktioniert **nur im eigenen Heimnetz** und **nur mit Zugangscode** (6 Ziffern, nach 5 falschen Versuchen eine Minute gesperrt).
 - Beim ersten Einschalten fragt die Windows-Firewall einmal – dort **„Private Netzwerke“** erlauben.
@@ -267,6 +302,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.1** | Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen · Verlauf über Neustart, A/B-Vergleich · EDIT, Ebenen und große Tasten in der Studio-Leiste · Gast-Code · Home Assistant per MQTT, Companion-Rückmeldung · Regel-Taste am Stream Deck |
 | **5.0** | Das große Update: Studio-Oberfläche am PC mit Design „Digitalpult“, Rückgängig (Strg+Z) mit Verlauf und Quelle, Live-Verbindung, offene Schnittstelle (Companion, Touch Portal, Streamer.bot, Home Assistant), Regeln „Wenn … dann …“, Kanal-Ordner und Rückgängig am Stream Deck, Tour nach dem Update |
 | **4.9.1** | Stream Deck: Tasten neu gezeichnet mit Kanalfarbe und live Pegel, neue Pegel-Taste, DUCKING zeigt Auslöser und wie viel leiser |
 | **4.9** | Stream Deck: eigenes Plugin – MUTE, SOLO, Lautstärke (auch Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM, Musik; Tasten zeigen den Zustand |

@@ -156,7 +156,7 @@ namespace Mischpult.UI
         private void OnTopKey400(string id, bool right, System.Drawing.Point screen)
         {
             if (id == "panic") { if (!right) TogglePanic(); return; }
-            if (OnTopKey500(id, right)) return;   // 5.0
+            if (OnTopKey500(id, right, screen)) return;   // 5.0, 5.1
             if (OnTopKeyPro400(id, right, screen)) return;   // 4.0 finale
             if (id == "auto") { var am = NewMenu(); am.ShowCheckMargin = true; am.ShowImageMargin = false; AddAutomationMenu400(am.Items); if (am.Items.Count == 1 && am.Items[0] is ToolStripMenuItem ti) { var arr = new ToolStripItem[ti.DropDownItems.Count]; ti.DropDownItems.CopyTo(arr, 0); am.Items.Clear(); am.Items.AddRange(arr); } am.Show(screen); return; }
             if (id == "focus") { if (right || _focusRun) ShowFocusMenu(screen); else ToggleFocus(); return; }

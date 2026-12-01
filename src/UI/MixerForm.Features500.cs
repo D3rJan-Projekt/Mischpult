@@ -115,6 +115,9 @@ namespace Mischpult.UI
             TickStudioUi500(now);   // Studio-Leiste
             TickApi500(now);        // Offene Schnittstelle
             TickRules500(now);      // Regeln „Wenn … dann …“
+            TickHist510(now);       // 5.1: Verlauf speichern/laden
+            TickMqtt510(now);       // 5.1: Home Assistant
+            TickCompanion510(now);  // 5.1: Companion
             if (!_settings.UndoOn)
             {
                 if (_base500 != null) { _base500 = null; _pend500 = null; _srcNotes500.Clear(); }
@@ -138,7 +141,7 @@ namespace Mischpult.UI
                 return;
             }
             // erst merken, wenn es kurz ruhig ist und keine Maustaste mehr gedrueckt ist (ein Fader-Zug = ein Schritt)
-            bool held = Control.MouseButtons != MouseButtons.None;
+            bool held = Control.MouseButtons != MouseButtons.None || _ramps510.Count > 0;   // 5.1: langsamer Uebergang = ein Schritt
             if ((now - _pendAt500 < 0.8 || held) && now - _pendFirst500 < 20.0) return;
             Commit500(cur);
         }
@@ -325,6 +328,7 @@ namespace Mischpult.UI
 
         internal void ClearHistory500()
         {
+            DeleteHist510();   // 5.1
             _hist500.Clear();
             _pos500 = 0;
             _base500 = null;
@@ -333,6 +337,7 @@ namespace Mischpult.UI
 
         private void UndoChanged500()
         {
+            HistDirty510();   // 5.1: Verlauf behalten
             if (_histWin500 != null && !_histWin500.IsDisposed) _histWin500.Invalidate();
             RefreshTopKeys400();
             _nextRemoteState = 0; _nextStudioState470 = 0;
@@ -377,14 +382,16 @@ namespace Mischpult.UI
 
         private void AddTopKeys500(List<TopKey> l)
         {
+            AddTopKeys510(l);   // 5.1: A/B
             if (!_settings.UndoOn) return;
             string u = UndoText500;
             l.Add(new TopKey { Id = "undo", Text = "↶", Width = 30, Priority = 4, On = false, Lit = Theme.Accent,
                 Tip = (u != null ? "Rückgängig: " + u + " (Strg+Z)" : "Rückgängig – noch nichts geändert") + "\nRechtsklick: Verlauf" });
         }
 
-        private bool OnTopKey500(string id, bool right)
+        private bool OnTopKey500(string id, bool right, System.Drawing.Point screen)
         {
+            if (OnTopKey510(id, right, screen)) return true;   // 5.1: A/B
             if (id != "undo") return false;
             if (right) ShowHistory500(); else Undo500();
             return true;
@@ -392,6 +399,8 @@ namespace Mischpult.UI
 
         private void AddHotkeyActions500(List<HotkeyAction> list)
         {
+            AddHotkeyActions510(list);   // 5.1: Regeln per Tastenkuerzel
+            AddHotkeyActionsAb510(list); // 5.1: A/B
             if (!_settings.UndoOn) return;
             list.Add(new HotkeyAction("undo", "Rückgängig (letzte Änderung)", "Allgemein"));
             list.Add(new HotkeyAction("redo", "Wiederholen", "Allgemein"));
@@ -400,6 +409,7 @@ namespace Mischpult.UI
 
         private bool ExecuteHotkey500(string action)
         {
+            if (ExecuteHotkey510(action) || ExecuteHotkeyAb510(action)) return true;   // 5.1
             switch (action)
             {
                 case "undo": Undo500(); return true;
@@ -419,16 +429,24 @@ namespace Mischpult.UI
         }
 
         /// <summary>„undo“ / „redo“ von Handy, Studio-Fenster und Stream Deck.</summary>
-        private Action RemoteCommand500(string name)
+        private Action RemoteCommand500(string name, Dictionary<string, string> a)
         {
             if (name == "undo") return () => { if (_settings.UndoOn) Undo500(); };
             if (name == "redo") return () => { if (_settings.UndoOn) Redo500(); };
+            if (name == "rule")   // 5.1: Regel per Stream-Deck-Taste
+            {
+                a.TryGetValue("id", out string rid);
+                return () => { if (_settings.RulesOn) RunRule510(FindRule510(rid)); };
+            }
+            if (name == "ab") return () => { if (_settings.AbOn) AbSwitch510(); };   // 5.1: A/B umschalten
             return null;
         }
 
         private void AppendGlobal500(StringBuilder sb)
         {
             if (_settings.LiveOn) sb.Append(",\"live\":true");   // 5.0: Geraete duerfen /api/live benutzen
+            AppendRules510(sb);   // 5.1: Regeln fuers Stream Deck
+            AppendAb510(sb);      // 5.1: A/B
             if (!_settings.UndoOn) return;
             sb.Append(",\"undo\":{\"n\":").Append(_pos500.ToString(CultureInfo.InvariantCulture))
               .Append(",\"r\":").Append((_hist500.Count - _pos500).ToString(CultureInfo.InvariantCulture))
@@ -492,6 +510,7 @@ namespace Mischpult.UI
                 });
             p.Button("Verlauf", "Alle Änderungen der Sitzung, die neueste oben.", "Öffnen", r => ShowHistory500(),
                 () => _hist500.Count == 0 ? "noch leer" : _hist500.Count + (_hist500.Count == 1 ? " Schritt" : " Schritte")).Enabled = () => _settings.UndoOn;
+            AddUndo510(p);   // 5.1: Verlauf behalten, A/B
         }
     }
 }

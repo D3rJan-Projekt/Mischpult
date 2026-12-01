@@ -598,7 +598,8 @@ namespace Mischpult.UI
             foreach (var s in _channelStrips) old[s.Config] = s;
             _channelStrips.Clear();
             var items = new List<Control>();
-            bool micHere = MicInChannels, micPlaced = false;
+            bool showCh = LayerShows510(1), showGrp = LayerShows510(2);   // 5.1: Ebenen der Studio-Leiste
+            bool micHere = MicInChannels && showCh, micPlaced = false;
             if (micHere && _settings.MicAfter == "^") { items.Add(_mic); micPlaced = true; }
             foreach (var c in _settings.Channels)
             {
@@ -607,7 +608,7 @@ namespace Mischpult.UI
                     if (!old.TryGetValue(c, out var strip)) strip = new ChannelStrip(this, c);
                     else old.Remove(c);
                     _channelStrips.Add(strip);
-                    items.Add(strip);
+                    if (showCh) items.Add(strip);   // ausgeblendete Ebene: Zug bleibt da, steht nur nicht im Pult
                 }
                 if (micHere && !micPlaced && c.Id == _settings.MicAfter) { items.Add(_mic); micPlaced = true; }
             }
@@ -620,9 +621,9 @@ namespace Mischpult.UI
                 if (!oldGroups.TryGetValue(g, out var gs)) gs = new GroupStrip(this, g);
                 else oldGroups.Remove(g);
                 _groupStrips.Add(gs);
-                items.Add(gs);
+                if (showGrp) items.Add(gs);
             }
-            if (_settings.NoiseOn) items.Add(_noiseStrip);   // 3.5: Einschlaf-Geraeusche
+            if (_settings.NoiseOn && showCh) items.Add(_noiseStrip);   // 3.5: Einschlaf-Geraeusche
             items.Add(_addButton);
             _channelHost.SetItems(items);
             foreach (var s in old.Values) s.Dispose();
@@ -2378,6 +2379,9 @@ namespace Mischpult.UI
                 StopRemote440();   // 4.4: Fernbedienung
                 StopStudio470();   // 4.7: Studio-Fenster
                 StopApi500();      // 5.0: Schnittstelle
+                UnhookLock510();   // 5.1: PC gesperrt
+                StopMqtt510();     // 5.1: Home Assistant
+                StopCompanion510();   // 5.1: Companion
                 _clickPlayer?.Dispose();
                 if (_activity != null) Application.RemoveMessageFilter(_activity);
                 _bgSource?.Dispose();

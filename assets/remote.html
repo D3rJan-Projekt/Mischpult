@@ -283,6 +283,9 @@ body.studioview header{padding-bottom:6px}
 .st-sb.mall.on{background:linear-gradient(180deg,#ff6b6b,#cf2c2c)}
 .st-sb.undo small{font:600 9px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-sb.undo.off{opacity:.45}
+/* 5.1 Gast-Code */
+.banner.guestb{background:#1d2a44;color:#bcd3ff;border:1px solid #2d4370}
+body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,body.guest .st-sb.mgb,body.guest .st-sb.sduck,body.guest .st-sb.mall{display:none}
 .st-fill{flex:1}
 /* EDIT */
 .st-edit{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34px;height:100%}
@@ -390,6 +393,7 @@ body.studioview header{padding-bottom:6px}
     <div class="hint">Tipp: Im Browser-Menü „Zum Startbildschirm hinzufügen“ – dann startet die Fernbedienung wie eine App.</div>
   </section>
   <section id="main" hidden>
+    <div id="guestbar" class="banner guestb" hidden></div>
     <div id="offline" class="banner err" hidden>Keine Verbindung zum Pult – ist der PC an und im selben WLAN?</div>
     <div id="lock" class="banner warn" hidden>Das Pult ist gesperrt. Entsperren geht nur am PC.</div>
     <div class="bar">
@@ -510,7 +514,18 @@ body.studioview header{padding-bottom:6px}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && code && $('#login').hidden) start(); });
 
   // Befehle: pro Regler hoechstens eine Anfrage unterwegs, danach gleich der neueste Wert
+  // 5.1 Gast-Code: was ein Gast darf (das Pult prueft es selbst noch einmal)
+  function guestOk(p) {
+    var g = state && state.guest, d = p['do'];
+    if (!g) return true;
+    if (!g.lvl) return false;
+    if (d === 'media') return true;
+    if (g.lvl === 1) return (d === 'pos' || d === 'mute') && p.id === g.ch;
+    if (d === 'pos' || d === 'mute') return !!p.id && (p.id.indexOf('ch:') === 0 || p.id.indexOf('grp:') === 0);
+    return d === 'app' || d === 'scene' || d === 'solo';
+  }
   function send(key, params) {
+    if (!guestOk(params)) { toast(state.guest.txt || 'Als Gast nicht erlaubt'); return; }
     var s = q[key] || (q[key] = {});
     s.next = params;
     if (!s.busy) flush(key);
@@ -532,6 +547,9 @@ body.studioview header{padding-bottom:6px}
   }
   function render(s) {
     var now = Date.now();
+    var gb = $('#guestbar');   // 5.1
+    if (gb) { gb.hidden = !s.guest; if (s.guest) gb.textContent = (s.guest.txt || 'Gast') + ' – über den Gast-Code'; }
+    document.body.classList.toggle('guest', !!s.guest);
     if (state) {   // gerade selbst geaendert: eigenen Stand behalten, bis das Pult nachgezogen hat
       if (s.duck && state.duck && busy.duck > now) s.duck.on = state.duck.on;
       if (s.rec && state.rec && busy.rec > now) s.rec.on = state.rec.on;   // 4.8

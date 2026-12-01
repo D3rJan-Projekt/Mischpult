@@ -8,6 +8,33 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.1: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections51 =
+        {
+            new[] { "Regeln können mehr",
+                "Mehrere Aktionen und „nur wenn …“", "Eine Regel tut bis zu fünf Dinge auf einmal („＋ UND …“) und gilt auf Wunsch nur, wenn ein Spiel läuft (oder keins), zwischen zwei Uhrzeiten, Mo–Fr oder am Wochenende.",
+                "Neue Auslöser", "„Nur per Taste“ – per Tastenkürzel, Stream-Deck-Taste, Schnittstelle oder Home Assistant, „nochmal drücken: wie vorher“ –, PC wird gesperrt oder entsperrt, Kopfhörer-Akku unter 10 bis 40 %.",
+                "Langsame Übergänge", "Lautstärke-Aktionen auf Wunsch langsam – in 5 Sekunden bis 30 Minuten, z. B. ab 23 Uhr ganz sanft leiser." },
+            new[] { "Verlauf und A/B",
+                "Verlauf nach einem Neustart behalten", "Der Verlauf überlebt einen Neustart – Strg+Z geht auch auf die Änderungen von gestern zurück.",
+                "A/B-Vergleich", "Zwei Stände merken und per Klick hin- und herschalten, um zu hören, was besser klingt: Taste A/B oben, in der Studio-Leiste, per Tastenkürzel und Schnittstelle." },
+            new[] { "Studio-Oberfläche",
+                "EDIT und Ebenen in der Studio-Leiste", "EDIT öffnet die große EQ-Kurve eines Kanals, EBENE zeigt alle Züge, nur Kanäle oder nur Gruppen. Passt nicht alles hin, steht dort „+N SZENEN“.",
+                "Große Tasten für Touchscreens", "Die Studio-Leiste wird breiter, ihre Tasten größer – zum Tippen auf Touchscreen-PCs." },
+            new[] { "Fernbedienung",
+                "Gast-Code", "Ein zweiter Code für Freunde oder die Familie: nur zuschauen, nur die Musik steuern oder Kanäle regeln – das Pult prüft jeden Befehl selbst." },
+            new[] { "Home Assistant und Companion",
+                "Home Assistant (MQTT)", "Das Pult meldet sich per MQTT selbst bei Home Assistant an – jeder Kanal als Regler und Schalter, dazu Ausgang, Szene, DUCKING, „Läuft gerade“ und Knöpfe für Rückgängig und Regeln. Ganz ohne YAML.",
+                "Companion: Werte schicken", "Lautstärke, MUTE, Szene, DUCKING und mehr als Custom Variables an Bitfocus Companion – so zeigen Companion-Tasten den Zustand an." },
+            new[] { "Stream Deck",
+                "Regel-Taste am Stream Deck", "Neue Taste „Regel“: führt eine Regel aus, bei „nochmal drücken: wie vorher“ schaltet sie an und aus und leuchtet grün. Nach dem Update das Plugin einmal neu installieren." },
+        };
+
+        internal static int Count51
+        {
+            get { int n = 0; foreach (var s in Sections51) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.0: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections50 =
         {
@@ -357,13 +384,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -1; part < 5; part++)
+                    for (int part = -2; part < 5; part++)
                     {
                     // 4.5 und 4.4 oben, darunter 4.3, 4.2, 4.1 und alles aus 4.0
-                    if (part > -1) y += Theme.F(22);
-                    Theme.Str(g, part == -1 ? "Neu in Mischpult " + Program.Version : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -1 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -1 ? 38 : 32);
-                    string sub = part == -1
+                    if (part > -2) y += Theme.F(22);
+                    Theme.Str(g, part == -2 ? "Neu in Mischpult " + Program.Version : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -2 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -2 ? 38 : 32);
+                    string sub = part == -2
+                        ? "Mehr aus 5.0 herausgeholt: Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen, Verlauf über Neustart, A/B-Vergleich, EDIT und Ebenen in der Studio-Leiste, Gast-Code, Home Assistant per MQTT und Companion-Rückmeldung. Alles ist zuerst aus." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es gleich hier ein." : "")
+                        : part == -1
                         ? "Das große Update: Studio-Oberfläche am PC, Rückgängig mit Verlauf, Live-Verbindung, offene Schnittstelle für Companion, Touch Portal, Streamer.bot und Home Assistant, Regeln „Wenn … dann …“ und der Kanal-Ordner am Stream Deck. Alles ist zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es gleich hier ein." : " Einschalten unter OPTIONEN – oder mit der Tour (OPTIONEN → Allgemein → „Tour zu 5.0“).")
                         : part == 0
@@ -380,7 +410,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);
