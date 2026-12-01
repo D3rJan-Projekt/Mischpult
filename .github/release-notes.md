@@ -1,6 +1,9 @@
-**Mischpult 5.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.1.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.1.1
+- Design **„Digitalpult“** überarbeitet: Die Züge heben sich vom dunklen Grund ab und haben sichtbare Kanten, die Drehknöpfe sind hellgrau mit weißem Zeiger (vorher fast unsichtbar schwarz auf schwarz).
 
 ### Neu in 5.1
 Alles einzeln schaltbar und zuerst aus:

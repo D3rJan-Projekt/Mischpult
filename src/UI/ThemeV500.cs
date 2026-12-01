@@ -27,21 +27,42 @@ namespace Mischpult.UI
             Color body, top, bottom;
             switch (scheme)
             {
-                case 1: body = C(0x060708); top = C(0x16181b); bottom = C(0x0d0e10); break;   // dunkler
-                case 2: body = C(0x15171a); top = C(0x26292e); bottom = C(0x1b1d21); break;   // heller
-                default: body = C(0x0b0c0e); top = C(0x1c1e22); bottom = C(0x121315); break;
+                // 5.1.1: Zuege heller als der Grund und mit sichtbarer Kante – sonst verschwimmt alles im Schwarz
+                case 1: body = C(0x07080a); top = C(0x22252a); bottom = C(0x17191c); break;   // dunkler
+                case 2: body = C(0x15171a); top = C(0x31353b); bottom = C(0x24272c); break;   // heller
+                default: body = C(0x0c0d0f); top = C(0x2a2d33); bottom = C(0x1c1f23); break;
             }
-            Body = body; WindowTop = C(0x30, 0x34, 0x3a); WindowBottom = body; BarBg = C(0x26, 0x29, 0x2e);
-            PanelTop = top; PanelBottom = bottom; PanelHighlight = Lighten(top, 0.14f); PanelEdge = C(0x25, 0x28, 0x2d);
+            Body = body; WindowTop = C(0x34, 0x38, 0x3e); WindowBottom = body; BarBg = C(0x23, 0x26, 0x2b);
+            PanelTop = top; PanelBottom = bottom; PanelHighlight = Lighten(top, 0.16f); PanelEdge = C(0x3c, 0x41, 0x48);
             Text = C(0xf2, 0xf4, 0xf6); TextDim = C(0xc4, 0xca, 0xd2); TextFaint = C(0x7d, 0x85, 0x90);
             MenuBg = C(0x1c, 0x1f, 0x24); MenuHover = C(0x2e, 0x33, 0x3b); MenuBorder = C(0x3a, 0x40, 0x49); MenuSep = C(0x2c, 0x30, 0x37); MenuSepLight = MenuBg;
             KeyTop = C(0x61, 0x67, 0x6f); KeyBottom = C(0x3a, 0x3f, 0x46); KeyHoverTop = C(0x70, 0x77, 0x80); KeyHoverBottom = C(0x46, 0x4c, 0x54); KeyEdge = C(0x16, 0x18, 0x1b);
-            Well = C(0x05, 0x06, 0x07); WellHover = C(0x0b, 0x0c, 0x0e); WellEdge = C(0x23, 0x26, 0x2b);
+            Well = C(0x08, 0x09, 0x0b); WellHover = C(0x10, 0x12, 0x15); WellEdge = C(0x34, 0x38, 0x3e);
             BadgeBg = C(0x05, 0x06, 0x07); BadgeEdge = C(0x3a, 0x40, 0x49); LogoCap = DigitalOrange;
             ScaleTick = C(0x8a, 0x93, 0x9e); ScaleLabel = C(0xc8, 0xcf, 0xd8); EngraveText = C(0xaa, 0xb2, 0xbc);
             DispBg = C(0x04, 0x07, 0x0a); DispHover = C(0x0a, 0x0e, 0x13); DispEdgeHover = DigitalCyan; ScrollThumbHover = DigitalOrange;
             Primary = C(0xde, 0x5a, 0x20); PrimaryHover = C(0xf0, 0x6c, 0x30);
             LcdBg = C(0x04, 0x07, 0x0a); LcdText = DigitalCyan; ValueText = DigitalOrange;
+        }
+
+        /// <summary>5.1.1: Knopf des Digitalpults – hellgraue Kappe mit Rand, weisser Zeiger; gut sichtbar auf den dunklen Zuegen.</summary>
+        private static void DigitalKnobBody(Graphics g, PointF c, float radius, float ca, float sa, bool hover)
+        {
+            var sm = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            FillEllipse(g, Color.FromArgb(110, 0, 0, 0), c.X, c.Y + F(1.4f), radius + F(0.8f));
+            var outer = new RectangleF(c.X - radius, c.Y - radius, radius * 2, radius * 2);
+            using (var b = new LinearGradientBrush(new RectangleF(outer.X, outer.Y - 1, outer.Width, outer.Height + 2), hover ? C(0x8a9099) : C(0x787e87), C(0x3c4148), LinearGradientMode.Vertical))
+                g.FillEllipse(b, outer);
+            float ir = radius * 0.78f;
+            var inner = new RectangleF(c.X - ir, c.Y - ir, ir * 2, ir * 2);
+            using (var b = new LinearGradientBrush(new RectangleF(inner.X, inner.Y - 1, inner.Width, inner.Height + 2), hover ? C(0x5c626b) : C(0x4d535b), C(0x2a2e33), LinearGradientMode.Vertical))
+                g.FillEllipse(b, inner);
+            using (var pen = new Pen(Color.FromArgb(200, 0x10, 0x11, 0x13), Math.Max(1f, F(1)))) g.DrawEllipse(pen, outer);
+            using (var pen = new Pen(Color.FromArgb(70, 255, 255, 255), Math.Max(1f, F(0.8f)))) g.DrawArc(pen, inner, 200, 140);   // Glanz oben
+            using (var pen = new Pen(Color.White, Math.Max(1.6f, F(2f))) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                g.DrawLine(pen, c.X + ca * ir * 0.25f, c.Y + sa * ir * 0.25f, c.X + ca * radius * 0.9f, c.Y + sa * radius * 0.9f);
+            g.SmoothingMode = sm;
         }
 
         /// <summary>Kanalfarbe als schmale Linie oben am Zug (wie das Namensfeld im Digitalpult).</summary>

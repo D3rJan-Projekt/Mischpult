@@ -281,6 +281,7 @@ namespace Mischpult.UI
                 case 2: ChromeKnobBody(g, c, radius, ca, sa, hover); break;
                 case 3: RubberKnobBody(g, c, radius, ca, sa, hover); break;
                 case 4: VintageKnobBody(g, c, radius, ca, sa, hover); break;
+                case 6: DigitalKnobBody(g, c, radius, ca, sa, hover); break;   // 5.1.1: Digitalpult
             }
         }
 

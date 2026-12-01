@@ -302,6 +302,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.1.1** | Design „Digitalpult“ überarbeitet: mehr Kontrast, sichtbare Kanten und hellgraue Drehknöpfe |
 | **5.1** | Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen · Verlauf über Neustart, A/B-Vergleich · EDIT, Ebenen und große Tasten in der Studio-Leiste · Gast-Code · Home Assistant per MQTT, Companion-Rückmeldung · Regel-Taste am Stream Deck |
 | **5.0** | Das große Update: Studio-Oberfläche am PC mit Design „Digitalpult“, Rückgängig (Strg+Z) mit Verlauf und Quelle, Live-Verbindung, offene Schnittstelle (Companion, Touch Portal, Streamer.bot, Home Assistant), Regeln „Wenn … dann …“, Kanal-Ordner und Rückgängig am Stream Deck, Tour nach dem Update |
 | **4.9.1** | Stream Deck: Tasten neu gezeichnet mit Kanalfarbe und live Pegel, neue Pegel-Taste, DUCKING zeigt Auslöser und wie viel leiser |

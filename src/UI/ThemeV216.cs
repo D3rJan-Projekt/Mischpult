@@ -37,7 +37,7 @@ namespace Mischpult.UI
         /// <summary>Oberflaeche der Zuege: gewaehlt oder passend zum Design (Retro-Hi-Fi: gebuerstetes Alu).</summary>
         public static int EffMaterial => PanelMaterial != 0 ? PanelMaterial : Hifi || IndustrialDesign ? 2 : Carbon ? 1 : Brass ? 3 : 0;
         /// <summary>Knoepfe: gewaehlt oder passend (Retro-Hi-Fi Chrom, Schwarz-Gold Gold, Broadcast Gummi). 5 = Gold.</summary>
-        public static int EffKnob => KnobStyle != 0 ? KnobStyle : Hifi || SynthDesign || ArcticDesign ? 2 : Gold || Brass || SteamDesign ? 5 : JapanDesign ? 4 : Broadcast || RetroDesign || CockpitDesign || DigitalDesign ? 3 : Carbon || BigConsole || IndustrialDesign ? 1 : 0;
+        public static int EffKnob => KnobStyle != 0 ? KnobStyle : Hifi || SynthDesign || ArcticDesign ? 2 : Gold || Brass || SteamDesign ? 5 : JapanDesign ? 4 : DigitalDesign ? 6 : Broadcast || RetroDesign || CockpitDesign ? 3 : Carbon || BigConsole || IndustrialDesign ? 1 : 0;
         /// <summary>Faderkappen: gewaehlt oder passend (Retro-Hi-Fi Chrom, Schwarz-Gold Gold, Broadcast schwarz). 5 = Gold.</summary>
         public static int EffCap => CapStyle == 5 ? 6 : CapStyle != 0 ? CapStyle : Hifi ? 1 : Gold || Brass || SteamDesign || JapanDesign ? 5 : ArcticDesign ? 6 : Broadcast || Carbon || IndustrialDesign || RetroDesign || CockpitDesign || DigitalDesign ? 2 : GlassDesign || SpaceDesign || SynthDesign ? 6 : 0;   // 4.0 finale: 6 = Glas
 
