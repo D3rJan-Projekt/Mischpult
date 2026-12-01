@@ -155,6 +155,7 @@ namespace Mischpult.UI
         private void ApplyScene(Scene sc, string osdTitle)
         {
             if (sc == null) return;
+            BeginWhy500("Szene „" + (sc.Name ?? "") + "“");   // 5.0: steht so im Verlauf
             NoteSceneApplied346(sc);   // 3.4.6: Szenen-Tasten leuchten
             NoteScene400(sc);          // 4.0: Zeitleiste, Statistik
             FinishAllFades();
@@ -202,6 +203,7 @@ namespace Mischpult.UI
             _top.Invalidate();
             PushPolicy();
             ScheduleSave();
+            EndWhy500();   // 5.0: die Szene ist ein Schritt im Verlauf
             if (osdTitle != null) ShowOsd(osdTitle, sc.Name, -1, Theme.Accent);
         }
 

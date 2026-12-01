@@ -63,6 +63,7 @@ const G = {
   grid: c => '<rect x="6" y="6" width="16" height="16" rx="3" fill="' + c + '"/><rect x="26" y="6" width="16" height="16" rx="3" fill="' + c + '"/><rect x="6" y="26" width="16" height="16" rx="3" fill="' + c + '"/><rect x="26" y="26" width="16" height="16" rx="3" fill="' + c + '"/>',
   duck: c => '<path d="M3 20c4-6 7-6 10 0s6 6 10 0 7-6 10 0 6 6 12 0" fill="none" stroke="' + c + '" stroke-width="3.6" stroke-linecap="round"/><path d="M16 29h16l-8 11z" fill="' + c + '"/>',
   fader: c => '<rect x="10" y="4" width="3" height="40" rx="1.5" fill="' + c + '"/><rect x="22.5" y="4" width="3" height="40" rx="1.5" fill="' + c + '"/><rect x="35" y="4" width="3" height="40" rx="1.5" fill="' + c + '"/><rect x="5" y="26" width="13" height="8" rx="2" fill="' + c + '"/><rect x="17.5" y="12" width="13" height="8" rx="2" fill="' + c + '"/><rect x="30" y="30" width="13" height="8" rx="2" fill="' + c + '"/>',
+  undo: c => '<path d="M15 17h15a11 11 0 0 1 0 22H17" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 6L5 17l13 11z" fill="' + c + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>',
   meter: c => '<rect x="8" y="22" width="8" height="22" rx="1.5" fill="' + c + '"/><rect x="20" y="10" width="8" height="34" rx="1.5" fill="' + c + '"/><rect x="32" y="16" width="8" height="28" rx="1.5" fill="' + c + '"/>',
 };
 function icon(g, x, y, s) { return '<g transform="translate(' + x + ',' + y + ') scale(' + (s || 1) + ')">' + g + '</g>'; }
@@ -164,6 +165,23 @@ K.muteall = (on) => {
   const b = base(on ? [C.red0, C.red1] : null);
   return svg(144, 144, b.defs, b.body + icon(G.speaker(C.text) + G.cross(C.text), 46, 22, 1.1) + text(72, 102, 'ALLE', 22, C.text) + text(72, 126, on ? 'STUMM' : 'STUMM', 18, on ? '#ffe1e1' : C.dim));
 };
+// 5.0: Rueckgaengig – zeigt, was die Taste zuruecknimmt
+function wrap2(t, max) {
+  const w = String(t || '').split(' '); let a = '', i = 0;
+  while (i < w.length && (a + ' ' + w[i]).trim().length <= max) { a = (a + ' ' + w[i]).trim(); i++; }
+  if (!a) { a = w[0] || ''; i = 1; }
+  return [a, w.slice(i).join(' ')];
+}
+K.undo = (u) => {
+  const b = base();
+  if (!u) return K.offline('Verlauf aus');
+  let body = icon(G.undo(u.n > 0 ? C.text : C.faint), 46, 8, 1.08) + label('RÜCKGÄNGIG', 78, u.n > 0 ? '#ffb347' : C.faint);
+  if (u.n > 0 && u.t) {
+    const m = /^([A-ZÄÖÜ0-9][A-ZÄÖÜ0-9 ._-]*?) (MUTE|SOLO|EQ|COMP|AUTO|Balance|−|-|[0-9])(.*)$/.exec(u.t);   // „MUSIK −18,0 → −6,0 dB“: Name oben, Aenderung unten
+    const l = m ? [m[1], m[2] + m[3]] : wrap2(u.t, 17); body += text(72, 101, l[0], 15, C.text, { maxW: 132, min: 10 }) + (l[1] ? text(72, 122, l[1], 14, C.dim, { maxW: 132, min: 10, weight: 'normal' }) : ''); }
+  else body += text(72, 108, 'nichts mehr', 15, C.faint);
+  return svg(144, 144, b.defs, b.body + body);
+};
 K.play = (np) => {
   const b = base(), playing = !!(np && np.p);
   const t = np ? (np.t || np.a || '') : '';
@@ -171,6 +189,34 @@ K.play = (np) => {
 };
 K.next = () => { const b = base(); return svg(144, 144, b.defs, b.body + icon(G.next(C.text), 48, 48, 1)); };
 K.prev = () => { const b = base(); return svg(144, 144, b.defs, b.body + icon(G.prev(C.text), 48, 48, 1)); };
+
+// ---- Kanal-Ordner (Druck auf die Pegel-Taste)
+K.fBack = (r, lvL, lvR) => {
+  const b = base(['#33383f', '#16181c'], MV);
+  let body = plate(r.name, r.color);
+  body += vmeter(30, 46, 24, 54, lvL[0], lvL[1], r.mute) + vmeter(60, 46, 24, 54, lvR[0], lvR[1], r.mute);
+  body += '<path d="M104 61l-14 12 14 12z" fill="' + C.text + '"/><rect x="104" y="69" width="18" height="8" rx="3" fill="' + C.text + '"/>';
+  body += '<rect x="10" y="108" width="124" height="28" rx="7" fill="#000" opacity="0.35"/>' + text(72, 128, 'ZURÜCK', 18, C.text);
+  return svg(144, 144, b.defs, b.body + body);
+};
+K.fStep = (r, up, val) => {
+  const b = base(null, MH);
+  let body = plate(r.name, r.color);
+  body += '<circle cx="72" cy="78" r="27" fill="' + (up ? '#2a6b46' : '#5a2a2a') + '"/>';
+  body += '<rect x="56" y="75" width="32" height="7" rx="3" fill="' + C.text + '"/>' + (up ? '<rect x="68.5" y="62" width="7" height="32" rx="3" fill="' + C.text + '"/>' : '');
+  body += text(72, 131, val || (up ? 'LAUTER' : 'LEISER'), 17, r.mute ? '#ff8a8a' : C.text, { maxW: 128 });
+  return svg(144, 144, b.defs, b.body + body);
+};
+K.fToggle = (r, name, on, col) => {
+  const b = base(on ? col : null);
+  return svg(144, 144, b.defs, b.body + plate(r.name, r.color) + text(72, 92, name, name.length > 3 ? 30 : 40, on ? '#111318' : C.text, { maxW: 124, min: 16 }) + text(72, 128, on ? 'AN' : 'AUS', 16, on ? '#111318' : C.faint));
+};
+K.fZero = (r, what) => {
+  const b = base();
+  return svg(144, 144, b.defs, b.body + plate(r.name, r.color) + text(72, 92, what, 30, C.text) + text(72, 128, 'SETZEN', 14, C.dim));
+};
+K.blank = () => { const b = base(['#191b1f', '#0e0f11']); return svg(144, 144, b.defs, b.body); };
+K.hint = (t1, t2) => { const b = base(['#5a4512', '#2a2008']); return svg(144, 144, b.defs, b.body + text(72, 60, t1, 15, '#ffe3a3', { maxW: 128 }) + text(72, 84, t2, 15, '#ffe3a3', { maxW: 128 })); };
 
 // Drehregler-Anzeige (Stream Deck +), 200 x 100
 K.dial = (r, lv, val) => {
@@ -189,7 +235,7 @@ K.dialOffline = (msg) => svg(200, 100, '', '<rect x="0" y="0" width="200" height
 K.listIcon = (name) => {
   const w = '#ffffff';
   const g = { mute: G.speaker(w) + G.cross(w), vol: G.speaker(w) + G.waves(w, 2), solo: '', scene: G.scene(w), duck: G.duck(w), rec: G.rec(w), play: G.playpause(w, false), next: G.next(w), prev: G.prev(w),
-    mg: G.grid(w), muteall: G.speaker(w) + G.cross(w), fader: G.fader(w), meter: G.meter(w) }[name] || '';
+    mg: G.grid(w), muteall: G.speaker(w) + G.cross(w), fader: G.fader(w), meter: G.meter(w), undo: G.undo(w) }[name] || '';
   const body = name === 'solo' ? '<text x="24" y="38" font-family="' + FONT + '" font-size="38" font-weight="bold" fill="#fff" text-anchor="middle">S</text>' : g;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' + body + '</svg>';
 };

@@ -1,6 +1,6 @@
 {
   "Name": "Mischpult",
-  "Version": "4.9.1.0",
+  "Version": "5.0.0.0",
   "Author": "D3r_Jan",
   "Description": "Steuert das Mischpult (App-Audio-Mixer für Windows) vom Stream Deck: MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik, Mute-Gruppen und ALLE STUMM.",
   "UUID": "com.d3rjan.mischpult",
@@ -102,9 +102,9 @@
     },
     {
       "UUID": "com.d3rjan.mischpult.meter",
-      "Name": "Pegel (wie laut)",
+      "Name": "Pegel + Kanal-Ordner",
       "Icon": "imgs/act-meter",
-      "Tooltip": "Zeigt live, wie laut ein Kanal gerade ist (links/rechts mit Spitzenwert). Drücken = MUTE an/aus.",
+      "Tooltip": "Zeigt live, wie laut ein Kanal ist. Drücken öffnet den Kanal-Ordner: die Mischpult-Tasten dieser Seite werden zu ZURÜCK, MUTE, LEISER, LAUTER, SOLO, 0 dB, EQ und COMP.",
       "States": [
         {
           "Image": "imgs/key-meter",
@@ -279,6 +279,23 @@
       "States": [
         {
           "Image": "imgs/key-prev",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.undo",
+      "Name": "Rückgängig",
+      "Icon": "imgs/act-undo",
+      "Tooltip": "Macht die letzte Änderung am Mischpult rückgängig (wie Strg+Z) und zeigt, was zurückgenommen wird. Im Mischpult „Rückgängig und Verlauf“ einschalten.",
+      "States": [
+        {
+          "Image": "imgs/key-undo",
           "TitleAlignment": "bottom",
           "FontSize": 10,
           "ShowTitle": true

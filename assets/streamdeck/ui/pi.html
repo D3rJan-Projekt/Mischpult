@@ -21,6 +21,7 @@
 <body>
 <div class="wrap">
   <div class="item" id="r-id"><label for="id">Kanal</label><select id="id"></select></div>
+  <div class="item" id="r-press"><label for="press">Drücken</label><select id="press"><option value="">Kanal-Ordner öffnen</option><option value="mute">MUTE an/aus</option></select></div>
   <div class="item" id="r-dir"><label for="dir">Taste</label><select id="dir"><option value="up">lauter</option><option value="down">leiser</option></select></div>
   <div class="item" id="r-step"><label for="step">Schritt (Taste)</label><select id="step"></select></div>
   <div class="item" id="r-estep"><label for="estep">Schritt (Drehen)</label><select id="estep"></select></div>
@@ -33,7 +34,7 @@
   'use strict';
   var ws = null, uuid = '', action = '', kind = '', settings = {};
   var $ = function (id) { return document.getElementById(id); };
-  var SHOW = { mute: ['id'], solo: ['id'], meter: ['id'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'] };
+  var SHOW = { mute: ['id'], solo: ['id'], meter: ['id', 'press'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'] };
 
   function save() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings })); }
   function ask() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action: action, context: uuid, payload: { req: 'lists' } })); }
@@ -63,6 +64,7 @@
     fill($('scene'), (p.scenes || []).map(function (s) { return [s.id, s.name]; }), 'scene', '– Szene wählen –');
     fill($('mg'), (p.mg || []).map(function (g) { return [String(g.i), g.n]; }), 'mg', (p.mg || []).length ? '– Gruppe wählen –' : 'keine Mute-Gruppen');
     if (settings.dir) $('dir').value = settings.dir;
+    $('press').value = settings.press || '';
     fillSteps();
     var m = $('msg');
     if (!p.ok) {
@@ -76,7 +78,7 @@
       m.innerHTML = 'Noch keine Mute-Gruppen. Im Mischpult unter <b>OPTIONEN</b> Mute-Gruppen einrichten.';
     } else { m.className = 'msg ok'; m.hidden = false; m.textContent = 'Verbunden mit Mischpult ' + (p.ver || ''); }
   }
-  ['id', 'dir', 'step', 'estep', 'scene', 'mg'].forEach(function (k) {
+  ['id', 'press', 'dir', 'step', 'estep', 'scene', 'mg'].forEach(function (k) {
     $(k).addEventListener('change', function () {
       var v = $(k).value;
       if (v === '') delete settings[k]; else settings[k] = v;
@@ -93,7 +95,7 @@
       action = ai.action || ''; settings = (ai.payload && ai.payload.settings) || {};
     } catch (e) {}
     kind = action.replace('com.d3rjan.mischpult.', '');
-    ['id', 'dir', 'step', 'estep', 'scene', 'mg'].forEach(function (k) { $('r-' + k).hidden = (SHOW[kind] || []).indexOf(k) < 0; });
+    ['id', 'press', 'dir', 'step', 'estep', 'scene', 'mg'].forEach(function (k) { $('r-' + k).hidden = (SHOW[kind] || []).indexOf(k) < 0; });
     if (!SHOW[kind]) { var m = $('msg'); m.className = 'msg ok'; m.hidden = false; m.textContent = 'Hier gibt es nichts einzustellen.'; }
     ws = new WebSocket('ws://127.0.0.1:' + port);
     ws.onopen = function () { ws.send(JSON.stringify({ event: registerEvent, uuid: uuid })); ask(); };

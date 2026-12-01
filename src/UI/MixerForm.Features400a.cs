@@ -35,7 +35,7 @@ namespace Mischpult.UI
                 if (show)
                 {
                     var t = new Timer { Interval = 2500 };
-                    t.Tick += (s, e) => { t.Stop(); t.Dispose(); try { ShowWhatsNew(); } catch { } };
+                    t.Tick += (s, e) => { t.Stop(); t.Dispose(); try { ShowAfterUpdate500(); } catch { } };   // 5.0: erst die Tour
                     t.Start();
                 }
             }
@@ -508,7 +508,8 @@ namespace Mischpult.UI
             un.Danger = true;
             p.Toggle("Nach einem Update zeigen, was neu ist", "Startet eine neue Version zum ersten Mal, erscheint einmal ein Fenster mit allen Neuheiten.",
                 () => !_settings.WhatsNewOff, v => { _settings.WhatsNewOff = !v; ScheduleSave(); });
-            p.Button("Was ist neu in 4.9", "Das Stream Deck, mehr fürs Studio-Pult, das Studio-Fenster am PC, die Fernbedienung vom Handy und das Tablet als Studio-Pult – darunter die " + WhatsNewWindow.Count43 + " Neuheiten aus 4.3, " + WhatsNewWindow.Count42 + " aus 4.2, " + WhatsNewWindow.Count41 + " aus 4.1 und alle " + WhatsNewWindow.Count + " aus 4.0.", "Anzeigen", r => ShowWhatsNew());
+            p.Button("Was ist neu in 5.0", "Studio-Oberfläche, Rückgängig mit Verlauf, Live-Verbindung, offene Schnittstelle, Regeln und der Kanal-Ordner am Stream Deck (" + WhatsNewWindow.Count50 + " Neuheiten) – darunter alles aus 4.4 bis 4.9, die " + WhatsNewWindow.Count43 + " Neuheiten aus 4.3, " + WhatsNewWindow.Count42 + " aus 4.2, " + WhatsNewWindow.Count41 + " aus 4.1 und alle " + WhatsNewWindow.Count + " aus 4.0.", "Anzeigen", r => ShowWhatsNew());
+            AddTour500(p);   // 5.0: Tour
         }
 
         /// <summary>Seite Sichern: Dokumente-Ordner, Cloud, Profile.</summary>

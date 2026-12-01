@@ -2249,6 +2249,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripSeparator());
             AddFeatureOptions(m);
             AddOptions400(m);   // 4.0: Fenster, Profile
+            AddOptions500(m);   // 5.0: Rueckgaengig, Verlauf
 
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Windows-Lautstärkemixer öffnen", null, (s, e) => OpenUri("ms-settings:apps-volume")));
@@ -2376,6 +2377,7 @@ namespace Mischpult.UI
                 _nowPlaying.Stop();
                 StopRemote440();   // 4.4: Fernbedienung
                 StopStudio470();   // 4.7: Studio-Fenster
+                StopApi500();      // 5.0: Schnittstelle
                 _clickPlayer?.Dispose();
                 if (_activity != null) Application.RemoveMessageFilter(_activity);
                 _bgSource?.Dispose();

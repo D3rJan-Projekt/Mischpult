@@ -103,6 +103,7 @@ namespace Mischpult.UI
             if (SteamDesign) SteamDeco(g, r, rad);
             else if (ArcticDesign) ArcticDeco(g, r, rad);
             else if (JapanDesign) JapanDeco(g, r, rad);
+            else PanelDeco500(g, r, rad, tint);   // 5.0
         }
 
         /// <summary>Steampunk: Kupfer-Linie innen und Messing-Nieten an den Seiten.</summary>

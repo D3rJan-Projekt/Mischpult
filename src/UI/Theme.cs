@@ -115,6 +115,7 @@ namespace Mischpult.UI
             Designs400c(Math.Max(0, Math.Min(2, scheme)));    // 4.0 finale: Grosskonsole, Glas & Licht, Industrial, Weltraum
             Designs420(Math.Max(0, Math.Min(2, scheme)));     // 4.2: Synthwave, Retro-Game, Cockpit
             Designs430(Math.Max(0, Math.Min(2, scheme)));     // 4.3: Steampunk, Arktis, Japan
+            Designs500(Math.Max(0, Math.Min(2, scheme)));     // 5.0: Digitalpult
             ApplyCustom();                                    // 2.20: eigene Farben (Design-Editor)
             ApplyAccentOverride();                            // 3.2: Akzent von Windows oder vom Album-Cover
             if (NixieBar) SegOff = NixieOff;                  // 4.0: Nixie-Balken (unbeleuchtete Kathode)

@@ -281,6 +281,8 @@ body.studioview header{padding-bottom:6px}
 .st-sb.sduck.on{background:linear-gradient(180deg,#5ff0a2,#22a95a);color:#04230f;border-color:#0f5a2e}
 .st-sb.sduck.act{background:linear-gradient(180deg,#ffe07a,#e0a51c);color:#2a1d00;border-color:#7a5a0c}
 .st-sb.mall.on{background:linear-gradient(180deg,#ff6b6b,#cf2c2c)}
+.st-sb.undo small{font:600 9px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-sb.undo.off{opacity:.45}
 .st-fill{flex:1}
 /* EDIT */
 .st-edit{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34px;height:100%}
@@ -459,7 +461,7 @@ body.studioview header{padding-bottom:6px}
   }
 
   function showLogin(msg) {
-    stop();
+    stop(); liveStop();
     $('#login').hidden = false; $('#main').hidden = true; $('#seg').hidden = true; closeSheet();
     $('#lmsg').textContent = msg || '';
     $('#code').value = '';
@@ -478,10 +480,25 @@ body.studioview header{padding-bottom:6px}
 
   function stop() { if (timer) { clearTimeout(timer); timer = null; } }
   function start() { stop(); poll(); }
+  // 5.0 Live-Verbindung: das Pult schickt jede Aenderung sofort (Server-Sent Events) – sonst wie bisher nachfragen
+  var es = null, liveBad = 0;
+  function liveStop() { if (es) { try { es.close(); } catch (e) {} es = null; } }
+  function liveTry(s) {
+    if (es || !s || !s.live || !window.EventSource || Date.now() < liveBad || document.hidden) return;
+    try { es = new EventSource('/api/live?c=' + encodeURIComponent(code)); } catch (e) { es = null; liveBad = Date.now() + 30000; return; }
+    es.onmessage = function (ev) {
+      var st; try { st = JSON.parse(ev.data); } catch (x) { return; }
+      fails = 0; lastOk = Date.now(); render(st); conn();
+      if (!st.live) { liveStop(); start(); }
+    };
+    es.onerror = function () { liveStop(); liveBad = Date.now() + 8000; start(); };
+  }
   function poll() {
     timer = null;
-    if (document.hidden) { timer = setTimeout(poll, 1000); return; }
-    api('/api/state').then(function (s) { fails = 0; lastOk = Date.now(); render(s); next(); },
+    if (document.hidden) { liveStop(); timer = setTimeout(poll, 1000); return; }
+    if (es && Date.now() - lastOk < 4000) { conn(); timer = setTimeout(poll, 1000); return; }   // live: nur aufpassen
+    if (es) { liveStop(); liveBad = Date.now() + 8000; }   // live haengt: wieder nachfragen
+    api('/api/state').then(function (s) { fails = 0; lastOk = Date.now(); render(s); liveTry(s); next(); },
       function (e) { if (e.message === 'auth') return; fails++; next(); });
   }
   function next() { conn(); timer = setTimeout(poll, fails ? Math.min(3000, 400 * fails) : curView !== 'liste' ? 160 : 250); }
@@ -1275,6 +1292,11 @@ body.studioview header{padding-bottom:6px}
       });
     }
     sd.appendChild(el('div', 'st-fill'));
+    if (s.undo) {   // 5.0: Rueckgaengig
+      var ub = el('button', 'st-sb undo'); ub.innerHTML = '↶ ZURÜCK<small></small>';
+      ub.onclick = function () { if (!state.undo || !state.undo.n) return; send('undo', { 'do': 'undo' }); vib(); };
+      sd.appendChild(ub);
+    }
     if (s.duck) {
       var dk = el('button', 'st-sb big sduck'); dk.innerHTML = 'DUCKING<small></small>';
       dk.onclick = function () { var on = !state.duck.on; state.duck.on = on; busy.duck = Date.now() + 1500; send('duck', { 'do': 'duck', v: on ? 1 : 0 }); vib(); update(state); };
@@ -1680,6 +1702,12 @@ body.studioview header{padding-bottom:6px}
     if (dk && s.duck) {
       dk.classList.toggle('on', !!s.duck.on); dk.classList.toggle('act', !!s.duck.on && !!s.duck.active);
       dk.querySelector('small').textContent = s.duck.on ? (s.duck.who || 'AN') : 'AUS';
+    }
+    var ub = S.querySelector('.st-sb.undo');
+    if (ub && s.undo) {
+      ub.classList.toggle('off', !s.undo.n);
+      ub.querySelector('small').textContent = s.undo.n ? (s.undo.t || '') : 'nichts';
+      ub.title = s.undo.n ? 'Rückgängig: ' + s.undo.t : 'Nichts mehr rückgängig zu machen';
     }
     var ma = S.querySelector('.st-sb.mall'), rows = s.rows.filter(function (r) { return isCh(r.id); });
     if (ma) ma.classList.toggle('on', rows.length > 0 && rows.every(function (r) { return r.mute; }));

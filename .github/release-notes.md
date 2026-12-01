@@ -1,6 +1,19 @@
-**Mischpult 4.9.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.0** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.0 – das große Update
+Alles ist zuerst aus. Nach dem Update erscheint einmal eine kurze **Tour**, in der du jede Neuheit gleich einschalten kannst (später: OPTIONEN → Allgemein → „Tour zu 5.0“).
+- **Studio-Oberfläche am PC** – das Pult wie die Studio-Ansicht am Tablet, direkt im Mischpult-Fenster (ohne Browser): Studio-Leiste rechts mit Anzeige, Szenen, Mute-Gruppen, ZURÜCK, DUCKING und ALLE STUMM, dazu das neue Design **„Digitalpult“**. OPTIONEN → Aussehen.
+- **Rückgängig und Verlauf** – **Strg+Z** / **Strg+Y**, Verlauf mit **Strg+H**: jede Änderung mit Uhrzeit und Quelle (PC, Handy, Studio-Fenster, Stream Deck, Schnittstelle, Regel), „Zurück hierhin“. Auch als Taste ↶ oben, im Studio-Pult und auf dem Stream Deck. OPTIONEN → Steuerung.
+- **Live-Verbindung** – Handy, Studio-Fenster und Stream Deck bekommen jede Änderung sofort geschickt statt nachzufragen. OPTIONEN → Fenster & Verbindungen.
+- **Offene Schnittstelle** – Web-Adressen für **Bitfocus Companion, Touch Portal, Streamer.bot, Home Assistant** & Co., z. B. `…/api/v1/channel/MUSIK/mute`. Nur mit Schlüssel, nur dieser PC oder das Heimnetz, auf Wunsch „Nur lesen“, Anleitung mit Beispielen. OPTIONEN → Fenster & Verbindungen.
+- **Regeln „Wenn … dann …“** – Auslöser: App startet/endet, Uhrzeit, Kanal spielt/ist still, Ausgang wird Standard, Szene wird geladen. Aktionen: Szene, MUTE, Lautstärke, DUCKING, Ausgang, Mute-Gruppe, Musik, Hinweis – auf Wunsch „danach wieder wie vorher“. OPTIONEN → Automatik.
+- **Stream Deck: Kanal-Ordner** – Druck auf eine Pegel-Taste: die Mischpult-Tasten der Seite werden zum Ordner für diesen Kanal (ZURÜCK, MUTE, LEISER, LAUTER, SOLO, 0 dB, EQ, COMP). Neue Taste **„Rückgängig“**. Nach dem Update einmal **„Plugin installieren …“** klicken.
+
+![Studio-Oberfläche](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/studio-oberflaeche.png)
+
+![Kanal-Ordner am Stream Deck](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/streamdeck-ordner.png)
 
 ### Neu in 4.9.1 – schönere Stream-Deck-Tasten mit Pegel
 - Tasten werden **live gezeichnet**: Kanalname in der Kanalfarbe, Symbol und unten der **Pegel** (wie laut der Kanal gerade spielt).

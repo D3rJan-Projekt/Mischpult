@@ -71,6 +71,7 @@ namespace Mischpult.UI
             HookFinal400();
             HookUpdate410();   // 4.1
             HookLook420();     // 4.2
+            ApplyStudioUi500(); // 5.0: Studio-Leiste
             if (_demo) DemoShown400();
         }
 
@@ -148,12 +149,14 @@ namespace Mischpult.UI
                 l.Add(new TopKey { Id = "panic", Icon = 5, On = PanicActive, Lit = Theme.MuteRed, Priority = 5,
                     Tip = PanicActive ? "PANIK aktiv – alles stumm. Klick: alles wie vorher" : "Panik: sofort alle Ausgänge stumm (noch ein Klick: wie vorher)" });
             AddTopKeysMedia400(l);
+            AddTopKeys500(l);   // 5.0: Rueckgaengig
             _top.SetTopKeys(l);
         }
 
         private void OnTopKey400(string id, bool right, System.Drawing.Point screen)
         {
             if (id == "panic") { if (!right) TogglePanic(); return; }
+            if (OnTopKey500(id, right)) return;   // 5.0
             if (OnTopKeyPro400(id, right, screen)) return;   // 4.0 finale
             if (id == "auto") { var am = NewMenu(); am.ShowCheckMargin = true; am.ShowImageMargin = false; AddAutomationMenu400(am.Items); if (am.Items.Count == 1 && am.Items[0] is ToolStripMenuItem ti) { var arr = new ToolStripItem[ti.DropDownItems.Count]; ti.DropDownItems.CopyTo(arr, 0); am.Items.Clear(); am.Items.AddRange(arr); } am.Show(screen); return; }
             if (id == "focus") { if (right || _focusRun) ShowFocusMenu(screen); else ToggleFocus(); return; }
@@ -178,6 +181,7 @@ namespace Mischpult.UI
             AddHotkeyActionsPro400(list);   // 4.0 finale
             AddHotkeyActionsFinal400(list);
             AddHotkeyActions430(list);   // 4.3: Ducking halten
+            AddHotkeyActions500(list);   // 5.0: Rueckgaengig, Verlauf
         }
 
         private bool ExecuteHotkey400(string action)
@@ -188,6 +192,7 @@ namespace Mischpult.UI
                 case "focus": ToggleFocus(); return true;
             }
             if (ExecuteHotkeyWindows400(action)) return true;
+            if (ExecuteHotkey500(action)) return true;   // 5.0
             if (ExecuteHotkey430(action)) return true;   // 4.3
             if (ExecuteHotkeyPro400(action) || ExecuteHotkeyFinal400(action)) return true;   // 4.0 finale
             return ExecuteHotkeyMore400(action);

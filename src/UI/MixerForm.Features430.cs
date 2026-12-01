@@ -207,6 +207,7 @@ namespace Mischpult.UI
             TickKomfort430(now);
             TickLook430(now, dt);
             TickRemote440(now);   // 4.4: Fernbedienung im Browser
+            Tick500(now);         // 5.0: Rueckgaengig und Verlauf
         }
 
         // ================================================================ Einstellungen (Automatik → Ducking)

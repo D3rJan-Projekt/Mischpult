@@ -42,7 +42,7 @@ namespace Mischpult.UI
             _remoteLocked = PultLockedNow;
             if ((DateTime.UtcNow - _remote.LastRequestUtc).TotalSeconds > 6) return;   // nur rechnen, wenn gerade jemand zuschaut
             if (now < _nextRemoteState) return;
-            _nextRemoteState = now + 0.1;
+            _nextRemoteState = now + (_remote.LiveClients > 0 ? 0.05 : 0.1);   // 5.0: live etwas oefter
             try { _remoteState = BuildRemoteState440(); } catch { }
         }
 
@@ -65,7 +65,7 @@ namespace Mischpult.UI
             var srv = new RemoteServer440(_settings.RemotePort)
             {
                 Page = RemotePage440(), AppIcon = RemoteAppIcon440(), Code = _settings.RemoteCode,
-                State = () => _remoteState, Command = RemoteCommand440, Icon = RemoteIcon440,
+                State = () => _remoteState, Command = RemoteCommand440, Icon = RemoteIcon440, Live = () => _settings.LiveOn,   // 5.0: Live-Verbindung
             };
             srv.Logged += RemoteLog440;
             srv.NewClient += ip => { try { BeginInvoke(new Action(() => ShowOsd("Fernbedienung", "Neues Gerät verbunden (" + ip + ")", -1, Theme.LedGreen))); } catch { } };
@@ -213,17 +213,17 @@ namespace Mischpult.UI
 
         private void FixFirewall440()
         {
-            int port = _settings.RemotePort;
-            ShowOsd("Fernbedienung", "Windows fragt gleich nach Admin-Rechten …", -1, Theme.Accent);
+            string ports = FirewallPortArgs500();   // 5.0: auch die Schnittstelle im Heimnetz
+            ShowOsd("Firewall", "Windows fragt gleich nach Admin-Rechten …", -1, Theme.Accent);
             System.Threading.ThreadPool.QueueUserWorkItem(_ =>
             {
-                string err = Installer.RunElevated("--admin firewall --port " + port.ToString(CultureInfo.InvariantCulture));
+                string err = Installer.RunElevated("--admin firewall" + ports);
                 try
                 {
                     BeginInvoke(new Action(() =>
                     {
-                        if (err == null) ShowOsd("Fernbedienung", "Firewall freigegeben – nur fürs Heimnetz", -1, Theme.LedGreen);
-                        else if (err != Installer.Cancelled) ShowOsd("Fernbedienung", err, -1, Theme.MuteRed);
+                        if (err == null) ShowOsd("Firewall", "Freigegeben – nur fürs Heimnetz", -1, Theme.LedGreen);
+                        else if (err != Installer.Cancelled) ShowOsd("Firewall", err, -1, Theme.MuteRed);
                         _nextFw440 = 0;
                         _remoteWin?.Invalidate();
                     }));
@@ -325,6 +325,7 @@ namespace Mischpult.UI
             sb.Append(']');
             AppendGlobal450(sb);
             AppendGlobal460(sb);
+            AppendGlobal500(sb);   // 5.0: Rueckgaengig
             if (!ROff470(_settings.RemoteScenesOff))
             {
                 sb.Append(",\"scenes\":[");
@@ -358,7 +359,7 @@ namespace Mischpult.UI
                 raw = pv;
                 v = Math.Max(0f, Math.Min(1f, pv));
             }
-            Action act = RemoteCommand450(name, id, raw, a);   // 4.5: EQ, Balance, SOLO, COMP
+            Action act = RemoteCommand500(name) ?? RemoteCommand450(name, id, raw, a);   // 5.0: Rueckgaengig · 4.5: EQ, Balance, SOLO, COMP
             if (act == null)
             switch (name)
             {
@@ -370,12 +371,14 @@ namespace Mischpult.UI
             }
             if (act == null) return "{\"ok\":false}";
             bool local = _rl470;   // 4.7: Befehl aus dem Studio-Fenster am PC
+            string src = RemoteSrc500(local, a);   // 5.0: fuer den Verlauf
             try
             {
                 BeginInvoke(new Action(() =>
                 {
                     if ((local ? !LocalApiOn490 : !_settings.RemoteOn) || PultLockedNow) return;   // 4.9: lokal = Studio-Fenster oder Stream Deck
                     _rl470 = local;
+                    if (name != "undo" && name != "redo") NoteSrc500(src);
                     try { act(); } catch { }
                     finally { _rl470 = false; }
                     _nextRemoteState = 0; _nextStudioState470 = 0;   // gleich neu melden

@@ -13,7 +13,7 @@ namespace Mischpult.UI
         public const int StyleStudio = 0, StyleClassic = 1, StyleModern = 2, StyleNeon = 3, StyleLight = 4;
         /// <summary>Nur als Auswahl (UiStyle): "Vintage" zeichnet wie "Hell", aber in warmen Farben mit Holz und Bakelit.</summary>
         public const int StyleVintage = 5;
-        public static readonly string[] StyleNames = { "Studio (Metall)", "Klassisch (flach)", "Modern", "Neon", "Hell", "Vintage", "Schwarz-Gold", "Broadcast-Blau", "Retro-Hi-Fi", "Carbon", "Holz & Messing", "Großkonsole", "Glas & Licht", "Industrial", "Weltraum", "Synthwave", "Retro-Game", "Cockpit", "Steampunk", "Arktis", "Japan" };
+        public static readonly string[] StyleNames = { "Studio (Metall)", "Klassisch (flach)", "Modern", "Neon", "Hell", "Vintage", "Schwarz-Gold", "Broadcast-Blau", "Retro-Hi-Fi", "Carbon", "Holz & Messing", "Großkonsole", "Glas & Licht", "Industrial", "Weltraum", "Synthwave", "Retro-Game", "Cockpit", "Steampunk", "Arktis", "Japan", "Digitalpult" };
         public static readonly string[] StyleHints =
         {
             "gebürstetes Metall, Schrauben, Glas",
@@ -37,6 +37,7 @@ namespace Mischpult.UI
             "Kupfer und Messing, Nieten, Nixie-Röhren, Zahnräder und Rohre im Hintergrund",
             "eisblau und hell, Schnee und kleine Eiszapfen auf den Zügen, Glas-Kappen wie Eis",
             "schwarz-roter Lack, goldene Eckbeschläge, Wellenmuster und Kirschzweig im Hintergrund",
+            "wie ein großes Digitalpult: fast schwarze Züge mit Linie in der Kanalfarbe, graue Tasten, Anzeigen in Cyan",
         };
 
         /// <summary>Aktueller Design-Stil (0..4).</summary>

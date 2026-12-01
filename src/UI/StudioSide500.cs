@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace Mischpult.UI
+{
+    /// <summary>
+    /// 5.0 – Studio-Leiste rechts am Pult (wie in der Studio-Ansicht am Tablet): Anzeige oben, Szenen, Mute-Gruppen,
+    /// unten ZURÜCK, DUCKING und ALLE STUMM. Die Werte kommen bei jedem Zeichnen frisch vom Pult (Items).
+    /// </summary>
+    internal sealed class StudioSide500 : Control
+    {
+        internal sealed class Item
+        {
+            public string Id, Text, Small;
+            public bool On, Act, Off;
+            public int Kind;   // 0 Taste, 1 grosse Taste, 2 Ueberschrift, 3 Luecke (Rest), 4 Anzeige
+        }
+
+        public Func<List<Item>> Items;
+        public event Action<string, bool> Clicked;   // Id, rechte Maustaste
+        private readonly List<KeyValuePair<RectangleF, string>> _hits = new List<KeyValuePair<RectangleF, string>>();
+        private string _hover, _down;
+        private readonly ToolTip _tip = new ToolTip { InitialDelay = 500, ReshowDelay = 200 };
+        private string _tipFor;
+
+        public StudioSide500()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            Width = Theme.Px(118);
+        }
+
+        protected override void Dispose(bool disposing) { if (disposing) _tip.Dispose(); base.Dispose(disposing); }
+
+        private static readonly Color Lbl = Color.FromArgb(0x9a, 0xa8, 0xc2), EdgeC = Color.FromArgb(0x2d, 0x3e, 0x61);
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Theme.Setup(g);
+            using (var b = new SolidBrush(Parent?.BackColor ?? Theme.Body)) g.FillRectangle(b, ClientRectangle);
+            var r = new RectangleF(Theme.F(4), Theme.F(6), Width - Theme.F(10), Height - Theme.F(12));
+            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0x20, 0x30, 0x4d), Color.FromArgb(0x14, 0x1d, 0x33), LinearGradientMode.Vertical))
+                Theme.FillRound(g, b, r, Theme.F(8));
+            Theme.StrokeRound(g, EdgeC, 1f, r, Theme.F(8));
+            _hits.Clear();
+            var items = Items?.Invoke() ?? new List<Item>();
+            float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
+            // Hoehen: alles ausser der Luecke
+            float H(Item it) => it.Kind == 1 ? Theme.F(50) : it.Kind == 2 ? Theme.F(16) : it.Kind == 4 ? Theme.F(46) : it.Kind == 3 ? 0f : Theme.F(32);
+            float fixedH = 0; foreach (var it in items) fixedH += H(it) + gap;
+            float rest = Math.Max(0f, r.Height - pad * 2 - fixedH);
+            float y = r.Y + pad;
+            foreach (var it in items)
+            {
+                float h = it.Kind == 3 ? rest : H(it);
+                var ir = new RectangleF(x, y, w, h);
+                y += h + gap;
+                if (h <= 0) continue;
+                if (ir.Bottom > r.Bottom - pad + 1) break;
+                switch (it.Kind)
+                {
+                    case 2:
+                        using (var b = new SolidBrush(Lbl)) Theme.DrawSpaced(g, it.Text, Theme.UiSemi(7.5f), Lbl, ir.X + Theme.F(1), ir.Y + Theme.F(2), Theme.F(1.3f));
+                        break;
+                    case 4: Display(g, ir, it); break;
+                    case 0:
+                    case 1: Key(g, ir, it); _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
+                }
+            }
+        }
+
+        private void Display(Graphics g, RectangleF r, Item it)
+        {
+            using (var b = new SolidBrush(Color.FromArgb(0x04, 0x07, 0x0a))) Theme.FillRound(g, b, r, Theme.F(5));
+            Theme.StrokeRound(g, Color.FromArgb(0x16, 0x18, 0x1b), 1f, r, Theme.F(5));
+            using (var b = new SolidBrush(Color.FromArgb(150, Theme.DigitalCyan)))
+                Theme.Str(g, it.Small ?? "", Theme.UiSemi(7.5f), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(4), r.Width - Theme.F(12), Theme.F(14)), Theme.Left);
+            using (var b = new SolidBrush(Theme.DigitalCyan))
+                Theme.Str(g, it.Text ?? "", Theme.Ui(9.5f, FontStyle.Bold), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(18), r.Width - Theme.F(12), Theme.F(22)), Theme.Left);
+        }
+
+        private void Key(Graphics g, RectangleF r, Item it)
+        {
+            bool hov = _hover == it.Id && !it.Off, down = _down == it.Id && hov;
+            Color top, bot, fg = Color.White;
+            if (it.Act) { top = Color.FromArgb(0xff, 0xe0, 0x7a); bot = Color.FromArgb(0xe0, 0xa5, 0x1c); fg = Color.FromArgb(0x2a, 0x1d, 0x00); }
+            else if (it.On && it.Id == "duck") { top = Color.FromArgb(0x5f, 0xf0, 0xa2); bot = Color.FromArgb(0x22, 0xa9, 0x5a); fg = Color.FromArgb(0x04, 0x23, 0x0f); }
+            else if (it.On && it.Id == "mall") { top = Color.FromArgb(0xff, 0x6b, 0x6b); bot = Color.FromArgb(0xcf, 0x2c, 0x2c); }
+            else if (it.On) { top = Theme.DigitalOrange; bot = Color.FromArgb(0xde, 0x5a, 0x20); }
+            else { top = Theme.DigitalBlueTop; bot = Theme.DigitalBlueBottom; }
+            if (hov) { top = Theme.Lighten(top, 0.12f); bot = Theme.Lighten(bot, 0.1f); }
+            if (down) { var t = top; top = bot; bot = t; }
+            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), top, bot, LinearGradientMode.Vertical)) Theme.FillRound(g, b, r, Theme.F(5));
+            Theme.StrokeRound(g, Color.FromArgb(0x0b, 0x11, 0x20), 1f, r, Theme.F(5));
+            using (var p = new Pen(Color.FromArgb(56, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
+            int a = it.Off ? 110 : 255;
+            bool two = !string.IsNullOrEmpty(it.Small);
+            float th = it.Kind == 1 ? Theme.F(18) : Theme.F(16);
+            var tr = two ? new RectangleF(r.X + Theme.F(3), r.Y + (r.Height - th - Theme.F(13)) / 2f, r.Width - Theme.F(6), th) : new RectangleF(r.X + Theme.F(3), r.Y, r.Width - Theme.F(6), r.Height);
+            using (var b = new SolidBrush(Color.FromArgb(a, fg)))
+            {
+                var lines = it.Text.Split('\n');
+                if (lines.Length == 2 && !two)
+                {
+                    Theme.Str(g, lines[0], Theme.Ui(it.Kind == 1 ? 10f : 9f, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f - Theme.F(15), tr.Width, Theme.F(15)), Theme.Center);
+                    Theme.Str(g, lines[1], Theme.Ui(it.Kind == 1 ? 10f : 9f, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f, tr.Width, Theme.F(15)), Theme.Center);
+                }
+                else Theme.Str(g, it.Text, Theme.Ui(it.Kind == 1 ? 10f : 9f, FontStyle.Bold), b, tr, Theme.Center);
+                if (two)
+                    using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
+                        Theme.Str(g, it.Small, Theme.Ui(7.5f), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14)), Theme.Center);
+            }
+        }
+
+        private string HitAt(Point p) { foreach (var h in _hits) if (h.Key.Contains(p)) return h.Value; return null; }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            string h = HitAt(e.Location);
+            if (h != _hover) { _hover = h; Cursor = h != null ? Cursors.Hand : Cursors.Default; Invalidate(); }
+            string tip = h == null ? null : Tip?.Invoke(h);
+            if (tip != _tipFor) { _tipFor = tip; _tip.SetToolTip(this, tip ?? ""); }
+        }
+
+        public Func<string, string> Tip;
+
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hover = null; _down = null; Invalidate(); }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            _down = HitAt(e.Location);
+            Invalidate();
+            if (_down != null && e.Button == MouseButtons.Right) { Clicked?.Invoke(_down, true); _down = null; }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            string h = HitAt(e.Location);
+            if (e.Button == MouseButtons.Left && h != null && h == _down) Clicked?.Invoke(h, false);
+            _down = null;
+            Invalidate();
+        }
+    }
+}

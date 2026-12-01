@@ -88,7 +88,7 @@ function request(method, p) {
     const c = readCfg();
     if (!c) return reject(new Error('nocfg'));
     if (authFailTime >= 0 && authFailTime === cfgTime) return reject(new Error('auth'));   // erst wieder, wenn das Mischpult einen neuen Code schreibt
-    const r = http.request({ host: '127.0.0.1', port: c.port, path: p, method, headers: { 'X-Code': String(c.code), 'Content-Length': 0 }, timeout: 3000 }, res => {
+    const r = http.request({ host: '127.0.0.1', port: c.port, path: p, method, headers: { 'X-Code': String(c.code), 'X-Client': 'streamdeck', 'Content-Length': 0 }, timeout: 3000 }, res => {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', d => { body += d; });
@@ -197,6 +197,7 @@ function view(c) {   // was die Taste zeigen soll: { state, svg, dial }
       const on = ch.length > 0 && ch.every(r => r.mute);
       return { state: on ? 1 : 0, svg: K.muteall(on) };
     }
+    case 'undo': return { state: 0, svg: K.undo(st.undo) };
     case 'play': return { state: 0, svg: K.play(st.np) };
     case 'next': return { state: 0, svg: K.next() };
     case 'prev': return { state: 0, svg: K.prev() };
@@ -209,8 +210,8 @@ const MULTI = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall'];
 const LIVE = ['mute', 'solo', 'volume', 'meter'];   // zeigen den Pegel -> oefter abfragen
 function dataUrl(svgText) { return 'data:image/svg+xml;base64,' + Buffer.from(svgText, 'utf8').toString('base64'); }
 function render(c, ctx, force) {
-  if (!sd) return;
-  const v = view(c), last = c.last || (c.last = {});
+  if (!sd || (!force && c.hint > Date.now())) return;   // Hinweis kurz stehen lassen
+  const v = folder && folder.map.has(ctx) ? folderView(folder.map.get(ctx)) : view(c), last = c.last || (c.last = {});
   if (MULTI.includes(c.action) && (force || last.state !== v.state)) { last.state = v.state; sd.send({ event: 'setState', context: ctx, payload: { state: v.state } }); }
   if (force) sd.send({ event: 'setTitle', context: ctx, payload: { title: '' } });   // die Schrift steckt im Bild
   if (c.controller === 'Encoder') {
@@ -221,24 +222,62 @@ function render(c, ctx, force) {
 }
 function renderAll(force) { ctxs.forEach((c, ctx) => render(c, ctx, force)); }
 
+// ================================================================ 5.0 Live-Verbindung
+// Das Pult schickt jede Aenderung sofort (Server-Sent Events unter /api/live). Klappt das nicht, wird wie bisher nachgefragt.
+let sse = null, sseAt = 0, sseBad = 0;
+function sseStop() { if (sse) { try { sse.destroy(); } catch (e) {} sse = null; } }
+function sseTry() {
+  if (sse || !st || !st.live || Date.now() < sseBad || !ctxs.size) return;
+  const c = readCfg(); if (!c) return;
+  const req = http.get({ host: '127.0.0.1', port: c.port, path: '/api/live', headers: { 'X-Code': String(c.code), 'X-Client': 'streamdeck', 'Accept': 'text/event-stream' } }, res => {
+    if (res.statusCode !== 200) { res.resume(); sse = null; sseBad = Date.now() + 15000; return; }
+    let buf = '';
+    res.setEncoding('utf8');
+    res.on('data', d => {
+      buf += d;
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+        const data = ev.split('\n').filter(l => l.startsWith('data: ')).map(l => l.slice(6)).join('\n');
+        if (!data) { sseAt = Date.now(); continue; }   // Lebenszeichen
+        let s; try { s = JSON.parse(data); } catch (e) { continue; }
+        sseAt = Date.now();
+        if (s && s.rows) applyState(s);
+        if (s && !s.live) { sseStop(); nextPoll(50); }
+      }
+      if (buf.length > 4e6) buf = '';
+    });
+    const gone = () => { if (sse === req) { sse = null; sseBad = Date.now() + 3000; nextPoll(100); } };
+    res.on('end', gone); res.on('error', gone); res.on('close', gone);
+  });
+  req.on('error', () => { if (sse === req) { sse = null; sseBad = Date.now() + 8000; } });
+  sse = req; sseAt = Date.now();
+}
+
+function applyState(s) {
+  const now = Date.now();
+  if (st) {   // eigene Aenderungen kurz behalten
+    (s.rows || []).forEach(r => {
+      const o = row(r.id); if (!o) return;
+      if (busy['m:' + r.id] > now) r.mute = o.mute;
+      if (busy['s:' + r.id] > now) r.solo = o.solo;
+      if (busy['p:' + r.id] > now) r.pos = o.pos;
+    });
+    if (busy.duck > now && s.duck && st.duck) s.duck.on = st.duck.on;
+    if (busy.rec > now && s.rec && st.rec) s.rec.on = st.rec.on;
+    if (s.mg && st.mg) s.mg.forEach((g, i) => { if (busy['g:' + i] > now && st.mg[i]) g.on = st.mg[i].on; });
+  }
+  st = s; status = 'ok'; renderAll(false);
+}
+
 function poll() {
   timer = null;
-  if (!ctxs.size) return;
+  if (!ctxs.size) { sseStop(); return; }
+  if (sse && Date.now() - sseAt < 20000) { timer = setTimeout(poll, 1000); return; }   // live: nur aufpassen
+  if (sse) { sseStop(); sseBad = Date.now() + 8000; }   // live haengt: wieder nachfragen
   request('GET', '/api/state').then(s => {
     if (!s || !s.rows) { nextPoll(250); return; }   // das Pult baut den Zustand erst beim ersten Abruf
-    const now = Date.now();
-    if (st) {   // eigene Aenderungen kurz behalten
-      (s.rows || []).forEach(r => {
-        const o = row(r.id); if (!o) return;
-        if (busy['m:' + r.id] > now) r.mute = o.mute;
-        if (busy['s:' + r.id] > now) r.solo = o.solo;
-        if (busy['p:' + r.id] > now) r.pos = o.pos;
-      });
-      if (busy.duck > now && s.duck && st.duck) s.duck.on = st.duck.on;
-      if (busy.rec > now && s.rec && st.rec) s.rec.on = st.rec.on;
-      if (s.mg && st.mg) s.mg.forEach((g, i) => { if (busy['g:' + i] > now && st.mg[i]) g.on = st.mg[i].on; });
-    }
-    st = s; status = 'ok'; renderAll(false); nextPoll();
+    applyState(s); sseTry(); nextPoll();
   }, e => {
     status = e.message === 'nocfg' ? 'nocfg' : e.message === 'auth' ? 'auth' : 'offline';
     renderAll(false); nextPoll(2000);
@@ -249,6 +288,7 @@ function nextPoll(ms) {
   if (timer) clearTimeout(timer);
   let live = false;
   ctxs.forEach(c => { if (LIVE.includes(c.action) || c.controller === 'Encoder') live = true; });
+  if (folder) live = true;
   timer = setTimeout(poll, ms === undefined ? (live ? 120 : 400) : ms);
 }
 
@@ -273,11 +313,17 @@ function toggleMute(r) {
 }
 
 function press(c, ctx) {
+  if (folder && folder.map.has(ctx)) { folderPress(folder.map.get(ctx), ctx); return; }
   const s = c.settings || {};
   if (status !== 'ok' || !st) { fail(ctx); poll(); return; }
   let p = null;
   switch (c.action) {
-    case 'mute': case 'meter': { const r = row(s.id); if (!r) return fail(ctx); p = toggleMute(r); break; }
+    case 'meter': {   // 5.0: Druck oeffnet den Kanal-Ordner (oder schaltet stumm, je nach Einstellung)
+      const r = row(s.id); if (!r) return fail(ctx);
+      if (s.press !== 'mute' && openFolder(c, ctx, r)) return;
+      p = toggleMute(r); break;
+    }
+    case 'mute': { const r = row(s.id); if (!r) return fail(ctx); p = toggleMute(r); break; }
     case 'solo': { const r = row(s.id); if (!r || !r.id.startsWith('ch:')) return fail(ctx); r.solo = !r.solo; busy['s:' + r.id] = Date.now() + 1500; p = cmd({ do: 'solo', id: r.id, v: r.solo ? 1 : 0 }); break; }
     case 'volume': {
       const r = row(s.id); if (!r) return fail(ctx);
@@ -299,9 +345,85 @@ function press(c, ctx) {
       p = Promise.all(jobs); break;
     }
     case 'play': case 'next': case 'prev': p = cmd({ do: 'media', k: c.action }); break;
+    case 'undo': if (!st.undo || !st.undo.n) return fail(ctx); p = cmd({ do: 'undo' }).then(() => nextPoll(200)); break;
   }
   renderAll(false);
   if (p) p.catch(() => { fail(ctx); renderAll(false); });
+}
+
+// ================================================================ Kanal-Ordner (5.0)
+// Druck auf eine Pegel-Taste: die Mischpult-Tasten dieser Seite werden zum Ordner fuer den Kanal –
+// ZURUECK (die gedrueckte Taste), MUTE, LEISER, LAUTER, SOLO, 0 dB, EQ, COMP. Nach 30 s ohne Druck zurueck.
+let folder = null, folderTimer = null, repeat = null;
+const FOLDER_FN = ['mute', 'down', 'up', 'solo', 'zero', 'eq', 'comp'];
+function openFolder(c, ctx, r) {
+  const keys = [];
+  ctxs.forEach((x, k) => { if (k !== ctx && x.device === c.device && x.controller !== 'Encoder' && x.pos) keys.push([k, x.pos]); });
+  if (keys.length < 2) {   // zu wenig Mischpult-Tasten auf der Seite: kurzer Hinweis
+    c.hint = Date.now() + 2200;
+    sd.send({ event: 'setImage', context: ctx, payload: { image: dataUrl(K.hint('Mehr Mischpult-', 'Tasten nötig')) } });
+    setTimeout(() => { const x = ctxs.get(ctx); if (x) { x.hint = 0; render(x, ctx, true); } }, 2200);
+    return true;
+  }
+  keys.sort((a, b) => a[1].row - b[1].row || a[1].column - b[1].column);
+  const fns = FOLDER_FN.filter(f => (f !== 'solo' || r.id.startsWith('ch:')) && ((f !== 'eq' && f !== 'comp') || !!r.eq));
+  const map = new Map([[ctx, 'back']]);
+  keys.forEach((k, i) => map.set(k[0], fns[i] || 'blank'));
+  folder = { device: c.device, id: r.id, map };
+  armFolder(); renderAll(true); nextPoll(60);
+  return true;
+}
+function armFolder() { clearTimeout(folderTimer); folderTimer = setTimeout(closeFolder, 30000); }
+function closeFolder() {
+  if (!folder) return;
+  const keys = [...folder.map.keys()];
+  folder = null; clearTimeout(folderTimer); stopRepeat();
+  keys.forEach(k => { const x = ctxs.get(k); if (x) render(x, k, true); });
+}
+function folderView(fn) {
+  const r = row(folder.id);
+  if (!r || status !== 'ok') return { state: 0, svg: fn === 'back' ? K.offline('Kanal fehlt') : K.blank() };
+  const val = busy['p:' + r.id] > Date.now() ? fmt(r.id, r.pos) : r.val;
+  switch (fn) {
+    case 'back': return { state: 0, svg: K.fBack(r, level(r, 0), level(r, 1)) };
+    case 'mute': return { state: r.mute ? 1 : 0, svg: K.mute(r, level(r, 2)) };
+    case 'down': return { state: 0, svg: K.fStep(r, false, val) };
+    case 'up': return { state: 0, svg: K.fStep(r, true, val) };
+    case 'solo': return { state: r.solo ? 1 : 0, svg: K.solo(r, level(r, 2)) };
+    case 'zero': return { state: 0, svg: K.fZero(r, pct(r.id) ? '50 %' : '0 dB') };
+    case 'eq': return { state: 0, svg: K.fToggle(r, 'EQ', !!(r.eq && r.eq[0] && st.eqok), ['#5ff0a2', '#22a95a']) };
+    case 'comp': return { state: 0, svg: K.fToggle(r, 'COMP', !!r.comp, ['#ffc977', '#f08f1c']) };
+  }
+  return { state: 0, svg: K.blank() };
+}
+function stopRepeat() { if (repeat) { clearTimeout(repeat.t1); clearInterval(repeat.t2); repeat = null; } }
+function folderPress(fn, ctx) {
+  armFolder();
+  if (fn === 'back') { closeFolder(); return; }
+  const r = row(folder.id);
+  if (!r || status !== 'ok') { fail(ctx); return; }
+  const step = pct(r.id) ? 5 : 2;
+  let p = null;
+  switch (fn) {
+    case 'mute': p = toggleMute(r); break;
+    case 'solo': r.solo = !r.solo; busy['s:' + r.id] = Date.now() + 1500; p = cmd({ do: 'solo', id: r.id, v: r.solo ? 1 : 0 }); break;
+    case 'up': case 'down': {
+      const dir = fn === 'up' ? 1 : -1;
+      p = stepVolume(r, dir, step);
+      stopRepeat();   // Taste halten = weiter
+      repeat = { t1: setTimeout(() => { repeat.t2 = setInterval(() => { const x = row(folder ? folder.id : ''); if (!x) return stopRepeat(); armFolder(); stepVolume(x, dir, step); renderAll(false); }, 160); }, 450) };
+      break;
+    }
+    case 'zero': {   // 0 dB (Ausgaenge: 100 % bleibt gefaehrlich – dort 50 %)
+      const pos = pct(r.id) ? 0.5 : 1; r.pos = pos; busy['p:' + r.id] = Date.now() + 1500;
+      p = cmd({ do: 'pos', id: r.id, v: pos.toFixed(4) }); break;
+    }
+    case 'eq': if (!r.eq) return fail(ctx); r.eq[0] = r.eq[0] ? 0 : 1; p = cmd({ do: 'eqon', id: r.id, v: r.eq[0] }); break;
+    case 'comp': if (!r.eq) return fail(ctx); r.comp = !r.comp; p = cmd({ do: 'comp', id: r.id, v: r.comp ? 1 : 0 }); break;
+    default: return;
+  }
+  renderAll(false);
+  if (p) p.catch(() => fail(ctx));
 }
 
 function lists() {
@@ -320,13 +442,16 @@ function onMessage(m) {
   switch (m.event) {
     case 'willAppear':
       if (!a) return;
-      ctxs.set(ctx, { action: a, settings: pl.settings || {}, controller: pl.controller || 'Keypad', last: {} });
+      ctxs.set(ctx, { action: a, settings: pl.settings || {}, controller: pl.controller || 'Keypad', last: {}, device: m.device, pos: pl.coordinates || null });
+      if (folder && folder.device === m.device) closeFolder();   // Seite gewechselt
       render(ctxs.get(ctx), ctx, true);
       if (!timer) poll();
       break;
     case 'willDisappear':
+      if (folder && folder.map.has(ctx)) closeFolder();
       ctxs.delete(ctx);
       break;
+    case 'keyUp': stopRepeat(); break;
     case 'didReceiveSettings': {
       const c = ctxs.get(ctx); if (c) { c.settings = pl.settings || {}; render(c, ctx, true); }
       break;

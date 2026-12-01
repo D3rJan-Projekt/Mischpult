@@ -719,6 +719,7 @@ namespace Mischpult.UI
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (_settings != null && ChannelStrip.Renaming == null && !(ActiveControl is TextBoxBase) && HandleKeys500(keyData)) return true;   // 5.0: Strg+Z, Strg+Y, Strg+H
             if (_settings != null && ChannelStrip.Renaming == null && HandleKeys400(keyData)) return true;   // 4.0: Strg+F
             if (_settings != null && ChannelStrip.Renaming == null && !(ActiveControl is TextBoxBase) && HandleKeys350(keyData)) return true;   // 3.5: F1, Zahlen, Esc
             if (_settings != null && (_settings.KeyNavOn || _settings.DigitKeysOn || _settings.A11yReaderOn) && ChannelStrip.Renaming == null && !(ActiveControl is TextBoxBase) && HandleKeyNav(keyData)) return true;

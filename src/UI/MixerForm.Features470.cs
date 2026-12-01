@@ -40,7 +40,7 @@ namespace Mischpult.UI
             _remoteLocked = PultLockedNow;
             if ((DateTime.UtcNow - _studio470.LastRequestUtc).TotalSeconds > 6) return;   // nur rechnen, wenn das Fenster offen ist
             if (now < _nextStudioState470) return;
-            _nextStudioState470 = now + 0.1;
+            _nextStudioState470 = now + (_studio470.LiveClients > 0 ? 0.05 : 0.1);   // 5.0: live etwas oefter
             _rl470 = true;
             try { _studioState470 = BuildRemoteState440(); } catch { }
             finally { _rl470 = false; }
@@ -56,7 +56,7 @@ namespace Mischpult.UI
                 var srv = new RemoteServer440(port)
                 {
                     LoopbackOnly = true, Page = RemotePage440(), AppIcon = RemoteAppIcon440(), Code = _settings.StudioCode,
-                    State = () => _studioState470, Icon = RemoteIcon440,
+                    State = () => _studioState470, Icon = RemoteIcon440, Live = () => _settings.LiveOn,   // 5.0: Live-Verbindung
                 };
                 srv.Command = (n, a) => { _rl470 = true; try { return RemoteCommand440(n, a); } finally { _rl470 = false; } };
                 if (srv.Start()) { _studio470 = srv; _studioErr470 = null; _nextStudioState470 = 0; SyncSdConfig490(); return true; }
@@ -147,6 +147,7 @@ namespace Mischpult.UI
         private void DemoShown470()
         {
             DemoShown480();   // 4.8
+            DemoShown500();   // 5.0
             string rc = Environment.GetEnvironmentVariable("MISCHPULT_DEMO_REMOTECODE");
             if (MixerSettings.ValidRemoteCode(rc)) _settings.StudioCode = rc;
             if (DemoOn("STUDIOWIN")) DemoLater(() => { _settings.StudioWinOn = true; StartStudio470(); });

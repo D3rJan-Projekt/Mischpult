@@ -36,6 +36,14 @@ namespace Mischpult.Native
         public int Port { get; private set; }
         /// <summary>4.7: nur dieser PC (127.0.0.1) – fuer das Studio-Fenster, ohne Heimnetz und ohne Firewall-Frage.</summary>
         public bool LoopbackOnly;
+        /// <summary>5.0: Live-Verbindung (/api/live, Server-Sent Events) erlaubt?</summary>
+        public Func<bool> Live;
+        private int _live;
+        /// <summary>5.0: so viele Geraete haengen gerade an der Live-Verbindung.</summary>
+        public int LiveClients => Volatile.Read(ref _live);
+        public const int MaxLive = 8;
+        /// <summary>5.0 Offene Schnittstelle: /api/v1/… (Methode, Pfad hinter /api/v1/, Parameter) -> Status und JSON.</summary>
+        public Func<string, string, Dictionary<string, string>, KeyValuePair<int, string>> Api;
         public string Error { get; private set; }
         public DateTime LastRequestUtc => new DateTime(Interlocked.Read(ref _lastTicks), DateTimeKind.Utc);
 
@@ -314,6 +322,7 @@ namespace Mischpult.Native
                     return;
                 }
                 Interlocked.Exchange(ref _lastTicks, DateTime.UtcNow.Ticks);
+                if (r.Path == "/api/live") { ServeLive(s, r, ip); return; }   // 5.0: bleibt offen, bis das Geraet geht
                 Resp resp;
                 try { resp = Handle(r, ip); }
                 catch { resp = Json(500, "{\"ok\":false,\"err\":\"Fehler im Pult\"}"); }
@@ -445,8 +454,50 @@ namespace Mischpult.Native
                     return new Resp { Status = 404 };
             }
             if (!r.Path.StartsWith("/api/")) return Json(404, "{\"ok\":false}");
-            // Zugangscode
-            string code = r.H("X-Code") ?? Arg(ParseQuery(r.Query), "c");
+            var denied = Auth(r, ip);
+            if (denied != null) return denied;
+            if (r.Path.StartsWith("/api/v1/", StringComparison.OrdinalIgnoreCase) && Api != null)   // 5.0: offene Schnittstelle
+            {
+                var args = ParseQuery(r.Query);
+                if (r.Body != null && r.Body.Length > 0 && (r.H("Content-Type") ?? "").IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0)
+                    foreach (var kv in ParseQuery(Encoding.UTF8.GetString(r.Body))) args[kv.Key] = kv.Value;
+                string sub;
+                try { sub = Uri.UnescapeDataString(r.Path.Substring(8).Replace('+', ' ')); } catch { return Json(400, "{\"ok\":false,\"err\":\"Pfad\"}"); }
+                var res = Api(r.Method, sub, args);
+                Note(ip, (res.Key == 200 ? "Schnittstelle: " : "Schnittstelle (" + res.Key + "): ") + (sub.Length > 60 ? sub.Substring(0, 60) + "…" : sub), res.Key == 200);
+                return Json(res.Key, res.Value);
+            }
+            switch (r.Path)
+            {
+                case "/api/state":
+                    return Json(200, State?.Invoke() ?? "{}");
+                case "/api/cmd":
+                {
+                    if (r.Method != "POST") return Json(405, "{\"ok\":false}");
+                    var args = ParseQuery(r.Query);
+                    if (r.Body != null && r.Body.Length > 0)
+                        foreach (var kv in ParseQuery(Encoding.UTF8.GetString(r.Body))) args[kv.Key] = kv.Value;
+                    args["_via"] = (r.H("X-Client") ?? "").Trim().ToLowerInvariant();   // 5.0: wer fragt (Stream Deck …) – fuer den Verlauf
+                    string name = Arg(args, "do");
+                    if (string.IsNullOrEmpty(name)) return Json(400, "{\"ok\":false}");
+                    return Json(200, Command?.Invoke(name, args) ?? "{\"ok\":false}");
+                }
+                case "/api/icon":
+                {
+                    var png = Icon?.Invoke(Arg(ParseQuery(r.Query), "k"));
+                    return png != null ? new Resp { Type = "image/png", Body = png } : Json(404, "{\"ok\":false}");
+                }
+            }
+            return Json(404, "{\"ok\":false}");
+        }
+
+        /// <summary>Zugangscode pruefen (null = in Ordnung, sonst die Antwort 401/429).</summary>
+        private Resp Auth(Req r, string ip)
+        {
+            var q = ParseQuery(r.Query);
+            string bearer = r.H("Authorization");
+            if (bearer != null && bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) bearer = bearer.Substring(7).Trim(); else bearer = null;
+            string code = r.H("X-Code") ?? bearer ?? Arg(q, "c") ?? Arg(q, "code") ?? Arg(q, "key");   // 5.0: auch ?key= und „Authorization: Bearer“ (Home Assistant & Co.)
             var fail = _fails.GetOrAdd(ip, _ => new Fail());
             lock (fail)
             {
@@ -461,27 +512,47 @@ namespace Mischpult.Native
             bool first = !_seen.ContainsKey(ip);
             _seen[ip] = DateTime.UtcNow;
             if (first) { try { NewClient?.Invoke(ip); } catch { } }
-            switch (r.Path)
+            return null;
+        }
+
+        /// <summary>
+        /// 5.0 Live-Verbindung: Server-Sent Events. Der Zustand wird geschickt, sobald er sich aendert (statt dass das Geraet
+        /// staendig nachfragt). Alle 15 s ein Lebenszeichen. Endet, wenn das Geraet geht oder der Schalter aus ist.
+        /// </summary>
+        private void ServeLive(NetworkStream s, Req r, string ip)
+        {
+            Resp no = null;
+            if (!HostOk(r.H("Host"), Environment.MachineName)) no = Json(403, "{\"ok\":false}");
+            else if ((no = Auth(r, ip)) != null) { }
+            else if (Live == null || !Live()) no = Json(404, "{\"ok\":false,\"err\":\"live\"}");
+            if (no != null) { Note(ip, no.Status == 401 ? "falscher Code" : no.Status == 429 ? "gesperrt (zu viele falsche Codes)" : "Live-Verbindung abgelehnt", false); Write(s, no, true); return; }
+            if (Interlocked.Increment(ref _live) > MaxLive) { Interlocked.Decrement(ref _live); Write(s, Json(429, "{\"ok\":false,\"err\":\"busy\"}"), true); return; }
+            try
             {
-                case "/api/state":
-                    return Json(200, State?.Invoke() ?? "{}");
-                case "/api/cmd":
+                Note(ip, "live verbunden", true);
+                var head = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Accel-Buffering: no\r\nConnection: close\r\n\r\nretry: 2000\n\n");
+                s.Write(head, 0, head.Length);
+                s.Flush();
+                string last = null;
+                var beat = DateTime.UtcNow;
+                while (!_stop && Live != null && Live())
                 {
-                    if (r.Method != "POST") return Json(405, "{\"ok\":false}");
-                    var args = ParseQuery(r.Query);
-                    if (r.Body != null && r.Body.Length > 0)
-                        foreach (var kv in ParseQuery(Encoding.UTF8.GetString(r.Body))) args[kv.Key] = kv.Value;
-                    string name = Arg(args, "do");
-                    if (string.IsNullOrEmpty(name)) return Json(400, "{\"ok\":false}");
-                    return Json(200, Command?.Invoke(name, args) ?? "{\"ok\":false}");
-                }
-                case "/api/icon":
-                {
-                    var png = Icon?.Invoke(Arg(ParseQuery(r.Query), "k"));
-                    return png != null ? new Resp { Type = "image/png", Body = png } : Json(404, "{\"ok\":false}");
+                    Interlocked.Exchange(ref _lastTicks, DateTime.UtcNow.Ticks);   // „jemand schaut zu“ – das Pult rechnet weiter
+                    string st = State?.Invoke();
+                    byte[] msg = null;
+                    if (st != null && st.Length > 2 && !ReferenceEquals(st, last) && st != last) { msg = Encoding.UTF8.GetBytes("data: " + st + "\n\n"); last = st; }
+                    else if ((DateTime.UtcNow - beat).TotalSeconds >= 15) msg = Encoding.ASCII.GetBytes(": da\n\n");
+                    if (msg != null)
+                    {
+                        s.Write(msg, 0, msg.Length);
+                        s.Flush();
+                        beat = DateTime.UtcNow;
+                    }
+                    Thread.Sleep(25);
                 }
             }
-            return Json(404, "{\"ok\":false}");
+            catch { }
+            finally { Interlocked.Decrement(ref _live); }
         }
 
         /// <summary>Code vergleichen, ohne dass die Laufzeit verraet, wie viele Ziffern stimmen.</summary>

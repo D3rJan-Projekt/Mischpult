@@ -8,6 +8,30 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.0: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections50 =
+        {
+            new[] { "Studio am PC",
+                "Studio-Oberfläche", "Das Pult am PC wie die Studio-Ansicht am Tablet – direkt im Mischpult-Fenster, ohne Browser: rechts die Studio-Leiste mit Anzeige, Szenen, Mute-Gruppen, ZURÜCK, DUCKING und ALLE STUMM.",
+                "Design „Digitalpult“", "Neues Design: fast schwarze Züge mit Linie in der Kanalfarbe, graue Tasten, Anzeigen in Cyan, Werte in Orange (OPTIONEN → Aussehen → Design)." },
+            new[] { "Rückgängig und Verlauf",
+                "Rückgängig und Verlauf", "Strg+Z macht die letzte Änderung rückgängig, Strg+Y wiederholt sie. Der Verlauf (Strg+H) zeigt jede Änderung mit Uhrzeit und Quelle – PC, Handy, Studio-Fenster, Stream Deck, Schnittstelle oder Regel – und springt mit „Zurück hierhin“ auf einen früheren Stand. Auch als Taste ↶ oben, im Studio-Pult und auf dem Stream Deck." },
+            new[] { "Live-Verbindung",
+                "Live-Verbindung", "Handy, Tablet, Studio-Fenster und Stream Deck bekommen jede Änderung sofort geschickt, statt ständig nachzufragen – schneller und mit weniger WLAN-Verkehr. Klappt es nicht, fragen die Geräte wie bisher nach." },
+            new[] { "Offene Schnittstelle",
+                "Offene Schnittstelle", "Einfache Web-Adressen für Bitfocus Companion, Touch Portal, Streamer.bot, Home Assistant & Co., z. B. …/api/v1/channel/MUSIK/mute. Nur mit Schlüssel, nur dieser PC oder das Heimnetz, auf Wunsch „Nur lesen“. Mit Anleitung und Beispielen." },
+            new[] { "Regeln „Wenn … dann …“",
+                "Regeln", "Eigene Abläufe zusammenklicken: Wenn eine App startet, eine Uhrzeit kommt, ein Kanal spielt oder still ist, ein Ausgang Standard wird oder eine Szene geladen wird – dann Szene, MUTE, Lautstärke, DUCKING, Mute-Gruppe, Musik oder Hinweis. Auf Wunsch danach wieder wie vorher." },
+            new[] { "Stream Deck",
+                "Kanal-Ordner am Stream Deck", "Druck auf eine Pegel-Taste: die Mischpult-Tasten der Seite werden zum Ordner für diesen Kanal – ZURÜCK, MUTE, LEISER, LAUTER (halten = weiter), SOLO, 0 dB, EQ und COMP.",
+                "Rückgängig am Stream Deck", "Neue Taste „Rückgängig“: zeigt, was sie zurücknimmt. Nach dem Update das Plugin einmal neu installieren (OPTIONEN → Fenster & Verbindungen → Stream Deck)." },
+        };
+
+        internal static int Count50
+        {
+            get { int n = 0; foreach (var s in Sections50) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>4.4/4.5: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections44 =
         {
@@ -333,14 +357,17 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = 0; part < 5; part++)
+                    for (int part = -1; part < 5; part++)
                     {
                     // 4.5 und 4.4 oben, darunter 4.3, 4.2, 4.1 und alles aus 4.0
-                    if (part > 0) y += Theme.F(22);
-                    Theme.Str(g, part == 0 ? "Neu in Mischpult " + Program.Version : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == 0 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == 0 ? 38 : 32);
-                    string sub = part == 0
-                        ? "Die Fernbedienung: Handy, Tablet oder ein anderer PC regeln das Pult im Browser – ohne App, nur im Heimnetz, mit Zugangscode. Neu in 4.9: das Stream Deck – eigene Tasten fürs Mischpult (OPTIONEN → Fenster & Verbindungen → „Stream Deck“). Seit 4.8: Aufnahme, Spektrum im EQ, Mute-Gruppen, Szenen speichern, Name/Farbe und Lautheit im Studio-Pult – jedes einzeln einschaltbar. Seit 4.7: die Studio-Ansicht auch als eigenes Fenster am PC. Seit 4.6: die Studio-Ansicht fürs Tablet – wie ein großes Digitalpult mit MIX, EDIT (EQ-Kurve zum Ziehen), PEGEL und Musik-Tasten. Seit 4.5 gibt es außerdem das Pult mit EQ, PAN, SOLO, COMP, allen Ausgängen und Feineinstellung. Einschalten unter OPTIONEN → Fenster & Verbindungen („Fernbedienung“). Zuerst aus." +
+                    if (part > -1) y += Theme.F(22);
+                    Theme.Str(g, part == -1 ? "Neu in Mischpult " + Program.Version : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -1 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -1 ? 38 : 32);
+                    string sub = part == -1
+                        ? "Das große Update: Studio-Oberfläche am PC, Rückgängig mit Verlauf, Live-Verbindung, offene Schnittstelle für Companion, Touch Portal, Streamer.bot und Home Assistant, Regeln „Wenn … dann …“ und der Kanal-Ordner am Stream Deck. Alles ist zuerst aus." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es gleich hier ein." : " Einschalten unter OPTIONEN – oder mit der Tour (OPTIONEN → Allgemein → „Tour zu 5.0“).")
+                        : part == 0
+                        ? "Die Fernbedienung: Handy, Tablet oder ein anderer PC regeln das Pult im Browser – ohne App, nur im Heimnetz, mit Zugangscode. Mit 4.9 kam das Stream Deck – eigene Tasten fürs Mischpult (OPTIONEN → Fenster & Verbindungen → „Stream Deck“). Seit 4.8: Aufnahme, Spektrum im EQ, Mute-Gruppen, Szenen speichern, Name/Farbe und Lautheit im Studio-Pult – jedes einzeln einschaltbar. Seit 4.7: die Studio-Ansicht auch als eigenes Fenster am PC. Seit 4.6: die Studio-Ansicht fürs Tablet – wie ein großes Digitalpult mit MIX, EDIT (EQ-Kurve zum Ziehen), PEGEL und Musik-Tasten. Seit 4.5 gibt es außerdem das Pult mit EQ, PAN, SOLO, COMP, allen Ausgängen und Feineinstellung. Einschalten unter OPTIONEN → Fenster & Verbindungen („Fernbedienung“). Zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du sie gleich hier ein." : "")
                         : part == 1
                         ? Count43 + " neue Sachen: Ducking (wer löst aus, Halte-Taste, Soundboard, Vorlagen, nur wenn …), Komfort (Profil pro App, Kanal-Timer, Windows-Töne, Kopfhörer-Akku) und Optik (Designs, Hintergründe, Wände, Plattenspieler) – jede einzeln an- und ausschaltbar unter OPTIONEN → Automatik („Ducking“ und „4.3 – Komfort“) und Aussehen („4.3 – Optik“). Alles ist zuerst aus." +
@@ -353,7 +380,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

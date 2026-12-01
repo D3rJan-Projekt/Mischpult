@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.0", "Das große Update: Studio-Oberfläche am PC (Studio-Leiste und Design „Digitalpult“), Rückgängig (Strg+Z) mit Verlauf und Quelle jeder Änderung, Live-Verbindung für Handy, Studio-Fenster und Stream Deck, offene Schnittstelle für Companion, Touch Portal, Streamer.bot und Home Assistant, Regeln „Wenn … dann …“, Kanal-Ordner und Rückgängig-Taste am Stream Deck, Tour nach dem Update. Alles einzeln schaltbar, zuerst aus." },
             new[] { "4.9.1", "Stream Deck: Tasten neu gezeichnet – mit Kanalfarbe, Namen und live dem Pegel. DUCKING zeigt groß, welcher Kanal auslöst und wie viel leiser es wird. Neue Taste „Pegel (wie laut)“, der Drehregler zeigt Lautstärke und Pegel." },
             new[] { "4.9", "Stream Deck: eigenes Plugin für die Stream-Deck-Software von Elgato – Tasten für MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM und Musik, die Tasten zeigen den Zustand. Nur auf diesem PC, Schalter „Stream Deck“ und Knopf „Plugin installieren …“." },
             new[] { "4.8", "Mehr fürs Studio-Pult am Handy: Aufnahme starten und stoppen, Spektrum (RTA) hinter der EQ-Kurve, Mute-Gruppen, Szenen speichern und überschreiben, Name und Farbe eines Kanals, Lautheit (LUFS) mit Zielwert – jedes mit eigenem Schalter, zuerst aus. Hinweis für Chrome auf Android im Fenster „Fernbedienung“." },

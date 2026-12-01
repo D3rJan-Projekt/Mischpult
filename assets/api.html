@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mischpult – Schnittstelle</title>
+<style>
+:root{--bg:#121418;--panel:#1b1e23;--line:#2b3037;--text:#eef1f5;--dim:#a6afbb;--acc:#ffb347;--code:#0b0d10;--ok:#5fe3a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:.02em}
+h1 span{color:var(--acc)}
+h2{font-size:18px;margin:34px 0 10px;color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
+h3{font-size:15px;margin:18px 0 6px}
+p{margin:6px 0 10px;color:var(--dim)}
+code,pre{font:13px/1.5 ui-monospace,Consolas,monospace}
+code{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#dfe6ee}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;color:#dfe6ee;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td:first-child{white-space:nowrap}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.k{color:var(--acc)}
+.note{border-left:3px solid var(--acc);padding:8px 12px;background:#1f1a12;border-radius:0 8px 8px 0;color:#f3dfbf}
+@media (max-width:640px){td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mischpult <span>Schnittstelle</span></h1>
+<p>Einfache Web-Adressen zum Steuern und Abfragen des Mischpults – für Bitfocus Companion, Touch Portal, Streamer.bot, Home Assistant und alles, was eine Adresse aufrufen kann.</p>
+
+<div class="box">
+<p style="margin:0">Jede Adresse beginnt mit <code><span class="base">http://PC:8768</span>/api/v1/</code> und braucht den <b>Schlüssel</b> aus dem Mischpult (OPTIONEN → Fenster &amp; Verbindungen → „Offene Schnittstelle“):</p>
+<ul style="color:var(--dim);margin:8px 0 0">
+<li>als Zusatz an der Adresse: <code>?key=<span class="k">SCHLÜSSEL</span></code></li>
+<li>oder als Kopfzeile: <code>Authorization: Bearer <span class="k">SCHLÜSSEL</span></code> (bzw. <code>X-Code</code>)</li>
+</ul>
+</div>
+<p class="note">Den Schlüssel nicht weitergeben. Fünf falsche Schlüssel hintereinander sperren das Gerät für eine Minute. Das Mikrofon lässt sich über die Schnittstelle nicht steuern.</p>
+
+<h2>Adressen</h2>
+<p>Kanäle, Gruppen, Szenen und Mute-Gruppen gehen per <b>Name</b> (wie im Pult, Groß-/Kleinschreibung egal), per <b>Nummer</b> (1 = erster Kanal) oder per Id. GET und POST funktionieren beide.</p>
+<table>
+<tr><th>Adresse</th><th>Was passiert</th></tr>
+<tr><td><code>state</code></td><td>Alles auf einen Blick als JSON: Kanäle (dB, %, MUTE, SOLO), Gruppen, Ausgänge, Szenen, DUCKING, Mute-Gruppen, Aufnahme, was läuft.</td></tr>
+<tr><td><code>channel/MUSIK</code></td><td>Nur dieser Kanal (Gruppen: <code>group/NAME</code>).</td></tr>
+<tr><td><code>channel/MUSIK/mute</code></td><td>MUTE umschalten – oder <code>…/mute/on</code>, <code>…/mute/off</code>.</td></tr>
+<tr><td><code>channel/MUSIK/solo</code></td><td>SOLO umschalten (<code>/on</code>, <code>/off</code>).</td></tr>
+<tr><td><code>channel/MUSIK/volume/-12</code></td><td>Fader auf −12 dB. Auch <code>…/volume/50%</code> (Weg des Faders), <code>…/volume/-inf</code>.</td></tr>
+<tr><td><code>channel/MUSIK/volume/up</code></td><td>2 dB lauter (<code>…/down</code> leiser, <code>…/up/5</code> = 5 dB).</td></tr>
+<tr><td><code>output/master/volume/40</code></td><td>Standard-Ausgang auf 40 %. Andere Ausgänge per Name (<code>output/KOPFHÖRER/…</code>), auch <code>/up</code>, <code>/down</code>, <code>/mute</code>.</td></tr>
+<tr><td><code>scene/Zocken</code></td><td>Szene laden (Name oder Nummer).</td></tr>
+<tr><td><code>duck</code></td><td>DUCKING umschalten (<code>/on</code>, <code>/off</code>).</td></tr>
+<tr><td><code>muteall</code></td><td>ALLE STUMM umschalten – nochmal: wieder wie vorher.</td></tr>
+<tr><td><code>mutegroup/MEDIEN</code></td><td>Mute-Gruppe umschalten (<code>/on</code>, <code>/off</code>).</td></tr>
+<tr><td><code>media/play</code></td><td>Musik: Play/Pause – auch <code>media/next</code>, <code>media/prev</code>.</td></tr>
+<tr><td><code>record/start</code></td><td>Aufnahme starten (<code>/stop</code>, ohne Zusatz: umschalten).</td></tr>
+<tr><td><code>undo</code> · <code>redo</code></td><td>Letzte Änderung rückgängig / wiederholen (wenn „Rückgängig und Verlauf“ an ist).</td></tr>
+</table>
+<p>Antwort immer JSON: <code>{"ok":true,…}</code> – bei Fehlern <code>{"ok":false,"err":"…"}</code> mit passendem Status (401 falscher Schlüssel, 403 „Nur lesen“, 404 nicht gefunden).</p>
+
+<h2>Beispiele</h2>
+<h3>Ausprobieren im Browser</h3>
+<pre class="ex">http://PC:8768/api/v1/state?key=SCHLÜSSEL</pre>
+
+<h3>Bitfocus Companion</h3>
+<p>Modul „Generic: HTTP Requests“ hinzufügen, Basis-URL <code><span class="base">http://PC:8768</span>/api/v1/</code>. Auf eine Taste die Aktion „GET“ mit z. B.:</p>
+<pre>channel/MUSIK/mute?key=SCHLÜSSEL</pre>
+
+<h3>Touch Portal</h3>
+<p>Aktion „HTTP Get“ (Kategorie „Web“ / „Internet“) mit der Adresse:</p>
+<pre class="ex">http://PC:8768/api/v1/scene/Zocken?key=SCHLÜSSEL</pre>
+
+<h3>Streamer.bot</h3>
+<p>Sub-Action „Network → Fetch URL“, z. B. bei einem Kanal-Punkte-Einlösen:</p>
+<pre class="ex">http://PC:8768/api/v1/channel/SPIEL/volume/down/6?key=SCHLÜSSEL</pre>
+
+<h3>Home Assistant</h3>
+<p>Für Home Assistant im Mischpult „Wer darf zugreifen: Heimnetz“ wählen und die Firewall freigeben. In der <code>configuration.yaml</code>:</p>
+<pre class="yaml">rest_command:
+  mischpult_musik_stumm:
+    url: "http://PC:8768/api/v1/channel/MUSIK/mute/on"
+    method: post
+    headers:
+      Authorization: "Bearer SCHLÜSSEL"
+  mischpult_szene:
+    url: "http://PC:8768/api/v1/scene/{{ name }}"
+    method: post
+    headers:
+      Authorization: "Bearer SCHLÜSSEL"
+
+sensor:
+  - platform: rest
+    name: Mischpult Musik
+    resource: "http://PC:8768/api/v1/channel/MUSIK"
+    headers:
+      Authorization: "Bearer SCHLÜSSEL"
+    value_template: "{{ value_json.strip.db }}"
+    unit_of_measurement: "dB"
+    json_attributes_path: "$.strip"
+    json_attributes: [mute, percent]
+    scan_interval: 10</pre>
+<p>Den Schlüssel besser in die <code>secrets.yaml</code> schreiben.</p>
+</main>
+<script>
+(function () {
+  // Beispiele mit der Adresse, unter der diese Seite geoeffnet wurde (der Schluessel steht hier nie)
+  var base = location.protocol + '//' + location.host;
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') base = 'http://127.0.0.1:' + location.port;
+  Array.prototype.forEach.call(document.querySelectorAll('.base'), function (e) { e.textContent = base; });
+  Array.prototype.forEach.call(document.querySelectorAll('pre'), function (e) { e.textContent = e.textContent.split('http://PC:8768').join(base); });
+})();
+</script>
+</body>
+</html>

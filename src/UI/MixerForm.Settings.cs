@@ -118,6 +118,8 @@ namespace Mischpult.UI
             AddRemote440(p);         // 4.4: Fernbedienung im Browser
             AddStudio470(p);         // 4.7: Studio-Fenster am PC
             AddStreamDeck490(p);     // 4.9: Stream Deck
+            AddLive500(p);           // 5.0: Live-Verbindung
+            AddApi500(p);            // 5.0: Offene Schnittstelle
             pages.Add(p);
 
             // ------------------------------------------------------------ Aussehen
@@ -139,6 +141,7 @@ namespace Mischpult.UI
                 Theme.LcdStyleNames, () => _settings.LcdStyle, i => SetLcdStyle(i));
             p.Toggle("Kanalfarbe auf Fadern und Knöpfen", "Faderkappen bekommen eine farbige Einlage, die Drehknöpfe der Kanäle eine farbige Kappe – wie bei Pulten mit farbigen Kappen.",
                 () => !_settings.ColorCapsOff, v => SetColorCaps(v));
+            AddStudioUi500(p);   // 5.0: Studio-Oberflaeche am PC
             p.Section("Pult");
             p.Toggle("Meterbridge (große Pegel oben)",
                 () => _bridgeNoRoom ? "Ist an, aber das Fenster ist zu niedrig – Fenster höher ziehen, dann erscheint sie." : "Leiste über dem Pult: großer Pegel über jedem Kanal, mit dB und SIG/PEAK.",
@@ -613,6 +616,7 @@ namespace Mischpult.UI
 
             // ------------------------------------------------------------ Automatik
             p = new SPage("Automatik", "", "Was das Mischpult von selbst erledigt.");
+            AddRules500(p);   // 5.0: Regeln „Wenn … dann …“
             p.Section("Spiele");
             p.Toggle("Spiele automatisch erkennen", "Spiele aus Steam, Epic, GOG, Riot, Ubisoft, EA, Xbox usw. landen von selbst im Spiele-Kanal.",
                 () => !_settings.NoAutoGames, v =>
@@ -687,6 +691,7 @@ namespace Mischpult.UI
             AddControl346(p);  // 3.4.6: Einrasten, Mausrad-Schritte, Szenen-Tasten, Taskleiste
             AddControl350(p);  // 3.5: eintippen, mehrere Fader, kopieren, Spickzettel, Controller, Szenen, Obergrenze …
             AddControl400(p);  // 4.0: Automation, Mausrad, heisse Ecke, Apps ziehen, Kanal-Fenster, eigene Tasten, Suche, Teil-Szenen
+            AddUndo500(p);     // 5.0: Rueckgaengig und Verlauf
             pages.Add(p);
 
             // ------------------------------------------------------------ Sichern

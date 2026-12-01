@@ -183,10 +183,10 @@ namespace Mischpult.UI
                 else if (has("restore")) err = Update410.RestorePrevious();
                 else if (has("firewall"))   // 4.4.1: Fernbedienung in der Windows-Firewall freigeben (nur eigenes Teilnetz)
                 {
-                    int port = 0;
+                    var ports = new System.Collections.Generic.List<int>();   // 5.0: auch mehrere (Fernbedienung + Schnittstelle)
                     for (int i = 0; i + 1 < args.Length; i++)
-                        if (args[i].Equals("--port", StringComparison.OrdinalIgnoreCase)) int.TryParse(args[i + 1], out port);
-                    err = port >= 1024 && port <= 65535 ? Firewall440.Allow(Application.ExecutablePath, port) : "Ungültiger Port.";
+                        if (args[i].Equals("--port", StringComparison.OrdinalIgnoreCase) && int.TryParse(args[i + 1], out int port) && !ports.Contains(port)) ports.Add(port);
+                    err = ports.Count > 0 && ports.All(p => p >= 1024 && p <= 65535) ? Firewall440.Allow(Application.ExecutablePath, string.Join(",", ports)) : "Ungültiger Port.";
                 }
                 else err = "Unbekannter Auftrag.";
             }

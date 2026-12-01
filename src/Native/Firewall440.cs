@@ -86,7 +86,10 @@ namespace Mischpult.Native
         /// Regel anlegen (braucht Admin-Rechte): eingehend, TCP, nur dieser Port, nur aus dem eigenen Teilnetz, alle Profile.
         /// Sperr-Regeln, die Windows beim Abbrechen der Firewall-Frage fuer diese EXE angelegt hat, kommen weg. null = geklappt.
         /// </summary>
-        public static string Allow(string exe, int port)
+        public static string Allow(string exe, int port) => Allow(exe, port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+        /// <summary>5.0: mehrere Ports in einer Regel („8765,8768“ – Fernbedienung und Schnittstelle).</summary>
+        public static string Allow(string exe, string ports)
         {
             if (!Win32.IsWindows) return "Geht nur unter Windows.";
             try
@@ -111,10 +114,10 @@ namespace Mischpult.Native
                 var rt = Type.GetTypeFromProgID("HNetCfg.FWRule");
                 object rule = Activator.CreateInstance(rt);
                 S(rule, "Name", RuleName);
-                S(rule, "Description", "Fernbedienung des Mischpults im Browser – nur aus dem eigenen Heimnetz.");
+                S(rule, "Description", "Fernbedienung und Schnittstelle des Mischpults – nur aus dem eigenen Heimnetz.");
                 S(rule, "ApplicationName", exe);
                 S(rule, "Protocol", ProtoTcp);
-                S(rule, "LocalPorts", port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                S(rule, "LocalPorts", ports);
                 S(rule, "RemoteAddresses", "LocalSubnet");
                 S(rule, "Direction", InDir);
                 S(rule, "Action", ActAllow);

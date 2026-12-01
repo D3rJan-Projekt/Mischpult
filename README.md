@@ -25,6 +25,27 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus.
 
+## Neu in 5.0 – das große Update
+
+Alles ist zuerst aus und lässt sich einzeln einschalten – am einfachsten mit der **Tour**, die nach dem Update einmal erscheint (später unter OPTIONEN → Allgemein → „Tour zu 5.0“).
+
+- **Studio-Oberfläche am PC** – das Pult wie die Studio-Ansicht am Tablet, direkt im Mischpult-Fenster und ohne Browser: rechts die **Studio-Leiste** mit Anzeige, Szenen, Mute-Gruppen, ZURÜCK, DUCKING und ALLE STUMM, dazu das neue Design **„Digitalpult“**. Ausschalten = alles wie vorher.
+- **Rückgängig und Verlauf** – **Strg+Z** nimmt die letzte Änderung zurück, **Strg+Y** holt sie wieder. Der **Verlauf** (Strg+H) zeigt jede Änderung mit Uhrzeit und **woher sie kam**: PC, Handy, Studio-Fenster, Stream Deck, Schnittstelle oder Regel. „Zurück hierhin“ springt auf einen früheren Stand.
+- **Live-Verbindung** – Handy, Tablet, Studio-Fenster und Stream Deck bekommen jede Änderung **sofort geschickt**, statt ständig nachzufragen.
+- **Offene Schnittstelle** – einfache Web-Adressen für **Bitfocus Companion, Touch Portal, Streamer.bot und Home Assistant**, z. B. `…/api/v1/channel/MUSIK/mute`. Nur mit Schlüssel, nur dieser PC oder das Heimnetz.
+- **Regeln „Wenn … dann …“** – z. B. „Wenn Discord startet, dann SPIEL auf −20 dB – danach zurück“ oder „Wenn CHAT spielt, dann Musik pausieren“.
+- **Stream Deck: Kanal-Ordner** – Druck auf eine Pegel-Taste öffnet einen Ordner mit MUTE, LEISER, LAUTER, SOLO, 0 dB, EQ und COMP für diesen Kanal. Neue Taste **„Rückgängig“**.
+
+![Studio-Oberfläche am PC](bilder/studio-oberflaeche.png)
+
+**Verlauf** – jede Änderung mit Quelle, „Zurück hierhin“ springt auf einen früheren Stand:
+
+![Verlauf](bilder/verlauf.png)
+
+**Regeln** – Wenn … dann …, zum Zusammenklicken:
+
+![Regeln](bilder/regeln.png)
+
 ## Das kann es (eine Auswahl)
 
 **Mischen**
@@ -53,11 +74,12 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - Spektrum, Wasserfall, Lautheit (LUFS), Stereo-Bild, „Jetzt läuft“ mit Cover
 
 **Optik**
-- **21 Designs** – von Studio-Metall über Vintage, Neon und Holz & Messing bis Synthwave, Cockpit, Steampunk, Arktis und Japan
+- **22 Designs** – von Studio-Metall über Vintage, Neon und Holz & Messing bis Synthwave, Cockpit, Steampunk, Arktis, Japan und **Digitalpult** (neu in 5.0)
 - Bewegte Hintergründe (z. B. Gewitter, das zum Bass blitzt), Wände hinter dem Pult, Deko wie der Plattenspieler mit dem Album-Cover, Pultlampe, RGB-Welle, spiegelnder Tisch – alles einzeln abschaltbar
 
 **Bedienung**
-- **Stream Deck**: eigene Tasten fürs Mischpult – MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik
+- **Stream Deck**: eigene Tasten fürs Mischpult – MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik, Kanal-Ordner, Rückgängig
+- **Rückgängig (Strg+Z) mit Verlauf**, **Regeln „Wenn … dann …“** und eine **offene Schnittstelle** für Companion, Touch Portal, Streamer.bot und Home Assistant
 - **Fernbedienung vom Handy**: Handy, Tablet oder ein anderer PC im selben WLAN regeln das Pult im Browser – ohne App, Verbinden per QR-Code. Auf dem Tablet sieht sie aus wie ein großes Digitalpult, mit EQ-Kurve, PAN, SOLO, COMP und Musik-Tasten
 - Tastenkürzel, die überall funktionieren – auch im Spiel
 - MIDI-Controller, Xbox-Controller, Mini-Ansicht, Overlay, Desktop-Widget
@@ -72,10 +94,29 @@ Das Mischpult hat ein eigenes Plugin für die **Stream-Deck-Software von Elgato*
 - **Pegel (wie laut)** – zeigt live links/rechts, wie laut ein Kanal gerade ist
 - **DUCKING** – zeigt groß, **welcher Kanal auslöst** und **wie viel leiser** es wird
 - **Szene**, **Aufnahme** (mit laufender Zeit), **Mute-Gruppe**, **ALLE STUMM**, **Musik** (zurück, Play/Pause, weiter)
+- **Kanal-Ordner** (neu in 5.0): Druck auf eine **Pegel-Taste** – die Mischpult-Tasten der Seite werden zum Ordner für diesen Kanal: **ZURÜCK**, **MUTE**, **LEISER**, **LAUTER** (halten = weiter), **SOLO**, **0 dB**, **EQ**, **COMP**. Nach 30 Sekunden, mit ZURÜCK oder beim Seitenwechsel ist alles wieder wie vorher. Wer lieber MUTE auf der Pegel-Taste hat, stellt das in der Taste um.
+- **Rückgängig** (neu in 5.0): nimmt die letzte Änderung zurück und zeigt, was – dafür im Mischpult „Rückgängig und Verlauf“ einschalten.
 
-Läuft nur auf diesem PC (127.0.0.1), braucht die Stream-Deck-Software ab 6.5.
+Läuft nur auf diesem PC (127.0.0.1), braucht die Stream-Deck-Software ab 6.5. Nach einem Update im Mischpult einmal **„Plugin installieren …“** klicken.
 
 ![Stream Deck](bilder/streamdeck.png)
+
+![Kanal-Ordner am Stream Deck](bilder/streamdeck-ordner.png)
+
+## Offene Schnittstelle (Companion, Touch Portal, Streamer.bot, Home Assistant)
+
+Unter **OPTIONEN → Fenster & Verbindungen → „Offene Schnittstelle“** einschalten (neu in 5.0, zuerst aus). Dann gibt es einfache Adressen, die jedes Programm aufrufen kann – mit dem **Schlüssel** aus den Einstellungen:
+
+```
+http://127.0.0.1:8768/api/v1/state?key=SCHLÜSSEL
+http://127.0.0.1:8768/api/v1/channel/MUSIK/mute?key=SCHLÜSSEL
+http://127.0.0.1:8768/api/v1/channel/SPIEL/volume/-12?key=SCHLÜSSEL
+http://127.0.0.1:8768/api/v1/scene/Zocken?key=SCHLÜSSEL
+```
+
+Dazu `…/volume/up`, `…/volume/50%`, `output/master/volume/40`, `duck/on`, `muteall`, `mutegroup/NAME`, `media/play`, `record/start`, `undo` und mehr. Den Schlüssel gibt es auch als Kopfzeile `Authorization: Bearer SCHLÜSSEL` (z. B. für Home Assistant). **„Wer darf zugreifen“**: nur dieser PC (Standard) oder das Heimnetz, auf Wunsch **„Nur lesen“**. Alle Adressen mit Beispielen für Companion, Touch Portal, Streamer.bot und Home Assistant stehen auf der Startseite der Schnittstelle (Knopf **„Anleitung und Beispiele“**). Das Mikrofon lässt sich darüber nicht steuern.
+
+![Schnittstelle: Anleitung](bilder/schnittstelle.png)
 
 ## Fernbedienung vom Handy
 
@@ -86,6 +127,8 @@ Unter **OPTIONEN → Fenster & Verbindungen → „Fernbedienung im Browser“**
 ![Studio-Ansicht: MIX](bilder/studio-mix.png)
 
 ![Studio-Ansicht: EDIT mit EQ-Kurve](bilder/studio-edit.png)
+
+**Live-Verbindung** (neu in 5.0): Unter **OPTIONEN → Fenster & Verbindungen → „Live-Verbindung“** einschalten – dann schickt das Pult jede Änderung sofort an Handy, Tablet, Studio-Fenster und Stream Deck, statt dass sie mehrmals pro Sekunde nachfragen. Klappt das einmal nicht, fragen die Geräte einfach wie bisher nach.
 
 **Studio-Fenster am PC** (neu in 4.7): dieselbe Studio-Ansicht als eigenes Fenster am PC – ohne Handy, auch wenn die Fernbedienung aus ist. Unter **OPTIONEN → Fenster & Verbindungen → „Studio-Fenster am PC“** einschalten, öffnen per Rechtsklick auf OPTIONEN oder übers Taskleisten-Symbol. Läuft als App-Fenster von Edge oder Chrome (ohne Adressleiste, F11 = Vollbild), nur auf diesem PC.
 
@@ -162,11 +205,11 @@ Der komplette Quellcode liegt hier im Projekt – jeder kann nachsehen, was das 
 - **EQ und Kompressor:** Windows hat keinen EQ pro App. Ist er an, nimmt das Mischpult den Ton der App direkt ab (Windows-Funktion „Prozess-Loopback“), bearbeitet ihn und gibt ihn wieder aus. Diese Kanäle haben dadurch etwa 30–50 ms Verzögerung.
 - Apps im **Exklusivmodus** (ASIO / WASAPI exklusiv) lassen sich von Windows aus nicht regeln.
 - **Einstellungen** liegen unter `Dokumente\Mischpult`. Unter OPTIONEN → Sichern lassen sie sich exportieren oder als **Umzugs-Paket** auf einen neuen PC mitnehmen.
-- **Datenschutz:** Das Mischpult schickt nichts ins Internet. Ausnahmen gibt es nur, wenn du sie selbst einschaltest: „Online nach Updates suchen“ (fragt bei GitHub nach einer neuen Version), OBS (auf deinem PC), WLED und die Fernbedienung (beide nur in deinem Heimnetz).
+- **Datenschutz:** Das Mischpult schickt nichts ins Internet. Ausnahmen gibt es nur, wenn du sie selbst einschaltest: „Online nach Updates suchen“ (fragt bei GitHub nach einer neuen Version), OBS (auf deinem PC), WLED, die Fernbedienung und die offene Schnittstelle (nur auf deinem PC bzw. in deinem Heimnetz).
 
 ## Bilder
 
-**21 Designs** – umschaltbar unter OPTIONEN → Aussehen → Design
+**22 Designs** – umschaltbar unter OPTIONEN → Aussehen → Design (das neue „Digitalpult“ siehe oben bei 5.0)
 
 ![Designs](bilder/designs.png)
 
@@ -189,6 +232,10 @@ Der komplette Quellcode liegt hier im Projekt – jeder kann nachsehen, was das 
 **Einstellungen mit Suche**
 
 ![Einstellungen](bilder/einstellungen.png)
+
+**Die Tour zu 5.0** – Seite für Seite, jede Neuheit mit Schalter
+
+![Tour](bilder/tour.png)
 
 ## Selbst bauen
 
@@ -220,6 +267,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.0** | Das große Update: Studio-Oberfläche am PC mit Design „Digitalpult“, Rückgängig (Strg+Z) mit Verlauf und Quelle, Live-Verbindung, offene Schnittstelle (Companion, Touch Portal, Streamer.bot, Home Assistant), Regeln „Wenn … dann …“, Kanal-Ordner und Rückgängig am Stream Deck, Tour nach dem Update |
 | **4.9.1** | Stream Deck: Tasten neu gezeichnet mit Kanalfarbe und live Pegel, neue Pegel-Taste, DUCKING zeigt Auslöser und wie viel leiser |
 | **4.9** | Stream Deck: eigenes Plugin – MUTE, SOLO, Lautstärke (auch Drehregler), Szenen, DUCKING, Aufnahme, Mute-Gruppen, ALLE STUMM, Musik; Tasten zeigen den Zustand |
 | **4.8** | Studio-Pult: Aufnahme, Spektrum (RTA) im EQ, Mute-Gruppen, Szenen speichern, Name und Farbe, Lautheit (LUFS) – je ein Schalter · Chrome-Hinweis im Fenster „Fernbedienung“ |
