@@ -244,13 +244,9 @@ Der komplette Quellcode liegt hier im Projekt – jeder kann nachsehen, was das 
 
 ## Bilder
 
-**22 Designs** – umschaltbar unter OPTIONEN → Aussehen → Design (das neue „Digitalpult“ siehe oben bei 5.0)
+**Alle 22 Designs** – umschaltbar unter OPTIONEN → Aussehen → Design
 
-![Designs](bilder/designs.png)
-
-**Neu in 4.3: Steampunk, Arktis und Japan**
-
-![Designs aus 4.3](bilder/designs43.png)
+![Alle 22 Designs](bilder/designs.png)
 
 **Ducking zeigt, wer auslöst** – auf der DUCKING-Taste „MIKRO −15“, am Kanal „LÖST AUS“ und „DUCK“, dazu der Kanal-Timer (12′) und der Kopfhörer-Akku oben
 
