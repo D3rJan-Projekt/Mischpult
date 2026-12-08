@@ -41,6 +41,8 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
 .scenes::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--edge);background:var(--panel2);color:var(--text);padding:11px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:background .15s,color .15s}
 .chip.hit{background:var(--accent);color:#16120a;border-color:var(--accent)}
+.chip.on{border-color:var(--green);color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+body.guest #dpWrap{display:none}
 .card{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:14px;padding:12px 14px 12px 16px;margin:10px 0;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#888)}
 .card.master{border-color:#4a3f2c;background:linear-gradient(180deg,#2b2720,#1f1c17)}
@@ -340,6 +342,10 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
 .st-ms .st-scl span{font-size:9px}
 .recb.on .lamp{background:var(--red);box-shadow:0 0 12px var(--red)}
 .recb.on .who{color:#ff8a8a}
+.replayb.on .lamp{background:var(--green);box-shadow:0 0 12px var(--green)}
+.replayb.on .who{color:var(--green)}
+#top .duck{min-width:0;overflow:hidden}
+#top .duck .who{overflow:hidden;text-overflow:ellipsis}
 .st-k.rec{display:flex;align-items:center;justify-content:center;gap:5px}
 .st-k.rec b{width:9px;height:9px;border-radius:50%;background:#b02020;flex:none}
 .st-k.rec.on{background:linear-gradient(180deg,#ff6b6b,#cf2c2c);color:#fff}
@@ -399,6 +405,7 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
     <div class="bar">
       <div id="topWrap"><div class="top" id="top"></div></div>
       <div id="scenesWrap" hidden><div class="label">SZENEN</div><div class="scenes" id="scenes"></div></div>
+      <div id="dpWrap" hidden><div class="label">DUCKING-VORLAGEN</div><div class="scenes" id="dps"></div></div>
       <button id="fine" title="Fader und Drehregler bewegen sich 4× langsamer, EQ in 0,1-dB-Schritten">FEIN</button>
       <div class="seg" id="wseg" title="Breite der Kanäle: schmal, mittel, breit"><button data-w="1">S</button><button data-w="2">M</button><button data-w="3">L</button></div>
     </div>
@@ -543,7 +550,7 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
   function structSig(s) {
     return JSON.stringify([s.rows.map(function (r) { return [r.id, r.name, r.color, r.sub || '', !!r.eq, r.apps ? r.apps.map(function (a) { return [a.k, a.n]; }) : null]; }),
       (s.scenes || []).map(function (x) { return [x.id, x.name]; }), !!s.duck, !!s.strips, !!s.studio, !!s.streamon, !!s.media, s.rows.map(function (r) { return !!r.str; }),
-      !!s.rec, !!s.rtaok, (s.mg || []).map(function (g) { return g.n; }), !!s.scsave, !!s.edit, !!s.lufson]);
+      !!s.rec, !!s.rtaok, (s.mg || []).map(function (g) { return g.n; }), !!s.scsave, !!s.edit, !!s.lufson, (s.dp || []).map(function (x) { return x.k + '=' + x.n; }), !!s.replay]);
   }
   function render(s) {
     var now = Date.now();
@@ -584,12 +591,18 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
 
   function build(s) {
     var top = $('#top'); top.innerHTML = '';
-    $('#topWrap').hidden = !s.duck && !s.rec;
+    $('#topWrap').hidden = !s.duck && !s.rec && !s.replay;
     if (s.rec) {   // 4.8
       var rb = el('button', 'duck recb'); rb.id = 'recb';
       rb.innerHTML = '<span class="lamp"></span><span class="dl">AUFNAHME</span><span class="who"></span>';
       rb.onclick = toggleRec;
       top.appendChild(rb);
+    }
+    if (s.replay) {   // 5.3
+      var rp = el('button', 'duck replayb'); rp.id = 'replayb';
+      rp.innerHTML = '<span class="lamp"></span><span class="dl">REPLAY</span><span class="who"></span>';
+      rp.onclick = function () { send('replay', { 'do': 'replay' }); busy.replay = Date.now() + 4000; updReplay(state); vib(); toast('Replay wird am PC gespeichert – die Datei liegt im Aufnahme-Ordner.'); };
+      top.appendChild(rp);
     }
     if (s.duck) {
       var b = el('button', 'duck'); b.id = 'duck';
@@ -605,6 +618,13 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
       sc.appendChild(c);
     });
     if (s.scsave) { var ad = el('button', 'chip add'); ad.textContent = '＋ Speichern'; ad.onclick = function () { openSceneSave(); vib(); }; sc.appendChild(ad); }
+    var dps = $('#dps'); dps.innerHTML = '';   // 5.3: Ducking-Vorlagen
+    $('#dpWrap').hidden = !(s.dp && s.dp.length);
+    (s.dp || []).forEach(function (x) {
+      var c = el('button', 'chip dp'); c.textContent = x.n; c.setAttribute('data-k', x.k);
+      c.onclick = function () { send('duckp', { 'do': 'duckp', k: x.k }); [].forEach.call(document.querySelectorAll('#dps .chip'), function (o) { o.classList.toggle('on', o === c); }); busy.dp = Date.now() + 1500; vib(); };
+      dps.appendChild(c);
+    });
     var rows = $('#rows'); rows.innerHTML = '';
     s.rows.forEach(function (r) { rows.appendChild(card(r)); });
     buildPult(s);
@@ -679,6 +699,8 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
 
   function update(s) {
     var now = Date.now();
+    if (s.dp && !(busy.dp > now)) s.dp.forEach(function (x) { var c = document.querySelector('#dps .chip[data-k="' + esc(x.k) + '"]'); if (c) c.classList.toggle('on', !!x.on); });   // 5.3
+    updReplay(s);   // 5.3
     document.body.classList.toggle('locked', !!s.locked);
     $('#lock').hidden = !s.locked;
     s.rows.forEach(function (r) {
@@ -717,6 +739,13 @@ body.guest .st-sb.add,body.guest .st-b[data-t="edit"],body.guest .st-sb.undo,bod
     layout();
   }
 
+  function updReplay(s) {   // 5.3
+    var b = $('#replayb');
+    if (!b || !s || !s.replay) return;
+    var saved = !!s.replay.saved || busy.replay > Date.now();
+    b.classList.toggle('on', saved);
+    b.querySelector('.who').textContent = saved ? 'GESPEICHERT' : 'LETZTE ' + (s.replay.s || 30) + ' S';
+  }
   function updDuck() {
     var b = $('#duck');
     if (!b || !state || !state.duck) return;

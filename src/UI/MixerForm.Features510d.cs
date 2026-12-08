@@ -139,6 +139,10 @@ namespace Mischpult.UI
             if (scenes.Count > 0)
                 Add("select", "scene", "\"name\":\"Szene\",\"state_topic\":" + J(b + "/scene") + ",\"command_topic\":" + J(b + "/scene/set") + ",\"options\":[" + string.Join(",", scenes.Select(J)) + "],\"icon\":\"mdi:tune-variant\"");
             Add("switch", "duck", "\"name\":\"DUCKING\",\"state_topic\":" + J(b + "/duck") + ",\"command_topic\":" + J(b + "/duck/set") + ",\"icon\":\"mdi:account-voice\"");
+            var dps = DuckPresetList530().Select(x => x.Value).ToList();   // 5.3: Ducking-Vorlage als Auswahl
+            if (dps.Count > 0)
+                Add("select", "duckpreset", "\"name\":\"Ducking-Vorlage\",\"state_topic\":" + J(b + "/duckpreset") + ",\"command_topic\":" + J(b + "/duckpreset/set") + ",\"options\":[" + string.Join(",", dps.Select(J)) + "],\"icon\":\"mdi:account-voice\"");
+            if (_settings.ReplayOn) Add("button", "replay", "\"name\":\"Replay speichern\",\"command_topic\":" + J(b + "/replay/press") + ",\"icon\":\"mdi:replay\"");   // 5.3
             Add("sensor", "playing", "\"name\":\"Läuft gerade\",\"state_topic\":" + J(b + "/playing") + ",\"icon\":\"mdi:music\"");
             if (_settings.UndoOn) Add("button", "undo", "\"name\":\"Rückgängig\",\"command_topic\":" + J(b + "/undo/press") + ",\"icon\":\"mdi:undo\"");
             if (_settings.RulesOn && _settings.Rules != null)
@@ -185,6 +189,8 @@ namespace Mischpult.UI
             var sc = _settings.Scenes.FirstOrDefault(x => x != null && x.Id == _sceneLit346);
             if (sc != null) l.Add(new KeyValuePair<string, string>(b + "/scene", sc.Name));
             l.Add(new KeyValuePair<string, string>(b + "/duck", _settings.DuckOn ? "ON" : "OFF"));
+            var dpOn = DuckPresetList530().FirstOrDefault(x => DuckPresetActive530(x.Key));   // 5.3
+            if (dpOn.Value != null) l.Add(new KeyValuePair<string, string>(b + "/duckpreset", dpOn.Value));
             var np = !_settings.NowPlayingOff ? _nowPlaying?.Current : null;
             string pl = np != null && (!string.IsNullOrEmpty(np.Title) || !string.IsNullOrEmpty(np.Artist)) ? string.Join(" – ", new[] { np.Artist, np.Title }.Where(x => !string.IsNullOrEmpty(x))) : "–";
             l.Add(new KeyValuePair<string, string>(b + "/playing", pl.Length > 240 ? pl.Substring(0, 240) : pl));
@@ -229,6 +235,12 @@ namespace Mischpult.UI
                 if (sc != null) ApplyScene(sc, "Szene (Home Assistant)");
             }
             else if (p.Length == 2 && p[0] == "duck") { if (_settings.DuckOn != on) ToggleDuck(true); }
+            else if (p.Length == 2 && p[0] == "duckpreset")   // 5.3: Name aus der Auswahl
+            {
+                var hit = DuckPresetList530().FirstOrDefault(x => x.Value == payload);
+                if (hit.Key != null) ApplyDuckByName530(hit.Key);
+            }
+            else if (p.Length == 2 && p[0] == "replay") SaveReplay530(null);   // 5.3
             else if (p.Length == 2 && p[0] == "undo") { if (_settings.UndoOn) Undo500(); }
             else if (p.Length == 3 && p[0] == "rule")
             {

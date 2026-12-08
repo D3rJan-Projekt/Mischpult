@@ -204,6 +204,16 @@ function view(c) {   // was die Taste zeigen soll: { state, svg, dial }
       if (!r) return { state: 0, svg: K.choose(GL.rule || GL.scene, 'Regel') };
       return { state: r.on ? 1 : 0, svg: K.rule(r.n, !!r.on, !!r.tg, !!r.off) };
     }
+    case 'duckpreset': {   // 5.3
+      if (!st.dp) return { state: 0, svg: K.offline('Vorlagen aus') };
+      const d = st.dp.find(x => x.k === s.dp);
+      if (!d) return { state: 0, svg: K.choose(GL.duckp, s.dp ? 'fehlt' : 'Vorlage') };
+      return { state: d.on ? 1 : 0, svg: K.duckp(d.n, !!d.on) };
+    }
+    case 'replay': {   // 5.3
+      const saved = !!(st.replay && st.replay.saved && Date.now() - (c.replayAt || 0) < 4000);
+      return { state: saved ? 1 : 0, svg: K.replay(st.replay, saved) };
+    }
     case 'play': return { state: 0, svg: K.play(st.np) };
     case 'next': return { state: 0, svg: K.next() };
     case 'prev': return { state: 0, svg: K.prev() };
@@ -212,7 +222,7 @@ function view(c) {   // was die Taste zeigen soll: { state, svg, dial }
 }
 
 let sd = null;
-const MULTI = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall', 'rule'];
+const MULTI = ['mute', 'solo', 'scene', 'duck', 'rec', 'mutegroup', 'muteall', 'rule', 'duckpreset', 'replay'];
 const LIVE = ['mute', 'solo', 'volume', 'meter'];   // zeigen den Pegel -> oefter abfragen
 function dataUrl(svgText) { return 'data:image/svg+xml;base64,' + Buffer.from(svgText, 'utf8').toString('base64'); }
 function render(c, ctx, force) {
@@ -353,6 +363,8 @@ function press(c, ctx) {
     case 'play': case 'next': case 'prev': p = cmd({ do: 'media', k: c.action }); break;
     case 'undo': if (!st.undo || !st.undo.n) return fail(ctx); p = cmd({ do: 'undo' }).then(() => nextPoll(200)); break;
     case 'rule': { const r = (st.rules || []).find(x => x.id === s.rule); if (!r || r.off) return fail(ctx); p = cmd({ do: 'rule', id: r.id }).then(() => { ok(ctx); nextPoll(200); }); break; }
+    case 'duckpreset': { const d = (st.dp || []).find(x => x.k === s.dp); if (!d) return fail(ctx); p = cmd({ do: 'duckp', k: d.k }).then(() => { ok(ctx); nextPoll(200); }); break; }   // 5.3
+    case 'replay': { if (!st.replay || !st.replay.on) return fail(ctx); c.replayAt = Date.now(); p = cmd({ do: 'replay' }).then(() => { ok(ctx); nextPoll(300); setTimeout(() => render(c, ctx, false), 4100); }); break; }   // 5.3
   }
   renderAll(false);
   if (p) p.catch(() => { fail(ctx); renderAll(false); });
@@ -440,6 +452,8 @@ function lists() {
     scenes: st && st.scenes ? st.scenes.map(x => ({ id: x.id, name: x.name })) : [],
     mg: st && st.mg ? st.mg.map((g, i) => ({ i, n: g.n })) : [],
     rules: st && st.rules ? st.rules.map(r => ({ id: r.id, n: r.n })) : null,
+    dp: st && st.dp ? st.dp.map(d => ({ k: d.k, n: d.n })) : null,   // 5.3
+    replay: !!(st && st.replay && st.replay.on),
   };
 }
 

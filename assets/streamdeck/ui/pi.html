@@ -28,6 +28,7 @@
   <div class="item" id="r-scene"><label for="scene">Szene</label><select id="scene"></select></div>
   <div class="item" id="r-mg"><label for="mg">Mute-Gruppe</label><select id="mg"></select></div>
   <div class="item" id="r-rule"><label for="rule">Regel</label><select id="rule"></select></div>
+  <div class="item" id="r-dp"><label for="dp">Vorlage</label><select id="dp"></select></div>
   <div class="msg" id="msg" hidden></div>
 </div>
 <script>
@@ -35,7 +36,7 @@
   'use strict';
   var ws = null, uuid = '', action = '', kind = '', settings = {};
   var $ = function (id) { return document.getElementById(id); };
-  var SHOW = { mute: ['id'], solo: ['id'], meter: ['id', 'press'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'], rule: ['rule'] };
+  var SHOW = { mute: ['id'], solo: ['id'], meter: ['id', 'press'], volume: ['id', 'dir', 'step', 'estep'], scene: ['scene'], mutegroup: ['mg'], rule: ['rule'], duckpreset: ['dp'] };
 
   function save() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings })); }
   function ask() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action: action, context: uuid, payload: { req: 'lists' } })); }
@@ -65,6 +66,7 @@
     fill($('scene'), (p.scenes || []).map(function (s) { return [s.id, s.name]; }), 'scene', '– Szene wählen –');
     fill($('mg'), (p.mg || []).map(function (g) { return [String(g.i), g.n]; }), 'mg', (p.mg || []).length ? '– Gruppe wählen –' : 'keine Mute-Gruppen');
     fill($('rule'), (p.rules || []).map(function (r) { return [r.id, r.n]; }), 'rule', (p.rules || []).length ? '– Regel wählen –' : 'keine Regeln');
+    fill($('dp'), (p.dp || []).map(function (d) { return [d.k, d.n]; }), 'dp', (p.dp || []).length ? '– Vorlage wählen –' : 'keine Vorlagen');
     if (settings.dir) $('dir').value = settings.dir;
     $('press').value = settings.press || '';
     fillSteps();
@@ -78,12 +80,18 @@
     } else if (kind === 'rule' && !p.rules) {
       m.className = 'msg err'; m.hidden = false;
       m.innerHTML = 'Im Mischpult unter <b>OPTIONEN → Automatik</b> „Regeln“ einschalten und eine Regel anlegen – am besten mit dem Auslöser <b>„Nur per Taste“</b>.';
+    } else if (kind === 'duckpreset' && !p.dp) {
+      m.className = 'msg err'; m.hidden = false;
+      m.innerHTML = 'Im Mischpult unter <b>OPTIONEN → Automatik → Ducking</b> „Fertige Ducking-Vorlagen“ oder „Ducking-Vorlagen“ einschalten.';
+    } else if (kind === 'replay' && p.ok && !p.replay) {
+      m.className = 'msg err'; m.hidden = false;
+      m.innerHTML = 'Im Mischpult unter <b>OPTIONEN → Ton</b> „Replay“ einschalten.';
     } else if (kind === 'mutegroup' && !(p.mg || []).length) {
       m.className = 'msg err'; m.hidden = false;
       m.innerHTML = 'Noch keine Mute-Gruppen. Im Mischpult unter <b>OPTIONEN</b> Mute-Gruppen einrichten.';
     } else { m.className = 'msg ok'; m.hidden = false; m.textContent = 'Verbunden mit Mischpult ' + (p.ver || ''); }
   }
-  ['id', 'press', 'dir', 'step', 'estep', 'scene', 'mg', 'rule'].forEach(function (k) {
+  ['id', 'press', 'dir', 'step', 'estep', 'scene', 'mg', 'rule', 'dp'].forEach(function (k) {
     $(k).addEventListener('change', function () {
       var v = $(k).value;
       if (v === '') delete settings[k]; else settings[k] = v;
@@ -100,7 +108,7 @@
       action = ai.action || ''; settings = (ai.payload && ai.payload.settings) || {};
     } catch (e) {}
     kind = action.replace('com.d3rjan.mischpult.', '');
-    ['id', 'press', 'dir', 'step', 'estep', 'scene', 'mg', 'rule'].forEach(function (k) { $('r-' + k).hidden = (SHOW[kind] || []).indexOf(k) < 0; });
+    ['id', 'press', 'dir', 'step', 'estep', 'scene', 'mg', 'rule', 'dp'].forEach(function (k) { $('r-' + k).hidden = (SHOW[kind] || []).indexOf(k) < 0; });
     if (!SHOW[kind]) { var m = $('msg'); m.className = 'msg ok'; m.hidden = false; m.textContent = 'Hier gibt es nichts einzustellen.'; }
     ws = new WebSocket('ws://127.0.0.1:' + port);
     ws.onopen = function () { ws.send(JSON.stringify({ event: registerEvent, uuid: uuid })); ask(); };

@@ -158,6 +158,12 @@ namespace Mischpult.UI
                     if (v == null || v.Value != on) ToggleRecording();
                     return R500(200, "{\"ok\":true,\"record\":" + (_recWriter != null ? "true" : "false") + "}");
                 }
+                case "replay":   // 5.3: letzte Sekunden als Clip
+                {
+                    if (!_settings.ReplayOn) return Err500(409, "„Replay“ ist aus");
+                    SaveReplay530(p.Length > 1 ? p[1] : null);
+                    return R500(200, "{\"ok\":true,\"replay\":" + _settings.ReplaySecondsOrDefault + "}");
+                }
                 case "rule": case "regel":   // 5.1
                 {
                     if (!_settings.RulesOn) return Err500(409, "„Regeln“ ist aus");

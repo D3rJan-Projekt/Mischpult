@@ -66,6 +66,8 @@ const G = {
   rule: c => '<rect x="6" y="6" width="36" height="14" rx="4" fill="' + c + '" opacity="0.55"/><path d="M24 22v8" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><path d="M17 28l7 8 7-8z" fill="' + c + '"/><rect x="6" y="36" width="36" height="8" rx="3" fill="' + c + '"/>',
   undo: c => '<path d="M15 17h15a11 11 0 0 1 0 22H17" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 6L5 17l13 11z" fill="' + c + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>',
   meter: c => '<rect x="8" y="22" width="8" height="22" rx="1.5" fill="' + c + '"/><rect x="20" y="10" width="8" height="34" rx="1.5" fill="' + c + '"/><rect x="32" y="16" width="8" height="28" rx="1.5" fill="' + c + '"/>',
+  // 5.3: Replay – Pfeil im Kreis zurueck, darin ein Punkt
+  replay: c => '<path d="M38.5 30A16 16 0 1 1 36 12.5" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/><path d="M43 4v13H30z" fill="' + c + '"/><circle cx="24" cy="25" r="6" fill="' + c + '"/>',
 };
 function icon(g, x, y, s) { return '<g transform="translate(' + x + ',' + y + ') scale(' + (s || 1) + ')">' + g + '</g>'; }
 
@@ -188,6 +190,18 @@ K.rule = (name, on, tg, off) => {
   const b = base(on ? [C.grn0, C.grn1] : null);
   return svg(144, 144, b.defs, b.body + label(off ? 'REGEL AUS' : tg ? (on ? 'REGEL AN' : 'REGEL') : 'REGEL', 26, on ? '#e6ffef' : C.dim) + icon(G.rule(off ? C.faint : C.text), 48, 36, 1) + text(72, 120, name || '?', 20, off ? C.faint : C.text, { maxW: 128, min: 11 }));
 };
+// 5.3: Ducking-Vorlage – Name; gruen, wenn sie gerade eingestellt ist
+K.duckp = (name, on) => {
+  const b = base(on ? [C.grn0, C.grn1] : null);
+  return svg(144, 144, b.defs, b.body + label(on ? 'DUCKING ✓' : 'DUCKING', 26, on ? '#e6ffef' : C.dim) + icon(G.duck(on ? '#ffffff' : C.text), 48, 36, 1) + text(72, 120, name || '?', 19, C.text, { maxW: 128, min: 11 }));
+};
+// 5.3: Replay – die letzten Sekunden als Clip speichern (kurz gruen nach dem Speichern)
+K.replay = (r, saved) => {
+  if (!r || !r.on) { const b = base(); return svg(144, 144, b.defs, b.body + label('REPLAY', 26, C.dim) + icon(G.replay(C.faint), 48, 38, 1) + text(72, 122, 'aus', 18, C.faint)); }
+  const b = base(saved ? [C.grn0, C.grn1] : null);
+  return svg(144, 144, b.defs, b.body + label(saved ? 'GESPEICHERT' : 'REPLAY', 26, saved ? '#e6ffef' : C.dim) + icon(G.replay(saved ? '#ffffff' : '#ff8a5c'), 48, 36, 1) +
+    text(72, 120, 'letzte ' + (r.s || 30) + ' s', 19, C.text, { maxW: 128, min: 11 }));
+};
 K.play = (np) => {
   const b = base(), playing = !!(np && np.p);
   const t = np ? (np.t || np.a || '') : '';
@@ -241,14 +255,14 @@ K.dialOffline = (msg) => svg(200, 100, '', '<rect x="0" y="0" width="200" height
 K.listIcon = (name) => {
   const w = '#ffffff';
   const g = { mute: G.speaker(w) + G.cross(w), vol: G.speaker(w) + G.waves(w, 2), solo: '', scene: G.scene(w), duck: G.duck(w), rec: G.rec(w), play: G.playpause(w, false), next: G.next(w), prev: G.prev(w),
-    mg: G.grid(w), muteall: G.speaker(w) + G.cross(w), fader: G.fader(w), meter: G.meter(w), undo: G.undo(w), rule: G.rule(w) }[name] || '';
+    mg: G.grid(w), muteall: G.speaker(w) + G.cross(w), fader: G.fader(w), meter: G.meter(w), undo: G.undo(w), rule: G.rule(w), duckp: G.duck(w), replay: G.replay(w) }[name] || '';
   const body = name === 'solo' ? '<text x="24" y="38" font-family="' + FONT + '" font-size="38" font-weight="bold" fill="#fff" text-anchor="middle">S</text>' : g;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' + body + '</svg>';
 };
 
 // zusammengesetzte Symbole fuer „bitte waehlen“-Tasten
 const GL = {
-  mute: c => G.speaker(c) + G.cross(c), vol: c => G.speaker(c) + G.waves(c, 2), meter: G.meter, scene: G.scene, mg: G.grid, rule: G.rule,
+  mute: c => G.speaker(c) + G.cross(c), vol: c => G.speaker(c) + G.waves(c, 2), meter: G.meter, scene: G.scene, mg: G.grid, rule: G.rule, duckp: G.duck,
   solo: c => '<text x="24" y="38" font-family="' + FONT + '" font-size="38" font-weight="bold" fill="' + c + '" text-anchor="middle">S</text>',
 };
 

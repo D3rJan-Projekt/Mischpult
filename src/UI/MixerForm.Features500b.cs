@@ -59,7 +59,7 @@ namespace Mischpult.UI
         {
             if (_settings.StudioUiOn && _side500 == null)
             {
-                _side500 = new StudioSide500 { Dock = DockStyle.Right, Items = SideItems500, Tip = SideTip500 };
+                _side500 = new StudioSide500 { Dock = _settings.StudioSideLeft ? DockStyle.Left : DockStyle.Right, Items = SideItems500, Tip = SideTip500 };   // 5.3: links oder rechts
                 ApplyTouch510();
                 _side500.Clicked += OnSide500;
                 SuspendLayout();
@@ -88,53 +88,18 @@ namespace Mischpult.UI
             if (_side500 == null || now < _nextSide500) return;
             _nextSide500 = now + 0.15;
             var items = SideItems500();
-            string sig = Theme.Design + "|" + _side500.Width + "|" + string.Join(";", items.Select(i => i.Id + "," + i.Text + "," + i.Small + "," + i.On + "," + i.Act + "," + i.Off));
+            string sig = Theme.Design + "|" + _side500.Width + "|" + string.Join(";", items.Select(i => i.Id + "," + i.Text + "," + i.Small + "," + i.On + "," + i.Act + "," + i.Off
+                + (i.Row != null ? "," + string.Join("/", i.Row.Select(k => k.Id + k.Icon + k.On + k.Text)) : "")));
             if (sig != _sideSig500) { _sideSig500 = sig; _side500.Invalidate(); }
         }
 
         private List<StudioSide500.Item> SideItems500()
         {
             var l = new List<StudioSide500.Item>();
-            // Anzeige: Szene oder was gerade laeuft
             var sc = _settings.Scenes.FirstOrDefault(x => x != null && x.Id == _sceneLit346);
             var np = !_settings.NowPlayingOff ? _nowPlaying?.Current : null;
-            if (np != null && (!string.IsNullOrEmpty(np.Title) || !string.IsNullOrEmpty(np.Artist)))
-                l.Add(new StudioSide500.Item { Kind = 4, Id = TopHidden521 ? "np" : null, Small = np.Playing ? "▶ LÄUFT" : "❚❚ PAUSE", Text = string.Join(" – ", new[] { np.Artist, np.Title }.Where(x => !string.IsNullOrEmpty(x))) });
-            else l.Add(new StudioSide500.Item { Kind = 4, Small = sc != null ? "SZENE" : "MISCHPULT", Text = sc != null ? sc.Name : Environment.MachineName });
-            if (TopHidden521) AddTopItems521(l, 0, np);   // 5.2.1: Hinweis und Musik-Tasten aus der Leiste oben
-            // 5.1: Ebenen (nur mit Gruppen), EDIT mit grosser EQ-Kurve, A/B
-            if (_settings.Groups.Count > 0)
-            {
-                l.Add(new StudioSide500.Item { Kind = 2, Text = "EBENE" });
-                l.Add(new StudioSide500.Item { Id = "lay:0", Text = "ALLE", On = _layer510 == 0 });
-                l.Add(new StudioSide500.Item { Id = "lay:1", Text = "KANÄLE", On = _layer510 == 1 });
-                l.Add(new StudioSide500.Item { Id = "lay:2", Text = "GRUPPEN", On = _layer510 == 2 });
-            }
-            l.Add(new StudioSide500.Item { Id = "edit", Text = "EDIT ▾", Small = "EQ-Kurve" });
-            if (_settings.AbOn)
-                l.Add(new StudioSide500.Item { Id = "ab", Text = "A / B", Small = _settings.AbA == null ? "A merken" : _settings.AbB == null ? "B merken" : _abCur510 == 1 ? "jetzt B" : _abCur510 == 0 ? "jetzt A" : "wechseln", On = _abCur510 >= 0 && _settings.AbB != null });
-            l.Add(new StudioSide500.Item { Kind = 2, Text = "SZENEN" });
-            foreach (var s in _settings.Scenes)
-                if (s != null && !string.IsNullOrEmpty(s.Id)) l.Add(new StudioSide500.Item { Id = "sc:" + s.Id, Text = s.Name ?? "Szene", On = s.Id == _sceneLit346 });
-            l.Add(new StudioSide500.Item { Id = "scadd", Text = "＋ SPEICHERN" });
-            if (_settings.MuteGroupsOn && _settings.MuteGroups != null && _settings.MuteGroups.Count > 0)
-            {
-                l.Add(new StudioSide500.Item { Kind = 2, Text = "MUTE-GRUPPEN" });
-                for (int i = 0; i < _settings.MuteGroups.Count; i++)
-                    l.Add(new StudioSide500.Item { Id = "mg:" + i, Text = _settings.MuteGroups[i].Name ?? "Gruppe", On = _settings.MuteGroups[i].On });
-            }
-            l.Add(new StudioSide500.Item { Kind = 3 });
-            if (TopHidden521) AddTopItems521(l, 1, np);   // 5.2.1: AUFNAHME, NACHT
-            if (_settings.UndoOn)
-            {
-                string u = UndoText500;
-                l.Add(new StudioSide500.Item { Id = "undo", Text = "↶ ZURÜCK", Small = u ?? "nichts", Off = u == null });
-            }
-            string who = _settings.DuckOn ? RemoteDuckWho440(DuckSources430(_sideNow500)) : null;
-            l.Add(new StudioSide500.Item { Id = "duck", Kind = 1, Text = "DUCKING", Small = _settings.DuckOn ? (who ?? "AN") : "AUS", On = _settings.DuckOn, Act = _settings.DuckOn && _duckActive });
-            var ch = _settings.Channels.Where(c => !c.Hidden).ToList();
-            l.Add(new StudioSide500.Item { Id = "mall", Kind = 1, Text = "ALLE\nSTUMM", On = ch.Count > 0 && ch.All(c => c.Mute) });
-            if (TopHidden521) AddTopItems521(l, 2, np);   // 5.2.1: OPTIONEN und „mehr“
+            // 5.3: Bausteine in der Reihenfolge der Leiste (eigene oder Standard)
+            foreach (var b in SideLayout530()) AddSideBlock530(l, b, sc, np);
             return l;
         }
 
@@ -151,12 +116,14 @@ namespace Mischpult.UI
             if (id == "undo") return (UndoText500 != null ? "Rückgängig: " + UndoText500 : "Nichts mehr rückgängig zu machen") + "\nRechtsklick: Verlauf";
             if (id == "duck") return "DUCKING an/aus\nRechtsklick: einstellen";
             if (id == "mall") return "Alle Kanäle stumm – nochmal: wieder wie vorher";
-            return SideTip521(id);
+            return SideTip521(id) ?? CustomKeyTip530(id);
         }
 
         private void OnSide500(string id, bool right)
         {
             if (id == "scmore") { ShowScenesMenu(); return; }
+            if (id == "side") { ShowSideMenu530(); return; }   // 5.3: Rechtsklick auf eine freie Stelle
+            if (OnCustomKey530(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.3: eigene Tasten
             if (OnSide521(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.2.1
             if (id.StartsWith("lay:") && int.TryParse(id.Substring(4), out int lay)) { SetLayer510(lay); return; }
             if (id == "edit") { ShowEditMenu510(); return; }
@@ -207,6 +174,7 @@ namespace Mischpult.UI
                 () => _settings.StudioUiTouch, v => { _settings.StudioUiTouch = v; ApplyTouch510(); ScheduleSave(); })
                 .Enabled = () => _settings.StudioUiOn;
             AddStudioUi521(p);   // 5.2.1
+            AddStudioSide530(p); // 5.3: Studio-Leiste selbst zusammenstellen
         }
 
         /// <summary>5.1: Breite und Tastengroesse der Studio-Leiste (normal oder fuer Touch).</summary>

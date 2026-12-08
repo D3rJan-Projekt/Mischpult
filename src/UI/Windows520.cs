@@ -164,7 +164,12 @@ namespace Mischpult.UI
                 float lim = cr.Right - Theme.F(12);
                 foreach (var t in plan.Triggers) cx = Chip(g, t, cx, cy, lim);
                 if (cx < lim - Theme.F(20)) { Label(g, "→", new RectangleF(cx, cy - Theme.F(1), Theme.F(20), Theme.F(18)), Theme.TextDim, 10f, true, Theme.Center); cx += Theme.F(20); }
-                foreach (var t in plan.Targets) cx = Chip(g, t, cx, cy, lim);
+                for (int k = 0; k < plan.Targets.Count; k++)   // 5.3: passt ein Kanal nicht mehr, steht „+N“ da
+                {
+                    float need = g.MeasureString(ChipName(plan.Targets[k]), Theme.Ui(8.5f, FontStyle.Bold)).Width + Theme.F(8) + (k < plan.Targets.Count - 1 ? Theme.F(34) : 0f);
+                    if (cx + need > lim) { SceneStartWindow530.More(g, plan.Targets.Count - k, cx, cy); break; }
+                    cx = Chip(g, plan.Targets[k], cx, cy, lim);
+                }
             }
             else
             {
@@ -209,6 +214,8 @@ namespace Mischpult.UI
             float bw = Theme.F(112);
             Btn(g, new RectangleF(cr.Right - Theme.F(12) - bw, cr.Bottom - Theme.F(32), bw, Theme.F(26)), "custom", _pick ? "Zurück" : "Einstellen …", false);
         }
+
+        private string ChipName(string id) => id == MixerSettings.DuckMicId ? "MIKRO" : _chan(id)?.Name ?? "?";
 
         private float Chip(Graphics g, string id, float x, float y, float lim)
         {
@@ -296,6 +303,36 @@ namespace Mischpult.UI
                         g.DrawLine(pen, cx + 13 * s, cy - 5 * s, cx + 5 * s, cy + 5 * s);
                         break;
                     }
+                    case "music":   // 5.3: Note
+                    {
+                        g.FillEllipse(b, cx - 11 * s, cy + 4 * s, 9 * s, 7 * s);
+                        g.FillEllipse(b, cx + 3 * s, cy + 1 * s, 9 * s, 7 * s);
+                        g.DrawLine(pen, cx - 3 * s, cy + 7 * s, cx - 3 * s, cy - 11 * s);
+                        g.DrawLine(pen, cx + 11 * s, cy + 4 * s, cx + 11 * s, cy - 14 * s);
+                        g.DrawLine(pen, cx - 3 * s, cy - 11 * s, cx + 11 * s, cy - 14 * s);
+                        break;
+                    }
+                    case "moon":   // 5.3: Mondsichel und Sterne
+                    {
+                        using (var path = new GraphicsPath())
+                        {
+                            path.AddEllipse(cx - 12 * s, cy - 12 * s, 22 * s, 22 * s);
+                            using (var cut = new GraphicsPath())
+                            {
+                                cut.AddEllipse(cx - 5 * s, cy - 16 * s, 22 * s, 22 * s);
+                                var reg = new Region(path); reg.Exclude(cut);
+                                g.FillRegion(b, reg); reg.Dispose();
+                            }
+                        }
+                        g.FillEllipse(b, cx + 8 * s, cy + 5 * s, 3 * s, 3 * s);
+                        g.FillEllipse(b, cx + 12 * s, cy - 2 * s, 2.4f * s, 2.4f * s);
+                        break;
+                    }
+                    case "focus":   // 5.3: Zielscheibe
+                        g.DrawEllipse(pen, cx - 13 * s, cy - 13 * s, 26 * s, 26 * s);
+                        g.DrawEllipse(pen, cx - 7 * s, cy - 7 * s, 14 * s, 14 * s);
+                        g.FillEllipse(b, cx - 2.5f * s, cy - 2.5f * s, 5 * s, 5 * s);
+                        break;
                     default:   // custom: drei Regler
                         for (int k = -1; k <= 1; k++)
                         {

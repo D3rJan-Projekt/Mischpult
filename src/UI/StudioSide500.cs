@@ -223,6 +223,7 @@ namespace Mischpult.UI
             _down = HitAt(e.Location);
             Invalidate();
             if (_down != null && e.Button == MouseButtons.Right) { Clicked?.Invoke(_down, true); _down = null; }
+            else if (_down == null && e.Button == MouseButtons.Right) Clicked?.Invoke("side", true);   // 5.3: freie Stelle = Leiste anpassen
         }
 
         protected override void OnMouseUp(MouseEventArgs e)

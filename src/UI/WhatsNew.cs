@@ -8,6 +8,25 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.3: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections53 =
+        {
+            new[] { "Für Einsteiger",
+                "Fertige Szenen-Vorlagen", "Sieben Szenen mit Namen und Erklärung: „Zocken“, „Streamen“, „Musik hören“, „Film-Abend“, „Meeting & Telefon“, „Nachts leise“ und „Konzentriert arbeiten“. Mischpult erkennt deine Kanäle und zeigt vorher, was passiert – z. B. „SPIEL 0 · CHAT −3 · MUSIK −18“. Ein Klick legt die Szene an, der nächste lädt sie. Unter SZENEN → „Fertige Szenen-Vorlagen …“ und OPTIONEN → Automatik.",
+                "Einrichtungs-Assistent fragt „Wofür?“", "Neu im Assistenten: „Wofür nutzt du den PC?“ (Zocken, Streamen, Musik & Filme, Arbeiten & Meetings …) – danach sind Ducking und passende Szenen gleich eingestellt. Und: „Wie willst du bedienen?“ – klassisch, Studio-Look oder Studio-Look für Touch." },
+            new[] { "Studio-Leiste selbst bauen",
+                "Studio-Leiste anpassen", "Was in der Studio-Leiste steht und in welcher Reihenfolge, bestimmst du selbst – mit ▲ ▼ ✕, die Änderung siehst du sofort. Dazu eigene Tasten: Szene laden, Sound abspielen, Kanal stumm, Regel ausführen, Ducking-Vorlage laden. Und die Leiste links oder rechts. Rechtsklick auf eine freie Stelle der Leiste oder OPTIONEN → Studio-Oberfläche." },
+            new[] { "Überall dabei",
+                "Ducking-Vorlagen auf Handy & Stream Deck", "Die Ducking-Vorlagen (fertige und eigene) gibt es jetzt auf der Handy-Fernbedienung, als Stream-Deck-Taste „Ducking-Vorlage“ (leuchtet, solange sie eingestellt ist) und in Home Assistant als Auswahl." },
+            new[] { "Das krasse Extra",
+                "Replay", "Wie das Video-Replay beim Zocken – nur für Ton: Mischpult hält im Hintergrund immer die letzten 30 Sekunden (15 s bis 2 min) fest, was du hörst, auf Wunsch mit deinem Mikrofon. War gerade etwas lustig? REPLAY drücken – der Clip wird als MP3 gespeichert und liegt in der Zwischenablage: Strg+V in Discord, fertig. Per Taste, Tastenkürzel, Stream Deck, Handy, Home Assistant und Schnittstelle. Zuerst aus." },
+        };
+
+        internal static int Count53
+        {
+            get { int n = 0; foreach (var s in Sections53) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.2: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections52 =
         {
@@ -401,15 +420,18 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -3; part < 5; part++)
+                    for (int part = -4; part < 5; part++)
                     {
                     // 4.5 und 4.4 oben, darunter 4.3, 4.2, 4.1 und alles aus 4.0
-                    if (part > -3) y += Theme.F(22);
-                    Theme.Str(g, part == -3 ? "Neu in Mischpult " + Program.Version : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -3 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -3 ? 38 : 32);
-                    string sub = part == -3
+                    if (part > -4) y += Theme.F(22);
+                    Theme.Str(g, part == -4 ? "Neu in Mischpult " + Program.Version : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -4 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -4 ? 38 : 32);
+                    string sub = part == -4
+                        ? "Für alle, die gerade erst anfangen: fertige Szenen-Vorlagen und ein Assistent, der fragt, wofür du den PC nutzt. Die Studio-Leiste baust du dir selbst zusammen, Ducking-Vorlagen gibt es auf Handy, Stream Deck und in Home Assistant – und als krasses Extra das Replay: die letzten Sekunden Ton als Clip, mit Strg+V direkt in Discord. Replay ist zuerst aus, die Vorlagen sind gleich da." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
+                        : part == -3
                         ? "Ducking für alle, die sich damit nicht auskennen: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“. Dazu: eigene Vorlagen umbenennen. Die Vorlagen sind gleich an (nur eine Hilfe, sie ändern nichts von selbst) und lassen sich abschalten. " +
-                          "Neu in 5.2.1: Im Studio-Look ist die doppelte Leiste oben weg – alles Nötige steht rechts in der Studio-Leiste." +
+                          "Mit 5.2.1: Im Studio-Look ist die doppelte Leiste oben weg – alles Nötige steht rechts in der Studio-Leiste." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du sie hier aus und an." : "")
                         : part == -2
                         ? "Mehr aus 5.0 herausgeholt: Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen, Verlauf über Neustart, A/B-Vergleich, EDIT und Ebenen in der Studio-Leiste, Gast-Code, Home Assistant per MQTT und Companion-Rückmeldung. Alles ist zuerst aus." +
@@ -431,7 +453,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

@@ -1,6 +1,18 @@
-**Mischpult 5.2.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.3** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.3 – Szenen-Vorlagen, eigene Studio-Leiste und Replay
+- **Fertige Szenen-Vorlagen**: **Zocken**, **Streamen**, **Musik hören**, **Film-Abend**, **Meeting & Telefon**, **Nachts leise**, **Konzentriert arbeiten**. Sie stellen sich selbst auf deine Kanäle ein und zeigen vorher, was passiert. Ein Klick legt die Szene an (SZENEN → „Fertige Szenen-Vorlagen …“).
+- **Einrichtungs-Assistent fragt „Wofür nutzt du den PC?“** und stellt Ducking-Vorlage und Szenen gleich ein – dazu „Wie willst du bedienen?“ (klassisch, Studio-Look, Touch).
+- **Studio-Leiste selbst bauen**: Bausteine ordnen, eigene Tasten (Szene, Sound, Kanal stumm, Regel, Ducking-Vorlage), Leiste links oder rechts. Rechtsklick auf eine freie Stelle der Leiste.
+- **Ducking-Vorlagen überall**: Handy-Fernbedienung, neue Stream-Deck-Taste „Ducking-Vorlage“, Home Assistant (Auswahl).
+- **Replay** (zuerst aus, OPTIONEN → Ton → Replay): hält immer die letzten 30 Sekunden Ton fest (15 s bis 2 min, auf Wunsch mit Mikro). REPLAY drücken = Clip als MP3 gespeichert und in der Zwischenablage – **Strg+V in Discord**. Taste, Tastenkürzel, Stream Deck (neue Taste „Replay“), Handy, Home Assistant, Schnittstelle.
+- Stream Deck: neue Tasten „Ducking-Vorlage“ und „Replay“ – nach dem Update in OPTIONEN einmal „Plugin installieren …“ klicken.
+
+![Szenen-Vorlagen](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/szenen-vorlagen.png)
+
+![Studio-Leiste anpassen](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/studio-leiste-anpassen.png)
 
 ### Neu in 5.2.1 – Studio-Look ohne doppelte Leiste
 - Mit der **Studio-Oberfläche** ist die **Leiste oben weg** – Szenen, DUCKING und ZURÜCK standen ja schon rechts. Das Pult hat dadurch mehr Platz.

@@ -1,6 +1,6 @@
 {
   "Name": "Mischpult",
-  "Version": "5.1.0.0",
+  "Version": "5.3.0.0",
   "Author": "D3r_Jan",
   "Description": "Steuert das Mischpult (App-Audio-Mixer für Windows) vom Stream Deck: MUTE, SOLO, Lautstärke (auch per Drehregler), Szenen, DUCKING, Aufnahme, Musik, Mute-Gruppen und ALLE STUMM.",
   "UUID": "com.d3rjan.mischpult",
@@ -319,6 +319,54 @@
         },
         {
           "Image": "imgs/key-rule-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.duckpreset",
+      "Name": "Ducking-Vorlage",
+      "Icon": "imgs/act-duckp",
+      "Tooltip": "Lädt eine Ducking-Vorlage – eine eigene oder eine fertige wie „Zocken mit Freunden“. Leuchtet grün, solange sie eingestellt ist.",
+      "States": [
+        {
+          "Image": "imgs/key-duckp-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-duckp-1",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        }
+      ],
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ]
+    },
+    {
+      "UUID": "com.d3rjan.mischpult.replay",
+      "Name": "Replay",
+      "Icon": "imgs/act-replay",
+      "Tooltip": "Speichert die letzten Sekunden Ton als Clip (WAV) – und legt die Datei in die Zwischenablage, zum Einfügen in Discord.",
+      "States": [
+        {
+          "Image": "imgs/key-replay-0",
+          "TitleAlignment": "bottom",
+          "FontSize": 10,
+          "ShowTitle": true
+        },
+        {
+          "Image": "imgs/key-replay-1",
           "TitleAlignment": "bottom",
           "FontSize": 10,
           "ShowTitle": true

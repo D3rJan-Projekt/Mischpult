@@ -43,9 +43,7 @@ namespace Mischpult.UI
         {
             switch (where)
             {
-                case 0:
-                    if (_top.StatusWarning && !string.IsNullOrEmpty(_top.Status))
-                        l.Add(new StudioSide500.Item { Kind = 4, Id = "status", Warn = true, Small = "HINWEIS", Text = _top.Status });
+                case 0:   // (der Hinweis steht seit 5.3 im Baustein „Anzeige“)
                     l.Add(new StudioSide500.Item
                     {
                         Kind = 5,
@@ -88,6 +86,7 @@ namespace Mischpult.UI
                 case "night": return "Nachtmodus: Kompressor auf allen Kanälen\n(leise Stellen lauter, laute leiser)";
                 case "opt": return "Einstellungen öffnen – Rechtsklick: Schnellmenü";
                 case "more": return "Mehr: Mini-Ansicht, Uhr und Sleep-Timer … – und die Leiste oben wieder zeigen";
+                case "replay": return "Die letzten Sekunden als Clip speichern (danach Strg+V in Discord) – Rechtsklick: Menü";
                 default: return null;
             }
         }
@@ -110,6 +109,7 @@ namespace Mischpult.UI
                 case "night": if (!right) ToggleNight(false); return true;
                 case "opt": if (right) ShowOptionsMenu(); else ShowSettings(); return true;
                 case "more": ShowMore521(); return true;
+                case "replay": if (right) ShowReplayMenu530(); else SaveReplay530(null); return true;   // 5.3
                 default: return false;
             }
         }
@@ -129,7 +129,8 @@ namespace Mischpult.UI
             if (_top.ShotButton)
                 m.Items.Add(new ToolStripMenuItem("Bild vom Pult speichern", null, (s, e) => BeginInvoke(new Action(SavePultShot))));
             // Zusatz-Tasten von oben – ohne die, die schon rechts stehen (ZURÜCK, A/B, Mute-Gruppen)
-            var keys = (_top.TopKeys ?? new List<TopKey>()).Where(k => k.Id != "undo" && k.Id != "ab" && !(k.Id ?? "").StartsWith("mg:")).ToList();
+            bool sideReplay = SideLayout530().Contains("replay");   // 5.3: REPLAY steht schon in der Leiste
+            var keys = (_top.TopKeys ?? new List<TopKey>()).Where(k => k.Id != "undo" && k.Id != "ab" && !(k.Id ?? "").StartsWith("mg:") && !(sideReplay && k.Id == "replay")).ToList();
             if (keys.Count > 0)
             {
                 m.Items.Add(new ToolStripSeparator());

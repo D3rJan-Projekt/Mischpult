@@ -503,6 +503,7 @@ namespace Mischpult.UI
                 () => Math.Max(0, Array.IndexOf(Mp3Encoder.Kbps, Mp3Kbps)), i => { _settings.Mp3Kbps = Mp3Encoder.Kbps[i]; ScheduleSave(); })
                 .Visible = () => _settings.RecFormat == 2;
             p.Info("Mehrspur-Aufnahme", () => "Taste AUFNAHME → Rechtsklick → „Mehrspur“: jeder Kanal in einer eigenen Datei, dazu eine Spur mit allem – alle gleich lang, zum Nachbearbeiten (z. B. in Audacity). Ordner: " + _settings.RecordFolder);
+            AddReplay530(p);   // 5.3: Replay
         }
 
         /// <summary>Nur Vorschau: Effekte/CUE fuer die Bilder.</summary>

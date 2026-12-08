@@ -230,6 +230,7 @@ namespace Mischpult.UI
             m.Closed += (s2, e2) => ClearScenePreview();
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Aktuellen Mix als neue Szene speichern …", null, (s, e) => BeginInvoke(new Action(SaveNewScene))));
+            AddSceneStarterMenu530(m.Items);   // 5.3: fertige Szenen-Vorlagen
             AddPartialScenes400(m.Items);   // 4.0: Teil-Szenen
             AddGallery400(m.Items);         // 4.0 finale: Szenen-Galerie
             if (_settings.Scenes.Count > 0)

@@ -25,6 +25,7 @@ namespace Mischpult.Audio
 
         private readonly string _deviceId;
         private readonly ILoopbackSink _writer;
+        private readonly bool _capture;   // 5.3: Aufnahmegeraet (Mikrofon) statt Loopback eines Ausgangs
         private readonly Thread _thread;
         private readonly ManualResetEventSlim _opened = new ManualResetEventSlim(false);
         private volatile bool _running = true;
@@ -36,10 +37,14 @@ namespace Mischpult.Audio
         /// <summary>Aufnahme-Thread ist beendet (Fehler oder Ende).</summary>
         public bool Stopped { get; private set; }
 
-        public LoopbackRecorder(string deviceId, ILoopbackSink writer)
+        public LoopbackRecorder(string deviceId, ILoopbackSink writer) : this(deviceId, writer, false) { }
+
+        /// <summary>capture = true: ein Mikrofon mitschneiden (deviceId null = Windows-Standard fuer Aufnahme).</summary>
+        public LoopbackRecorder(string deviceId, ILoopbackSink writer, bool capture)
         {
             _deviceId = deviceId;
             _writer = writer;
+            _capture = capture;
             _thread = new Thread(Run) { IsBackground = true, Name = writer is WavWriter ? "Mischpult Loopback" : "Mischpult Spektrum", Priority = writer is WavWriter ? ThreadPriority.AboveNormal : ThreadPriority.Normal };
             _thread.SetApartmentState(ApartmentState.MTA);
             _thread.Start();
@@ -171,7 +176,7 @@ namespace Mischpult.Audio
                             if (_deviceId == null && now >= nextDefaultCheck)
                             {
                                 nextDefaultCheck = now + 1000;
-                                if (en.GetDefaultAudioEndpoint(EDataFlow.eRender, ERole.eMultimedia, out IMMDevice d) == 0 && d != null)
+                                if (en.GetDefaultAudioEndpoint(_capture ? EDataFlow.eCapture : EDataFlow.eRender, _capture ? ERole.eConsole : ERole.eMultimedia, out IMMDevice d) == 0 && d != null)
                                 {
                                     d.GetId(out string id);
                                     ComUtil.Release(d);
@@ -210,8 +215,9 @@ namespace Mischpult.Audio
             try
             {
                 int hr = _deviceId == null
-                    ? en.GetDefaultAudioEndpoint(EDataFlow.eRender, ERole.eMultimedia, out st.Device)
+                    ? en.GetDefaultAudioEndpoint(_capture ? EDataFlow.eCapture : EDataFlow.eRender, _capture ? ERole.eConsole : ERole.eMultimedia, out st.Device)
                     : en.GetDevice(_deviceId, out st.Device);
+                uint loop = _capture ? 0u : (uint)Wasapi.AUDCLNT_STREAMFLAGS_LOOPBACK;   // 5.3: Mikrofon ohne Loopback
                 if (hr != 0 || st.Device == null) throw new COMException("Ausgabegerät nicht gefunden", hr);
                 st.Device.GetId(out st.DeviceId);
 
@@ -219,7 +225,7 @@ namespace Mischpult.Audio
                 st.Client = ActivateClient(st.Device);
                 fmt = Wasapi.AllocFloatStereoFormat(DspMixer.Rate);
                 hr = st.Client.Initialize(Wasapi.AUDCLNT_SHAREMODE_SHARED,
-                    Wasapi.AUDCLNT_STREAMFLAGS_LOOPBACK | Wasapi.AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | Wasapi.AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
+                    loop | Wasapi.AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | Wasapi.AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
                     2000000, 0, fmt, IntPtr.Zero);
                 Marshal.FreeHGlobal(fmt);
                 fmt = IntPtr.Zero;
@@ -239,7 +245,7 @@ namespace Mischpult.Audio
                         if (isFloat && bits == 32) st.Float = true;
                         else if (!isFloat && bits == 16) st.Float = false;
                         else throw new Exception("Geräteformat wird nicht unterstützt (" + bits + " Bit)");
-                        hr = st.Client.Initialize(Wasapi.AUDCLNT_SHAREMODE_SHARED, Wasapi.AUDCLNT_STREAMFLAGS_LOOPBACK, 2000000, 0, mix, IntPtr.Zero);
+                        hr = st.Client.Initialize(Wasapi.AUDCLNT_SHAREMODE_SHARED, loop, 2000000, 0, mix, IntPtr.Zero);
                         if (hr < 0) throw new COMException("Initialize", hr);
                     }
                     finally { Marshal.FreeCoTaskMem(mix); }

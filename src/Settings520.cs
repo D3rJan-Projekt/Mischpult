@@ -83,6 +83,7 @@ namespace Mischpult
                 case "music": return "Musik";
                 case "game": return "Spiel";
                 case "video": return "Browser/Video";
+                case "system": return "System";
                 default: return role ?? "";
             }
         }
@@ -136,6 +137,7 @@ namespace Mischpult
         public List<string> ChannelsForRole(string role)
         {
             if (role == "mic") return new List<string> { DuckMicId };
+            if (role == "system") return Channels.Where(c => c != null && c.IsCatchAll && c.Id != null).Select(c => c.Id).ToList();   // 5.3
             var list = new List<string>();
             if (!RoleWords520.ContainsKey(role)) return list;
             var chans = Channels.Where(c => c != null && !c.IsCatchAll && c.Id != null).ToList();

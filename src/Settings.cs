@@ -946,6 +946,7 @@ namespace Mischpult
             Normalize420();   // 4.2
             Normalize430();   // 4.3
             Normalize440();   // 4.4: Fernbedienung
+            Normalize530();   // 5.3: Studio-Leiste
         }
 
         public const float EqRange = 12f;

@@ -720,6 +720,7 @@ namespace Mischpult.UI
                     Hints = new[] { chNow }.Concat(ChannelPresets.Skip(1).Select(pr => catchName + " · " + string.Join(" · ", pr))).ToArray(),
                     Choice = 0,
                 },
+                PurposeStep530(),   // 5.3: „Wofür nutzt du den PC?“ – Ducking-Vorlage und Szenen
                 new SetupWizard.Step
                 {
                     Title = "Ein Ausgang oder mehrere?",
@@ -736,6 +737,7 @@ namespace Mischpult.UI
                     Hints = new[] { "Wie es gerade ist.", "Nur Fader und Pegel, keine Meterbridge – schön kompakt.", "Meterbridge mit Spektrum, Lautheit, Stereo-Bild, Oszilloskop und Uhr.", "Wie Normal, dazu in jedem Kanal die Lautheit." },
                     Choice = 0,
                 },
+                UiStep530(),   // 5.3: klassisch oder Studio-Look
                 new SetupWizard.Step
                 {
                     Title = "Fertig!",
@@ -754,9 +756,11 @@ namespace Mischpult.UI
                     return;
                 }
                 ApplyChannelPreset(steps[1].Choice);
-                bool multi = steps[2].Choice == 1;
+                ApplyPurpose530(steps[2].Choice);   // 5.3: nach den Kanaelen, damit die Vorlagen die neuen Kanaele finden
+                bool multi = steps[3].Choice == 1;
                 if (multi != MultiOutput && (!multi || _snap.RoutingSupported || _demo)) SetMultiOutput(multi);
-                ApplyDisplayPreset(steps[3].Choice);
+                ApplyDisplayPreset(steps[4].Choice);
+                ApplyUiChoice530(steps[5].Choice);  // 5.3
                 ScheduleSave();
             }
         }

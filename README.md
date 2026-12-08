@@ -25,6 +25,20 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.3 – Szenen-Vorlagen, eigene Studio-Leiste und Replay
+
+- **Fertige Szenen-Vorlagen**: **Zocken**, **Streamen**, **Musik hören**, **Film-Abend**, **Meeting & Telefon**, **Nachts leise** und **Konzentriert arbeiten** – Mischpult erkennt deine Kanäle und zeigt vorher, was passiert (z. B. „SPIEL 0 · CHAT −3 · MUSIK −18“). Ein Klick legt die Szene an.
+- **Einrichtungs-Assistent fragt „Wofür?“** – Zocken, Streamen, Musik & Filme, Arbeiten & Meetings – und stellt Ducking und Szenen gleich passend ein. Dazu „Wie willst du bedienen?“: klassisch, Studio-Look oder Touch.
+- **Studio-Leiste selbst bauen**: Bausteine ordnen, eigene Tasten (Szene, Sound, Kanal stumm, Regel, Ducking-Vorlage), Leiste links oder rechts.
+- **Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant.**
+- **Replay**: Die letzten 30 Sekunden Ton (auf Wunsch mit deinem Mikro) mit einem Druck als MP3 speichern – die Datei liegt gleich in der Zwischenablage, **Strg+V in Discord**, fertig. Per Taste, Tastenkürzel, Stream Deck, Handy und Home Assistant.
+
+![Szenen-Vorlagen](bilder/szenen-vorlagen.png)
+
+![Studio-Leiste anpassen](bilder/studio-leiste-anpassen.png)
+
+<img src="bilder/handy-replay.png" width="360" alt="Handy: Replay und Ducking-Vorlagen"> <img src="bilder/streamdeck-vorlage-replay.png" width="420" alt="Stream Deck: Ducking-Vorlage und Replay">
+
 ## Neu in 5.2.1 – Studio-Look ohne doppelte Leiste
 
 Mit der Studio-Oberfläche stand vieles doppelt – oben in der Leiste und rechts in der Studio-Leiste. Jetzt ist die **Leiste oben weg**, das Pult hat mehr Platz, und rechts steht alles, was du brauchst: **Musik-Tasten**, **AUFNAHME**, **NACHT**, **OPTIONEN** und **„⋯“** (Mini-Ansicht, Uhr und Sleep-Timer, Sperren, Bild vom Pult, eigene Tasten). Wer die Leiste oben behalten will: OPTIONEN → Studio-Oberfläche → „Leiste oben ausblenden“ aus.
@@ -318,6 +332,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.3** | Fertige Szenen-Vorlagen, Assistent „Wofür?“, Studio-Leiste selbst bauen (eigene Tasten, links/rechts), Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant, Replay: die letzten Sekunden Ton als Clip für Discord |
 | **5.2.1** | Studio-Look ohne doppelte Leiste: die Leiste oben ist weg, Musik-Tasten, AUFNAHME, NACHT, OPTIONEN und „⋯“ stehen rechts in der Studio-Leiste (abschaltbar) |
 | **5.2** | Ducking für Einsteiger: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“; eigene Vorlagen umbenennen |
 | **5.1.1** | Design „Digitalpult“ überarbeitet: mehr Kontrast, sichtbare Kanten und hellgraue Drehknöpfe |

@@ -618,6 +618,7 @@ namespace Mischpult.UI
             // ------------------------------------------------------------ Automatik
             p = new SPage("Automatik", "", "Was das Mischpult von selbst erledigt.");
             AddRules500(p);   // 5.0: Regeln „Wenn … dann …“
+            AddScenes530(p);  // 5.3: fertige Szenen-Vorlagen
             p.Section("Spiele");
             p.Toggle("Spiele automatisch erkennen", "Spiele aus Steam, Epic, GOG, Riot, Ubisoft, EA, Xbox usw. landen von selbst im Spiele-Kanal.",
                 () => !_settings.NoAutoGames, v =>

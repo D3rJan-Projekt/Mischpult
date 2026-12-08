@@ -20,7 +20,7 @@
     <Prefer32Bit>false</Prefer32Bit>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <Version>5.2.1</Version>
+    <Version>5.3</Version>
     <Product>Mischpult</Product>
     <Company>D3r_Jan</Company>
     <Authors>D3r_Jan</Authors>
