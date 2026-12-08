@@ -655,6 +655,7 @@ namespace Mischpult.UI
             p.Toggle("Ducking", "Musik & Co. werden leiser, sobald im Auslöser-Kanal (z. B. CHAT mit Discord) jemand spricht.",
                 () => _settings.DuckOn, v => { if (v != _settings.DuckOn) ToggleDuck(false); });
             p.Button("Ducking einstellen", "Auslöser, welche Kanäle leiser werden, wie viel und wie lange.", "Einstellen …", r => ShowDuckDialog());
+            AddDuck520(p);          // 5.2: fertige Vorlagen fuer Einsteiger
             AddDuck423(p);          // 4.2.3: Feinschliff
             AddDuck430(p);          // 4.3: wer loest aus, Halte-Taste, Vorlagen, nur wenn …
             p.Section("Geräte und Zeit");

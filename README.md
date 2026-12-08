@@ -23,7 +23,21 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 
 - **Kein Treiber, keine Admin-Rechte.** Das Mischpult nutzt nur, was in Windows schon drin ist.
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
-- **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus.
+- **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da.
+
+## Neu in 5.2 – Ducking für Einsteiger
+
+Du willst, dass die Musik leiser wird, wenn deine Freunde im Discord reden – weißt aber nicht, was „Auslöser“ und „dB“ bedeuten? Dann nimm eine **fertige Ducking-Vorlage**:
+
+- **Sieben Vorlagen mit Namen und Erklärung**: **Discord & Musik**, **Zocken mit Freunden**, **Streamen & Aufnehmen**, **Telefonieren & Meetings**, **Film & Serie**, **Ganz sanft** und **Fast stumm**.
+- **Stellt sich selbst auf deine Kanäle ein**: Mischpult erkennt CHAT, MUSIK, SPIEL und BROWSER am Namen – oder an den Apps darin (Discord, Spotify, Chrome …). Jede Karte zeigt vorher, was passiert, z. B. „CHAT → SPIEL, MUSIK“.
+- **Ein Klick, fertig** – dann **„Halten = anhören“**, um zu hören, wie leise es wird, und **„Wie vorher“**, falls es doch nichts ist.
+- Zu finden unter **OPTIONEN → Automatik → Ducking**, im **Ducking-Fenster** unten links und per **Rechtsklick auf DUCKING**. Über die Schnittstelle: `…/api/v1/duck/preset/zocken`.
+- Außerdem: eigene Ducking-Vorlagen **umbenennen**.
+
+Die fertigen Vorlagen sind gleich da – sie sind nur eine Auswahl und ändern nichts von selbst. Abschalten geht unter OPTIONEN → Automatik → „Fertige Ducking-Vorlagen“.
+
+![Fertige Ducking-Vorlagen](bilder/ducking-vorlagen.png)
 
 ## Neu in 5.1
 
@@ -298,6 +312,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.2** | Ducking für Einsteiger: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“; eigene Vorlagen umbenennen |
 | **5.1.1** | Design „Digitalpult“ überarbeitet: mehr Kontrast, sichtbare Kanten und hellgraue Drehknöpfe |
 | **5.1** | Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen · Verlauf über Neustart, A/B-Vergleich · EDIT, Ebenen und große Tasten in der Studio-Leiste · Gast-Code · Home Assistant per MQTT, Companion-Rückmeldung · Regel-Taste am Stream Deck |
 | **5.0** | Das große Update: Studio-Oberfläche am PC mit Design „Digitalpult“, Rückgängig (Strg+Z) mit Verlauf und Quelle, Live-Verbindung, offene Schnittstelle (Companion, Touch Portal, Streamer.bot, Home Assistant), Regeln „Wenn … dann …“, Kanal-Ordner und Rückgängig am Stream Deck, Tour nach dem Update |

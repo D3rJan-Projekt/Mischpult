@@ -354,7 +354,10 @@ namespace Mischpult.UI
         private readonly Label _info;
         public bool LeakFilter => _leak.Checked;
 
-        public DuckDialog(MixerSettings s, Func<string, float> levelDbOf, Func<string> info, Func<string, float, int> lampOf = null) : base("Ducking – Mischpult", 776, 646)
+        private bool _loading;   // 5.2: Vorlage wird gerade geladen
+
+        public DuckDialog(MixerSettings s, Func<string, float> levelDbOf, Func<string> info, Func<string, float, int> lampOf = null,
+            Func<IWin32Window, DuckPreset> pickStarter = null) : base("Ducking – Mischpult", 776, 646)
         {
             _channels = s.Channels.ToList();
 
@@ -406,6 +409,7 @@ namespace Mischpult.UI
             {
                 // mindestens ein Ausloeser bleibt
                 if (e.NewValue == CheckState.Unchecked && _trigger.CheckedItems.Count <= 1) { e.NewValue = CheckState.Checked; return; }
+                if (_loading) return;
                 var keep = Targets;
                 BeginInvoke(new Action(() => FillTargets(keep)));   // erst nach dem Haken: dann stimmt die Liste der Ausloeser
             };
@@ -456,6 +460,22 @@ namespace Mischpult.UI
             CancelButton = AddButton("Abbrechen", 548, 600, 100, DialogResult.Cancel, false);
             AddButton("OK", 658, 600, 102, DialogResult.OK, true);
 
+            // 5.2: fertige Vorlagen fuer Einsteiger
+            if (pickStarter != null)
+            {
+                var pick = AddButton("Fertige Vorlagen …", 16, 600, 180, DialogResult.None, false);
+                var note = AddLabel("Neu beim Ducking? Hier gibt es fertige Vorlagen mit Erklärung.", 206, 600, 336, 32, false, Theme.TextDim);
+                note.TextAlign = ContentAlignment.MiddleLeft;
+                pick.Click += (o, e) =>
+                {
+                    var p = pickStarter(this);
+                    if (p == null) return;
+                    LoadPreset(p);
+                    note.Text = "„" + p.Name + "“ geladen – mit OK übernehmen.";
+                    note.ForeColor = Theme.WarnText;
+                };
+            }
+
             string baseInfo = _info.Text;
             _timer.Tick += (o, e) =>
             {
@@ -471,6 +491,35 @@ namespace Mischpult.UI
                 if (_lampCol.On || _lampCol.WasOn) _lampCol.Invalidate();   // 4.2.3
             };
             _timer.Start();
+        }
+
+        /// <summary>5.2: eine Vorlage in die Regler laden (uebernommen wird erst mit OK).</summary>
+        internal void LoadPreset(DuckPreset p)
+        {
+            if (p == null) return;
+            int cl(TrackBar t, double v) => Math.Max(t.Minimum, Math.Min(t.Maximum, (int)Math.Round(v)));
+            var trig = p.Triggers != null && p.Triggers.Count > 0 ? p.Triggers : new List<string> { p.Trigger };
+            _loading = true;
+            try
+            {
+                _on.Checked = p.On;
+                // erst die neuen Ausloeser anhaken, dann die alten weg – einer bleibt immer
+                for (int i = 0; i < _trigger.Items.Count; i++) if (trig.Contains(((ChannelItem)_trigger.Items[i]).Id)) _trigger.SetItemChecked(i, true);
+                for (int i = 0; i < _trigger.Items.Count; i++) if (!trig.Contains(((ChannelItem)_trigger.Items[i]).Id)) _trigger.SetItemChecked(i, false);
+            }
+            finally { _loading = false; }
+            FillTargets(p.Targets);
+            _amount.Value = cl(_amount, p.Amount);
+            _threshold.Value = cl(_threshold, p.Threshold);
+            _hold.Value = cl(_hold, p.Hold * 10);
+            _leak.Checked = !p.NoLeak;
+            _minOn.Checked = p.MinTalkOn;
+            _minTalk.Value = cl(_minTalk, (p.MinTalkMs > 0 ? p.MinTalkMs : 200) / 100.0);
+            _fadeOn.Checked = p.FadeOn;
+            _down.Value = p.DownMs > 0 && p.DownMs <= 1 ? 0 : cl(_down, (p.DownMs > 0 ? p.DownMs : 100) / 50.0);
+            _up.Value = cl(_up, (p.UpMs > 0 ? p.UpMs : 600) / 100.0);
+            UpdateLabels();
+            UpdateFine();
         }
 
         private void FillTargets(List<string> selected)

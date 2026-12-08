@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.2", "Ducking für Einsteiger: sieben fertige Vorlagen mit Namen und Erklärung („Discord & Musik“, „Zocken mit Freunden“, „Streamen & Aufnehmen“ …), die sich selbst auf die Kanäle einstellen · Halten = anhören, „Wie vorher“ · auch im Ducking-Fenster, per Rechtsklick auf DUCKING und über die Schnittstelle · eigene Vorlagen umbenennen." },
             new[] { "5.1.1", "Design „Digitalpult“ überarbeitet: Züge heben sich vom Grund ab, sichtbare Kanten, eigene hellgraue Drehknöpfe mit weißem Zeiger statt fast unsichtbarer schwarzer." },
             new[] { "5.1", "Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern (per Taste, PC gesperrt, Akku) und langsamen Übergängen · Verlauf über Neustart, A/B-Vergleich · EDIT, Ebenen und große Tasten in der Studio-Leiste · Gast-Code für die Fernbedienung · Home Assistant per MQTT, Companion-Rückmeldung · Regel-Taste am Stream Deck." },
             new[] { "5.0", "Das große Update: Studio-Oberfläche am PC (Studio-Leiste und Design „Digitalpult“), Rückgängig (Strg+Z) mit Verlauf und Quelle jeder Änderung, Live-Verbindung für Handy, Studio-Fenster und Stream Deck, offene Schnittstelle für Companion, Touch Portal, Streamer.bot und Home Assistant, Regeln „Wenn … dann …“, Kanal-Ordner und Rückgängig-Taste am Stream Deck, Tour nach dem Update. Alles einzeln schaltbar, zuerst aus." },

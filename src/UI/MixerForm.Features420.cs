@@ -28,6 +28,7 @@ namespace Mischpult.UI
             "StreamDeckOn",   // 4.9
             "UndoOn", "StudioUiOn", "LiveOn", "ApiOn", "ApiLanOn", "RulesOn",   // 5.0
             "UndoKeepOn", "AbOn", "GuestOn", "StudioUiTouch", "MqttOn", "CompanionOn",   // 5.1
+            "DuckStartersOff",   // 5.2
         };
 
         private void ApplyLook420(MixerSettings s, bool demo)

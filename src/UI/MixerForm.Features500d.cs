@@ -117,6 +117,7 @@ namespace Mischpult.UI
                 }
                 case "duck": case "ducking":
                 {
+                    if (p.Length > 2 && (p[1].ToLowerInvariant() == "preset" || p[1].ToLowerInvariant() == "vorlage")) return ApiDuckPreset520(p[2]);   // 5.2
                     bool? v = OnOff500(p.Length > 1 ? p[1] : null);
                     if (v == null || v.Value != _settings.DuckOn) ToggleDuck(true);
                     return R500(200, "{\"ok\":true,\"duck\":" + (_settings.DuckOn ? "true" : "false") + "}");

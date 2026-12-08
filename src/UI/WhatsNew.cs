@@ -8,6 +8,21 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.2: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections52 =
+        {
+            new[] { "Ducking für Einsteiger",
+                "Fertige Ducking-Vorlagen", "Sieben Vorlagen mit Namen und Erklärung: „Discord & Musik“, „Zocken mit Freunden“, „Streamen & Aufnehmen“, „Telefonieren & Meetings“, „Film & Serie“, „Ganz sanft“ und „Fast stumm“. Mischpult erkennt deine Kanäle am Namen (CHAT, MUSIK, SPIEL, BROWSER) und an den Apps darin und zeigt vorher, was passiert – z. B. „CHAT → MUSIK“. Ein Klick, fertig.",
+                "Anhören und „Wie vorher“", "Bei der aktiven Vorlage „Halten = anhören“: solange du drückst, hörst du, wie leise es wird. „Wie vorher“ holt deine alte Einstellung zurück.",
+                "Überall zu finden", "Im Ducking-Fenster unten links („Fertige Vorlagen …“ – erst mit OK übernommen), per Rechtsklick auf DUCKING, unter OPTIONEN → Automatik → Ducking und über die Schnittstelle (…/api/v1/duck/preset/zocken).",
+                "Eigene Vorlagen umbenennen", "Rechtsklick auf DUCKING → „Vorlage umbenennen“. Beim Speichern steht der Name der fertigen Vorlage schon drin." },
+        };
+
+        internal static int Count52
+        {
+            get { int n = 0; foreach (var s in Sections52) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.1: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections51 =
         {
@@ -384,13 +399,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -2; part < 5; part++)
+                    for (int part = -3; part < 5; part++)
                     {
                     // 4.5 und 4.4 oben, darunter 4.3, 4.2, 4.1 und alles aus 4.0
-                    if (part > -2) y += Theme.F(22);
-                    Theme.Str(g, part == -2 ? "Neu in Mischpult " + Program.Version : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -2 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -2 ? 38 : 32);
-                    string sub = part == -2
+                    if (part > -3) y += Theme.F(22);
+                    Theme.Str(g, part == -3 ? "Neu in Mischpult " + Program.Version : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -3 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -3 ? 38 : 32);
+                    string sub = part == -3
+                        ? "Ducking für alle, die sich damit nicht auskennen: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“. Dazu: eigene Vorlagen umbenennen. Die Vorlagen sind gleich an (nur eine Hilfe, sie ändern nichts von selbst) und lassen sich abschalten." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du sie hier aus und an." : "")
+                        : part == -2
                         ? "Mehr aus 5.0 herausgeholt: Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen, Verlauf über Neustart, A/B-Vergleich, EDIT und Ebenen in der Studio-Leiste, Gast-Code, Home Assistant per MQTT und Companion-Rückmeldung. Alles ist zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es gleich hier ein." : "")
                         : part == -1
@@ -410,7 +428,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

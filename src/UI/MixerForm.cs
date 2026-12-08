@@ -1337,7 +1337,7 @@ namespace Mischpult.UI
                 if (_duckVoice) _duckHoldUntil = now + _settings.DuckHold;
                 if (now < _duckHoldUntil) target = _settings.DuckAmount;
             }
-            if (HoldDuck430) target = Math.Min(target, _settings.DuckAmount);   // 4.3: Taste gedrueckt halten
+            if (HoldDuck430 || _duckPreview520) target = Math.Min(target, _settings.DuckAmount);   // 4.3: Taste gedrueckt halten, 5.2: anhoeren
             DuckRates423(_settings.DuckAmount, out float down, out float up);           // 4.2.3: Uebergang einstellbar
             if (_duckDb > target) _duckDb = Math.Max(target, _duckDb - down * dt);      // schnell leiser
             else if (_duckDb < target) _duckDb = Math.Min(target, _duckDb + up * dt);   // langsam wieder lauter
@@ -1375,7 +1375,7 @@ namespace Mischpult.UI
         }
 
         /// <summary>Name eines Ausloesers fuer Anzeigen.</summary>
-        private string DuckTriggerName(string trig) => trig == MixerSettings.DuckMicId ? "MIKRO" : trig == MixerSettings.DuckSbId ? "SOUNDBOARD" : trig == HoldId430 ? "TASTE" : ChannelById(trig)?.Name ?? "?";
+        private string DuckTriggerName(string trig) => trig == MixerSettings.DuckMicId ? "MIKRO" : trig == MixerSettings.DuckSbId ? "SOUNDBOARD" : trig == HoldId430 ? "TASTE" : trig == ProbeId520 ? "PROBE" : ChannelById(trig)?.Name ?? "?";
 
         /// <summary>4.2.1: Ausloeser, der zuletzt eine Stimme hatte (fuer die Ducking-Linien).</summary>
         private string _duckFrom;
@@ -1425,7 +1425,7 @@ namespace Mischpult.UI
 
         public void ShowDuckDialog()
         {
-            using (var dlg = new DuckDialog(_settings, id => Math.Max(-100f, DuckLevelDb(id)), DuckInfo, DuckLamp423))
+            using (var dlg = new DuckDialog(_settings, id => Math.Max(-100f, DuckLevelDb(id)), DuckInfo, DuckLamp423, StartersOn520 ? PickStarter520 : (Func<IWin32Window, DuckPreset>)null))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 var trigs = dlg.Triggers;

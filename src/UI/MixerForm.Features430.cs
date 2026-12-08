@@ -89,6 +89,7 @@ namespace Mischpult.UI
                 foreach (var t in _settings.DuckTriggerList)
                     if (_duckFired423.TryGetValue(t ?? "", out double at) && now - at <= _settings.DuckHold + 0.35 && !src.Contains(t)) src.Add(t);
             if (HoldDuck430) src.Add(HoldId430);
+            if (_duckPreview520) src.Add(ProbeId520);   // 5.2: anhoeren im Vorlagen-Fenster
             var rules = _settings.DuckRulesOn ? _settings.DuckRules : null;
             if (rules != null)
                 for (int i = 0; i < rules.Count && i < _ruleCur.Length; i++)
@@ -136,6 +137,7 @@ namespace Mischpult.UI
         {
             var m = NewMenu();
             m.Items.Add(new ToolStripMenuItem("Ducking einstellen …", null, (s, e) => BeginInvoke(new Action(ShowDuckDialog))));
+            AddStarterMenu520(m);   // 5.2: fertige Vorlagen
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Header("Vorlagen"));
             var list = _settings.DuckPresets ?? new List<DuckPreset>();
@@ -143,7 +145,7 @@ namespace Mischpult.UI
             foreach (var p in list)
             {
                 var pp = p;
-                m.Items.Add(new ToolStripMenuItem(p.Name, null, (s, e) => ApplyDuckPreset430(pp)) { ToolTipText = PresetTip430(p) });
+                m.Items.Add(new ToolStripMenuItem(Amp520(p.Name), null, (s, e) => ApplyDuckPreset430(pp)) { ToolTipText = PresetTip430(p) });
             }
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Aktuelle Einstellung als Vorlage speichern …", null, (s, e) => BeginInvoke(new Action(SaveDuckPreset430))) { Enabled = list.Count < 12 });
@@ -153,7 +155,7 @@ namespace Mischpult.UI
                 foreach (var p in list)
                 {
                     var pp = p;
-                    del.DropDownItems.Add(new ToolStripMenuItem(p.Name, null, (s, e) =>
+                    del.DropDownItems.Add(new ToolStripMenuItem(Amp520(p.Name), null, (s, e) =>
                     {
                         _settings.DuckPresets?.Remove(pp);
                         if (_settings.DuckPresets?.Count == 0) _settings.DuckPresets = null;
@@ -162,6 +164,7 @@ namespace Mischpult.UI
                 }
                 m.Items.Add(del);
             }
+            AddRenameMenu520(m, list);   // 5.2
             ShowMenuAt(m, at);
         }
 
@@ -174,7 +177,7 @@ namespace Mischpult.UI
 
         private void SaveDuckPreset430()
         {
-            using (var dlg = new InputDialog("Ducking-Vorlage", "Name der Vorlage (z. B. Zocken, Stream, Film):", "", 30))
+            using (var dlg = new InputDialog("Ducking-Vorlage", "Name der Vorlage (z. B. Zocken, Stream, Film):", StartersOn520 ? _settings.CurrentStarter()?.Name ?? "" : "", 30))
             {
                 if (dlg.ShowDialog(_settingsWin ?? (IWin32Window)this) != DialogResult.OK || string.IsNullOrWhiteSpace(dlg.Value)) return;
                 if (_settings.DuckPresets == null) _settings.DuckPresets = new List<DuckPreset>();

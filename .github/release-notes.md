@@ -1,6 +1,15 @@
-**Mischpult 5.1.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.2** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.2 – Ducking für Einsteiger
+- **Fertige Ducking-Vorlagen** mit Namen und Erklärung: **Discord & Musik**, **Zocken mit Freunden**, **Streamen & Aufnehmen**, **Telefonieren & Meetings**, **Film & Serie**, **Ganz sanft**, **Fast stumm**. Mischpult erkennt deine Kanäle am Namen (CHAT, MUSIK, SPIEL, BROWSER …) oder an den Apps darin (Discord, Spotify, Chrome …) und zeigt vorher, was passiert – z. B. „CHAT → SPIEL, MUSIK“.
+- Ein Klick stellt das Ducking ein. **„Halten = anhören“** lässt dich hören, wie leise es wird, **„Wie vorher“** holt die alte Einstellung zurück.
+- Zu finden unter **OPTIONEN → Automatik → Ducking**, im **Ducking-Fenster** unten links („Fertige Vorlagen …“ – erst mit OK übernommen) und per **Rechtsklick auf DUCKING**. Schnittstelle: `…/api/v1/duck/preset/zocken`.
+- Eigene Ducking-Vorlagen lassen sich **umbenennen**.
+- Die fertigen Vorlagen sind gleich da (sie ändern nichts von selbst), abschaltbar unter OPTIONEN → Automatik → „Fertige Ducking-Vorlagen“.
+
+![Fertige Ducking-Vorlagen](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/ducking-vorlagen.png)
 
 ### Neu in 5.1.1
 - Design **„Digitalpult“** überarbeitet: Die Züge heben sich vom dunklen Grund ab und haben sichtbare Kanten, die Drehknöpfe sind hellgrau mit weißem Zeiger (vorher fast unsichtbar schwarz auf schwarz).

@@ -457,6 +457,7 @@ namespace Mischpult.UI
 
         private void DemoShown500()
         {
+            DemoShown520();   // 5.2
             DemoRules500();
             DemoTour500();
             if (!DemoOn("HISTORY")) return;
