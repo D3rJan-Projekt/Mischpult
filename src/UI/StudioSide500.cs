@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Mischpult.UI
@@ -16,7 +17,14 @@ namespace Mischpult.UI
         {
             public string Id, Text, Small;
             public bool On, Act, Off;
-            public int Kind;   // 0 Taste, 1 grosse Taste, 2 Ueberschrift, 3 Luecke (Rest), 4 Anzeige
+            public int Kind;   // 0 Taste, 1 grosse Taste, 2 Ueberschrift, 3 Luecke (Rest), 4 Anzeige, 5 Reihe (5.2.1)
+            /// <summary>5.2.1: Tasten nebeneinander (Kind 5) – Breite nach Weight.</summary>
+            public List<Item> Row;
+            public float Weight = 1f;
+            /// <summary>5.2.1: Zeichen statt Text: prev, play, pause, next, more.</summary>
+            public string Icon;
+            /// <summary>5.2.1: Anzeige als Hinweis (bernstein).</summary>
+            public bool Warn;
         }
 
         public Func<List<Item>> Items;
@@ -51,7 +59,8 @@ namespace Mischpult.UI
             var items = Items?.Invoke() ?? new List<Item>();
             float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
             // Hoehen: alles ausser der Luecke
-            float H(Item it) => (it.Kind == 1 ? Theme.F(50) : it.Kind == 2 ? Theme.F(16) : it.Kind == 4 ? Theme.F(46) : it.Kind == 3 ? 0f : Theme.F(32)) * (it.Kind == 2 ? 1f : Big);
+            float H(Item it) => (it.Kind == 1 ? Theme.F(50) : it.Kind == 2 ? Theme.F(16) : it.Kind == 4 ? Theme.F(46) : it.Kind == 3 ? 0f
+                : it.Kind == 5 && it.Row != null && it.Row.All(k => k.Icon != null) ? Theme.F(28) : Theme.F(32)) * (it.Kind == 2 ? 1f : Big);
             float fixedH = 0; foreach (var it in items) fixedH += H(it) + gap;
             // 5.1: zu wenig Platz – hintere Szenen weglassen und „+N SZENEN“ zeigen
             float avail = r.Height - pad * 2;
@@ -84,7 +93,21 @@ namespace Mischpult.UI
                     case 2:
                         using (var b = new SolidBrush(Lbl)) Theme.DrawSpaced(g, it.Text, Theme.UiSemi(7.5f), Lbl, ir.X + Theme.F(1), ir.Y + Theme.F(2), Theme.F(1.3f));
                         break;
-                    case 4: Display(g, ir, it); break;
+                    case 4: Display(g, ir, it); if (it.Id != null) _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
+                    case 5:
+                        if (it.Row == null || it.Row.Count == 0) break;
+                        {
+                            float rg = Theme.F(4), tw = 0f; foreach (var k in it.Row) tw += k.Weight;
+                            float kx = ir.X, avail2 = ir.Width - rg * (it.Row.Count - 1);
+                            foreach (var k in it.Row)
+                            {
+                                var kr = new RectangleF(kx, ir.Y, avail2 * k.Weight / tw, ir.Height);
+                                kx = kr.Right + rg;
+                                Key(g, kr, k);
+                                _hits.Add(new KeyValuePair<RectangleF, string>(kr, k.Id));
+                            }
+                        }
+                        break;
                     case 0:
                     case 1: Key(g, ir, it); _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
                 }
@@ -94,10 +117,11 @@ namespace Mischpult.UI
         private void Display(Graphics g, RectangleF r, Item it)
         {
             using (var b = new SolidBrush(Color.FromArgb(0x04, 0x07, 0x0a))) Theme.FillRound(g, b, r, Theme.F(5));
-            Theme.StrokeRound(g, Color.FromArgb(0x16, 0x18, 0x1b), 1f, r, Theme.F(5));
-            using (var b = new SolidBrush(Color.FromArgb(150, Theme.DigitalCyan)))
+            Theme.StrokeRound(g, it.Id != null && _hover == it.Id ? Color.FromArgb(0x3a, 0x4a, 0x5a) : Color.FromArgb(0x16, 0x18, 0x1b), 1f, r, Theme.F(5));
+            var dc = it.Warn ? Theme.SoloAmber : Theme.DigitalCyan;
+            using (var b = new SolidBrush(Color.FromArgb(150, dc)))
                 Theme.Str(g, it.Small ?? "", Theme.UiSemi(7.5f), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(4), r.Width - Theme.F(12), Theme.F(14)), Theme.Left);
-            using (var b = new SolidBrush(Theme.DigitalCyan))
+            using (var b = new SolidBrush(dc))
                 Theme.Str(g, it.Text ?? "", Theme.Ui(9.5f, FontStyle.Bold), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(18), r.Width - Theme.F(12), Theme.F(22)), Theme.Left);
         }
 
@@ -107,7 +131,8 @@ namespace Mischpult.UI
             Color top, bot, fg = Color.White;
             if (it.Act) { top = Color.FromArgb(0xff, 0xe0, 0x7a); bot = Color.FromArgb(0xe0, 0xa5, 0x1c); fg = Color.FromArgb(0x2a, 0x1d, 0x00); }
             else if (it.On && it.Id == "duck") { top = Color.FromArgb(0x5f, 0xf0, 0xa2); bot = Color.FromArgb(0x22, 0xa9, 0x5a); fg = Color.FromArgb(0x04, 0x23, 0x0f); }
-            else if (it.On && it.Id == "mall") { top = Color.FromArgb(0xff, 0x6b, 0x6b); bot = Color.FromArgb(0xcf, 0x2c, 0x2c); }
+            else if (it.On && (it.Id == "mall" || it.Id == "rec")) { top = Color.FromArgb(0xff, 0x6b, 0x6b); bot = Color.FromArgb(0xcf, 0x2c, 0x2c); }
+            else if (it.On && it.Id == "night") { top = Color.FromArgb(0x8f, 0xb6, 0xff); bot = Color.FromArgb(0x4a, 0x76, 0xd8); }
             else if (it.On) { top = Theme.DigitalOrange; bot = Color.FromArgb(0xde, 0x5a, 0x20); }
             else { top = Theme.DigitalBlueTop; bot = Theme.DigitalBlueBottom; }
             if (hov) { top = Theme.Lighten(top, 0.12f); bot = Theme.Lighten(bot, 0.1f); }
@@ -116,6 +141,7 @@ namespace Mischpult.UI
             Theme.StrokeRound(g, Color.FromArgb(0x0b, 0x11, 0x20), 1f, r, Theme.F(5));
             using (var p = new Pen(Color.FromArgb(56, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
             int a = it.Off ? 110 : 255;
+            if (it.Icon != null) { Glyph(g, r, it.Icon, Color.FromArgb(a, fg)); return; }
             bool two = !string.IsNullOrEmpty(it.Small);
             float th = (it.Kind == 1 ? Theme.F(18) : Theme.F(16)) * Big;
             var tr = two ? new RectangleF(r.X + Theme.F(3), r.Y + (r.Height - th - Theme.F(13)) / 2f, r.Width - Theme.F(6), th) : new RectangleF(r.X + Theme.F(3), r.Y, r.Width - Theme.F(6), r.Height);
@@ -127,11 +153,53 @@ namespace Mischpult.UI
                     Theme.Str(g, lines[0], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f - Theme.F(15) * Big, tr.Width, Theme.F(15) * Big), Theme.Center);
                     Theme.Str(g, lines[1], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f, tr.Width, Theme.F(15) * Big), Theme.Center);
                 }
-                else Theme.Str(g, it.Text, Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, tr, Theme.Center);
+                else Theme.Str(g, it.Text, Fit(g, it.Text, (it.Kind == 1 ? 10f : 9f) * Big, tr.Width), b, tr, Theme.Center);
                 if (two)
                     using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
                         Theme.Str(g, it.Small, Theme.Ui(7.5f * Big), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14) * Big), Theme.Center);
             }
+        }
+
+        /// <summary>5.2.1: Schrift so klein, dass der Text in die Taste passt (hoechstens bis 7 pt).</summary>
+        private static Font Fit(Graphics g, string text, float size, float width)
+        {
+            var f = Theme.Ui(size, FontStyle.Bold);
+            while (size > 7f && g.MeasureString(text, f).Width > width + Theme.F(2)) { size -= 0.5f; f = Theme.Ui(size, FontStyle.Bold); }
+            return f;
+        }
+
+        /// <summary>5.2.1: Zeichen fuer Musik-Tasten und „mehr“.</summary>
+        private static void Glyph(Graphics g, RectangleF r, string icon, Color c)
+        {
+            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(1);
+            var sm = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var b = new SolidBrush(c))
+            {
+                PointF[] Tri(float x, float dir) => new[] { new PointF(x, cy - 5 * s), new PointF(x + dir * 7 * s, cy), new PointF(x, cy + 5 * s) };
+                switch (icon)
+                {
+                    case "prev":
+                        g.FillRectangle(b, cx - 8 * s, cy - 5 * s, 2 * s, 10 * s);
+                        g.FillPolygon(b, Tri(cx + 1 * s, -1)); g.FillPolygon(b, Tri(cx + 8 * s, -1));
+                        break;
+                    case "next":
+                        g.FillPolygon(b, Tri(cx - 8 * s, 1)); g.FillPolygon(b, Tri(cx - 1 * s, 1));
+                        g.FillRectangle(b, cx + 6 * s, cy - 5 * s, 2 * s, 10 * s);
+                        break;
+                    case "pause":
+                        g.FillRectangle(b, cx - 5 * s, cy - 5.5f * s, 3.5f * s, 11 * s);
+                        g.FillRectangle(b, cx + 1.5f * s, cy - 5.5f * s, 3.5f * s, 11 * s);
+                        break;
+                    case "play":
+                        g.FillPolygon(b, new[] { new PointF(cx - 4 * s, cy - 6 * s), new PointF(cx + 6 * s, cy), new PointF(cx - 4 * s, cy + 6 * s) });
+                        break;
+                    default:   // more: drei Punkte
+                        for (int i = -1; i <= 1; i++) g.FillEllipse(b, cx + i * 6 * s - 2 * s, cy - 2 * s, 4 * s, 4 * s);
+                        break;
+                }
+            }
+            g.SmoothingMode = sm;
         }
 
         private string HitAt(Point p) { foreach (var h in _hits) if (h.Key.Contains(p)) return h.Value; return null; }

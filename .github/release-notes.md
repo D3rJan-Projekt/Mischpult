@@ -1,6 +1,13 @@
-**Mischpult 5.2** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.2.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.2.1 – Studio-Look ohne doppelte Leiste
+- Mit der **Studio-Oberfläche** ist die **Leiste oben weg** – Szenen, DUCKING und ZURÜCK standen ja schon rechts. Das Pult hat dadurch mehr Platz.
+- Was nur oben war, steht jetzt rechts in der Studio-Leiste: **Musik-Tasten** (Klick auf die Anzeige = Play/Pause), **AUFNAHME**, **NACHT**, **OPTIONEN** (Rechtsklick: Schnellmenü) und **„⋯“** mit Mini-Ansicht, Uhr und Sleep-Timer, Musik-Menü, Sperren, Bild vom Pult und deinen eigenen Tasten.
+- Abschaltbar: OPTIONEN → Studio-Oberfläche → „Leiste oben ausblenden“ – oder „⋯“ → „Leiste oben wieder zeigen“. Mit „Eigene Titelleiste“ kommt ohne Leiste oben die normale Windows-Titelleiste zurück.
+
+![Studio-Look ohne Leiste oben](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/studio-ohne-leiste.png)
 
 ### Neu in 5.2 – Ducking für Einsteiger
 - **Fertige Ducking-Vorlagen** mit Namen und Erklärung: **Discord & Musik**, **Zocken mit Freunden**, **Streamen & Aufnehmen**, **Telefonieren & Meetings**, **Film & Serie**, **Ganz sanft**, **Fast stumm**. Mischpult erkennt deine Kanäle am Namen (CHAT, MUSIK, SPIEL, BROWSER …) oder an den Apps darin (Discord, Spotify, Chrome …) und zeigt vorher, was passiert – z. B. „CHAT → SPIEL, MUSIK“.

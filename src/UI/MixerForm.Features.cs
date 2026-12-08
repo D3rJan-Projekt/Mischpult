@@ -278,7 +278,7 @@ namespace Mischpult.UI
             AddSceneMenu350(m);   // 3.5: Ueberblendzeit pro Szene
             AddAutomationMenu400(m.Items);   // 4.0: Fader-Automation
             var b = _top.ScenesButtonBounds;
-            m.Show(_top.PointToScreen(new Point(b.X, b.Bottom + Theme.Px(4))));
+            m.Show(TopHidden521 ? Cursor.Position : _top.PointToScreen(new Point(b.X, b.Bottom + Theme.Px(4))));
         }
 
         private void ShowScheduleDialog()
@@ -946,7 +946,7 @@ namespace Mischpult.UI
             }))));
             m.Items.Add(Hint("Ordner: " + _settings.RecordFolder));
             var b = _top.RecButtonBounds;
-            m.Show(_top.PointToScreen(new Point(b.X, b.Bottom + Theme.Px(4))));
+            m.Show(TopHidden521 ? Cursor.Position : _top.PointToScreen(new Point(b.X, b.Bottom + Theme.Px(4))));
         }
 
         // ================================================================ Mini-Ansicht

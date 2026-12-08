@@ -2267,7 +2267,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripMenuItem("Beenden", null, (s, e) => ExitApp()));
 
             var b = _top.OptionsButtonBounds;
-            m.Show(_top.PointToScreen(new Point(b.Right - m.PreferredSize.Width, b.Bottom + Theme.Px(4))));
+            m.Show(TopHidden521 ? new Point(Cursor.Position.X - m.PreferredSize.Width, Cursor.Position.Y) : _top.PointToScreen(new Point(b.Right - m.PreferredSize.Width, b.Bottom + Theme.Px(4))));
         }
 
         private void ShowAbout()

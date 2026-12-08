@@ -23,7 +23,13 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 
 - **Kein Treiber, keine Admin-Rechte.** Das Mischpult nutzt nur, was in Windows schon drin ist.
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
-- **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da.
+- **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
+
+## Neu in 5.2.1 – Studio-Look ohne doppelte Leiste
+
+Mit der Studio-Oberfläche stand vieles doppelt – oben in der Leiste und rechts in der Studio-Leiste. Jetzt ist die **Leiste oben weg**, das Pult hat mehr Platz, und rechts steht alles, was du brauchst: **Musik-Tasten**, **AUFNAHME**, **NACHT**, **OPTIONEN** und **„⋯“** (Mini-Ansicht, Uhr und Sleep-Timer, Sperren, Bild vom Pult, eigene Tasten). Wer die Leiste oben behalten will: OPTIONEN → Studio-Oberfläche → „Leiste oben ausblenden“ aus.
+
+![Studio-Look ohne Leiste oben](bilder/studio-ohne-leiste.png)
 
 ## Neu in 5.2 – Ducking für Einsteiger
 
@@ -312,6 +318,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.2.1** | Studio-Look ohne doppelte Leiste: die Leiste oben ist weg, Musik-Tasten, AUFNAHME, NACHT, OPTIONEN und „⋯“ stehen rechts in der Studio-Leiste (abschaltbar) |
 | **5.2** | Ducking für Einsteiger: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“; eigene Vorlagen umbenennen |
 | **5.1.1** | Design „Digitalpult“ überarbeitet: mehr Kontrast, sichtbare Kanten und hellgraue Drehknöpfe |
 | **5.1** | Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen · Verlauf über Neustart, A/B-Vergleich · EDIT, Ebenen und große Tasten in der Studio-Leiste · Gast-Code · Home Assistant per MQTT, Companion-Rückmeldung · Regel-Taste am Stream Deck |

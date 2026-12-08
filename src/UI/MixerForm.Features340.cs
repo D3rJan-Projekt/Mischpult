@@ -1062,7 +1062,7 @@ namespace Mischpult.UI
             {
                 if (_dust == null || _dust.IsDisposed) _dust = new DustCoverForm(this);
                 var r = RectangleToScreen(ClientRectangle);
-                int top = _top.Bottom;
+                int top = _top.Visible ? _top.Bottom : 0;
                 var want0 = new Rectangle(r.X, r.Y + top, r.Width, r.Height - top);
                 if (_dust.Bounds != want0) _dust.Bounds = want0;
                 if (!_dust.Visible) { _dust.Opacity = 0.0; _dust.ShownAt = Cursor.Position; _dust.Show(this); }

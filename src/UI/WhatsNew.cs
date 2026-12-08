@@ -16,6 +16,8 @@ namespace Mischpult.UI
                 "Anhören und „Wie vorher“", "Bei der aktiven Vorlage „Halten = anhören“: solange du drückst, hörst du, wie leise es wird. „Wie vorher“ holt deine alte Einstellung zurück.",
                 "Überall zu finden", "Im Ducking-Fenster unten links („Fertige Vorlagen …“ – erst mit OK übernommen), per Rechtsklick auf DUCKING, unter OPTIONEN → Automatik → Ducking und über die Schnittstelle (…/api/v1/duck/preset/zocken).",
                 "Eigene Vorlagen umbenennen", "Rechtsklick auf DUCKING → „Vorlage umbenennen“. Beim Speichern steht der Name der fertigen Vorlage schon drin." },
+            new[] { "5.2.1 – Studio-Look ohne doppelte Leiste",
+                "Leiste oben ausblenden", "Im Studio-Look stand vieles doppelt – oben in der Leiste und rechts in der Studio-Leiste. Jetzt ist die Leiste oben weg und das Pult hat mehr Platz. Was nur oben war, steht rechts: Musik-Tasten (Klick auf die Anzeige = Play/Pause), AUFNAHME, NACHT, OPTIONEN und „⋯“ mit Mini-Ansicht, Uhr und Sleep-Timer, Sperren, Bild vom Pult und deinen eigenen Tasten. Wer die Leiste oben behalten will, schaltet es hier aus – oder unter „⋯“ → „Leiste oben wieder zeigen“." },
         };
 
         internal static int Count52
@@ -406,7 +408,8 @@ namespace Mischpult.UI
                     Theme.Str(g, part == -3 ? "Neu in Mischpult " + Program.Version : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -3 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
                     y += Theme.F(part == -3 ? 38 : 32);
                     string sub = part == -3
-                        ? "Ducking für alle, die sich damit nicht auskennen: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“. Dazu: eigene Vorlagen umbenennen. Die Vorlagen sind gleich an (nur eine Hilfe, sie ändern nichts von selbst) und lassen sich abschalten." +
+                        ? "Ducking für alle, die sich damit nicht auskennen: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“. Dazu: eigene Vorlagen umbenennen. Die Vorlagen sind gleich an (nur eine Hilfe, sie ändern nichts von selbst) und lassen sich abschalten. " +
+                          "Neu in 5.2.1: Im Studio-Look ist die doppelte Leiste oben weg – alles Nötige steht rechts in der Studio-Leiste." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du sie hier aus und an." : "")
                         : part == -2
                         ? "Mehr aus 5.0 herausgeholt: Regeln mit mehreren Aktionen, „nur wenn …“, neuen Auslösern und langsamen Übergängen, Verlauf über Neustart, A/B-Vergleich, EDIT und Ebenen in der Studio-Leiste, Gast-Code, Home Assistant per MQTT und Companion-Rückmeldung. Alles ist zuerst aus." +

@@ -155,7 +155,7 @@ namespace Mischpult.UI
         [DllImport("dwmapi.dll")] private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins m);
 
         /// <summary>Eigene Titelleiste aktiv (nur Windows, nicht im Vollbild)?</summary>
-        private bool OwnTitleActive => _settings != null && _settings.OwnTitleBar && Win32.IsWindows && !_demo && IsHandleCreated && !FullScreen.IsOn(this);
+        private bool OwnTitleActive => _settings != null && _settings.OwnTitleBar && Win32.IsWindows && !_demo && IsHandleCreated && !FullScreen.IsOn(this) && !TopHidden521;
 
         /// <summary>
         /// Windows-Titelleiste weg, Rahmen bleibt (Andocken, Groesse aendern, Schatten, runde Ecken wie gewohnt).
@@ -197,7 +197,7 @@ namespace Mischpult.UI
         /// <summary>Rahmen neu berechnen lassen (nach dem Umschalten) und Schatten behalten.</summary>
         private void ApplyOwnTitle()
         {
-            bool on = _settings.OwnTitleBar && !FullScreen.IsOn(this);
+            bool on = _settings.OwnTitleBar && !FullScreen.IsOn(this) && !TopHidden521;   // 5.2.1: ohne Leiste oben die Windows-Titelleiste
             _top.WindowButtons = on;
             _top.WindowMaximized = WindowState == FormWindowState.Maximized;
             _top.Invalidate();

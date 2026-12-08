@@ -131,7 +131,7 @@ namespace Mischpult.UI
 
         // ================================================================ 12 Vorlagen
 
-        private void ShowDuckMenu430() => ShowDuckMenu430(_top.DuckButtonScreen);
+        private void ShowDuckMenu430() => ShowDuckMenu430(TopHidden521 ? new Rectangle(Cursor.Position, Size.Empty) : _top.DuckButtonScreen);
 
         private void ShowDuckMenu430(Rectangle at)
         {

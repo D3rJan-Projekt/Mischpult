@@ -38,6 +38,8 @@ namespace Mischpult
     {
         // ---- 5.2 (Einsteiger-Hilfe: Standard an, abschaltbar)
         [DataMember] public bool DuckStartersOff;    // fertige Ducking-Vorlagen aus
+        // ---- 5.2.1: im Studio-Look die Leiste oben ausblenden (Standard; an = Leiste oben trotzdem zeigen)
+        [DataMember] public bool StudioUiTopOn;
 
         /// <summary>Die fertigen Vorlagen – in dieser Reihenfolge im Fenster und im Menue.</summary>
         public static readonly DuckStarter[] DuckStarters =

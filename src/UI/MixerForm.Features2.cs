@@ -836,7 +836,7 @@ namespace Mischpult.UI
             if (want)
             {
                 // Platz fuer die Zuege, wenn die Meterbridge zu sehen ist (Titel + Scrollleiste der Bereiche: ca. 34 px)
-                int strips = ClientSize.Height - _top.Height - _bridge.Height - Theme.Px(34);
+                int strips = ClientSize.Height - (_top.Visible ? _top.Height : 0) - _bridge.Height - Theme.Px(34);
                 int need = StripBase.HeightFor(MultiOutput, _bridgeShown ? 110f : 125f);   // etwas Abstand, damit sie nicht flackert
                 if (strips < need) { want = false; _bridgeNoRoom = true; }
             }

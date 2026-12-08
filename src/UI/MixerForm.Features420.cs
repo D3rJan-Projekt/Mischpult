@@ -29,6 +29,7 @@ namespace Mischpult.UI
             "UndoOn", "StudioUiOn", "LiveOn", "ApiOn", "ApiLanOn", "RulesOn",   // 5.0
             "UndoKeepOn", "AbOn", "GuestOn", "StudioUiTouch", "MqttOn", "CompanionOn",   // 5.1
             "DuckStartersOff",   // 5.2
+            "StudioUiTopOn",     // 5.2.1
         };
 
         private void ApplyLook420(MixerSettings s, bool demo)

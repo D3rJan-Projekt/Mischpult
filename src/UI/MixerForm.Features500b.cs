@@ -78,6 +78,7 @@ namespace Mischpult.UI
                 ResumeLayout(true);
             }
             UpdateOutputHostWidth();
+            ApplyTopHide521();   // 5.2.1: Leiste oben im Studio-Look ausblenden
             MarkBgDirty();
         }
 
@@ -98,8 +99,9 @@ namespace Mischpult.UI
             var sc = _settings.Scenes.FirstOrDefault(x => x != null && x.Id == _sceneLit346);
             var np = !_settings.NowPlayingOff ? _nowPlaying?.Current : null;
             if (np != null && (!string.IsNullOrEmpty(np.Title) || !string.IsNullOrEmpty(np.Artist)))
-                l.Add(new StudioSide500.Item { Kind = 4, Small = np.Playing ? "▶ LÄUFT" : "❚❚ PAUSE", Text = string.Join(" – ", new[] { np.Artist, np.Title }.Where(x => !string.IsNullOrEmpty(x))) });
+                l.Add(new StudioSide500.Item { Kind = 4, Id = TopHidden521 ? "np" : null, Small = np.Playing ? "▶ LÄUFT" : "❚❚ PAUSE", Text = string.Join(" – ", new[] { np.Artist, np.Title }.Where(x => !string.IsNullOrEmpty(x))) });
             else l.Add(new StudioSide500.Item { Kind = 4, Small = sc != null ? "SZENE" : "MISCHPULT", Text = sc != null ? sc.Name : Environment.MachineName });
+            if (TopHidden521) AddTopItems521(l, 0, np);   // 5.2.1: Hinweis und Musik-Tasten aus der Leiste oben
             // 5.1: Ebenen (nur mit Gruppen), EDIT mit grosser EQ-Kurve, A/B
             if (_settings.Groups.Count > 0)
             {
@@ -122,6 +124,7 @@ namespace Mischpult.UI
                     l.Add(new StudioSide500.Item { Id = "mg:" + i, Text = _settings.MuteGroups[i].Name ?? "Gruppe", On = _settings.MuteGroups[i].On });
             }
             l.Add(new StudioSide500.Item { Kind = 3 });
+            if (TopHidden521) AddTopItems521(l, 1, np);   // 5.2.1: AUFNAHME, NACHT
             if (_settings.UndoOn)
             {
                 string u = UndoText500;
@@ -131,6 +134,7 @@ namespace Mischpult.UI
             l.Add(new StudioSide500.Item { Id = "duck", Kind = 1, Text = "DUCKING", Small = _settings.DuckOn ? (who ?? "AN") : "AUS", On = _settings.DuckOn, Act = _settings.DuckOn && _duckActive });
             var ch = _settings.Channels.Where(c => !c.Hidden).ToList();
             l.Add(new StudioSide500.Item { Id = "mall", Kind = 1, Text = "ALLE\nSTUMM", On = ch.Count > 0 && ch.All(c => c.Mute) });
+            if (TopHidden521) AddTopItems521(l, 2, np);   // 5.2.1: OPTIONEN und „mehr“
             return l;
         }
 
@@ -147,12 +151,13 @@ namespace Mischpult.UI
             if (id == "undo") return (UndoText500 != null ? "Rückgängig: " + UndoText500 : "Nichts mehr rückgängig zu machen") + "\nRechtsklick: Verlauf";
             if (id == "duck") return "DUCKING an/aus\nRechtsklick: einstellen";
             if (id == "mall") return "Alle Kanäle stumm – nochmal: wieder wie vorher";
-            return null;
+            return SideTip521(id);
         }
 
         private void OnSide500(string id, bool right)
         {
             if (id == "scmore") { ShowScenesMenu(); return; }
+            if (OnSide521(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.2.1
             if (id.StartsWith("lay:") && int.TryParse(id.Substring(4), out int lay)) { SetLayer510(lay); return; }
             if (id == "edit") { ShowEditMenu510(); return; }
             if (id == "ab") { if (right) ShowAbMenu510(Cursor.Position); else AbSwitch510(); _sideSig500 = null; return; }
@@ -201,6 +206,7 @@ namespace Mischpult.UI
             p.Toggle("Große Tasten für Touchscreens", "Die Studio-Leiste wird breiter und ihre Tasten größer – gut zum Tippen auf Touchscreen-PCs und Tablets mit Windows.",
                 () => _settings.StudioUiTouch, v => { _settings.StudioUiTouch = v; ApplyTouch510(); ScheduleSave(); })
                 .Enabled = () => _settings.StudioUiOn;
+            AddStudioUi521(p);   // 5.2.1
         }
 
         /// <summary>5.1: Breite und Tastengroesse der Studio-Leiste (normal oder fuer Touch).</summary>
