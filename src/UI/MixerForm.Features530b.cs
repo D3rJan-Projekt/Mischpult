@@ -393,6 +393,9 @@ namespace Mischpult.UI
 
         private void AddStudioSide530(SPage p)
         {
+            p.Toggle("Studio-Leiste in Design-Farben", "Die Studio-Leiste passt sich dem Design an: Hintergrund wie die Kanalzüge, Tasten wie die Knöpfe im Pult, leuchtende Tasten in der Akzentfarbe, die Anzeige wie die Displays. Aus = das feste Blau wie bei einem Digitalpult.",
+                () => !_settings.StudioSideBlue, v => { _settings.StudioSideBlue = !v; if (_side500 != null) { _side500.DesignColors = v; _side500.Invalidate(); } _sideSig500 = null; ScheduleSave(); })
+                .Enabled = () => _settings.StudioUiOn;
             p.Button("Studio-Leiste anpassen", "Selbst festlegen, was in der Studio-Leiste steht und in welcher Reihenfolge – dazu eigene Tasten (Szene, Sound, Kanal stumm, Regel, Ducking-Vorlage) und ob die Leiste links oder rechts steht. Auch per Rechtsklick auf eine freie Stelle der Leiste.",
                 "Anpassen …", r => ShowSideEditor530(), () => OwnSideLayout530 ? "eigene" : "Standard").Enabled = () => _settings.StudioUiOn;
         }

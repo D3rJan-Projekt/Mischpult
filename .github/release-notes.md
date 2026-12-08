@@ -1,6 +1,12 @@
-**Mischpult 5.3** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.3.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.3.1 – Studio-Leiste passend zum Design
+- Die Studio-Leiste ist nicht mehr fest blau, sondern passt sich dem Design an: Hintergrund wie die Kanalzüge, Tasten wie die Knöpfe im Pult, leuchtende Tasten in der Akzentfarbe, die Anzeige wie die Displays.
+- Abschaltbar: OPTIONEN → Studio-Oberfläche → „Studio-Leiste in Design-Farben“.
+
+![Studio-Leiste in Design-Farben](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/studio-designfarben.png)
 
 ### Neu in 5.3 – Szenen-Vorlagen, eigene Studio-Leiste und Replay
 - **Fertige Szenen-Vorlagen**: **Zocken**, **Streamen**, **Musik hören**, **Film-Abend**, **Meeting & Telefon**, **Nachts leise**, **Konzentriert arbeiten**. Sie stellen sich selbst auf deine Kanäle ein und zeigen vorher, was passiert. Ein Klick legt die Szene an (SZENEN → „Fertige Szenen-Vorlagen …“).

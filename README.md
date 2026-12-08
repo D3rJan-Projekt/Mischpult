@@ -25,6 +25,12 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.3.1 – Studio-Leiste passend zum Design
+
+Die Studio-Leiste rechts ist nicht mehr fest blau, sondern passt sich deinem Design an – Hintergrund, Tasten, Anzeige und leuchtende Tasten in deiner Akzentfarbe. Wer das Blau mag: OPTIONEN → Studio-Oberfläche → „Studio-Leiste in Design-Farben“ aus.
+
+![Studio-Leiste in Design-Farben](bilder/studio-designfarben.png)
+
 ## Neu in 5.3 – Szenen-Vorlagen, eigene Studio-Leiste und Replay
 
 - **Fertige Szenen-Vorlagen**: **Zocken**, **Streamen**, **Musik hören**, **Film-Abend**, **Meeting & Telefon**, **Nachts leise** und **Konzentriert arbeiten** – Mischpult erkennt deine Kanäle und zeigt vorher, was passiert (z. B. „SPIEL 0 · CHAT −3 · MUSIK −18“). Ein Klick legt die Szene an.
@@ -332,6 +338,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.3.1** | Studio-Leiste in den Farben des Designs statt fest blau (abschaltbar) |
 | **5.3** | Fertige Szenen-Vorlagen, Assistent „Wofür?“, Studio-Leiste selbst bauen (eigene Tasten, links/rechts), Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant, Replay: die letzten Sekunden Ton als Clip für Discord |
 | **5.2.1** | Studio-Look ohne doppelte Leiste: die Leiste oben ist weg, Musik-Tasten, AUFNAHME, NACHT, OPTIONEN und „⋯“ stehen rechts in der Studio-Leiste (abschaltbar) |
 | **5.2** | Ducking für Einsteiger: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“; eigene Vorlagen umbenennen |

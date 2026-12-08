@@ -18,6 +18,8 @@ namespace Mischpult.UI
                 "Studio-Leiste anpassen", "Was in der Studio-Leiste steht und in welcher Reihenfolge, bestimmst du selbst – mit ▲ ▼ ✕, die Änderung siehst du sofort. Dazu eigene Tasten: Szene laden, Sound abspielen, Kanal stumm, Regel ausführen, Ducking-Vorlage laden. Und die Leiste links oder rechts. Rechtsklick auf eine freie Stelle der Leiste oder OPTIONEN → Studio-Oberfläche." },
             new[] { "Überall dabei",
                 "Ducking-Vorlagen auf Handy & Stream Deck", "Die Ducking-Vorlagen (fertige und eigene) gibt es jetzt auf der Handy-Fernbedienung, als Stream-Deck-Taste „Ducking-Vorlage“ (leuchtet, solange sie eingestellt ist) und in Home Assistant als Auswahl." },
+            new[] { "5.3.1 – Studio-Leiste passend zum Design",
+                "Studio-Leiste in Design-Farben", "Die Studio-Leiste ist nicht mehr fest blau, sondern passt sich deinem Design an: Hintergrund wie die Kanalzüge, Tasten wie die Knöpfe im Pult, leuchtende Tasten in deiner Akzentfarbe, die Anzeige wie die Displays. Wer das Blau mag, schaltet es hier aus." },
             new[] { "Das krasse Extra",
                 "Replay", "Wie das Video-Replay beim Zocken – nur für Ton: Mischpult hält im Hintergrund immer die letzten 30 Sekunden (15 s bis 2 min) fest, was du hörst, auf Wunsch mit deinem Mikrofon. War gerade etwas lustig? REPLAY drücken – der Clip wird als MP3 gespeichert und liegt in der Zwischenablage: Strg+V in Discord, fertig. Per Taste, Tastenkürzel, Stream Deck, Handy, Home Assistant und Schnittstelle. Zuerst aus." },
         };
@@ -427,7 +429,7 @@ namespace Mischpult.UI
                     Theme.Str(g, part == -4 ? "Neu in Mischpult " + Program.Version : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -4 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
                     y += Theme.F(part == -4 ? 38 : 32);
                     string sub = part == -4
-                        ? "Für alle, die gerade erst anfangen: fertige Szenen-Vorlagen und ein Assistent, der fragt, wofür du den PC nutzt. Die Studio-Leiste baust du dir selbst zusammen, Ducking-Vorlagen gibt es auf Handy, Stream Deck und in Home Assistant – und als krasses Extra das Replay: die letzten Sekunden Ton als Clip, mit Strg+V direkt in Discord. Replay ist zuerst aus, die Vorlagen sind gleich da." +
+                        ? "Für alle, die gerade erst anfangen: fertige Szenen-Vorlagen und ein Assistent, der fragt, wofür du den PC nutzt. Die Studio-Leiste baust du dir selbst zusammen, Ducking-Vorlagen gibt es auf Handy, Stream Deck und in Home Assistant – und als krasses Extra das Replay: die letzten Sekunden Ton als Clip, mit Strg+V direkt in Discord. Replay ist zuerst aus, die Vorlagen sind gleich da. Mit 5.3.1: die Studio-Leiste in den Farben deines Designs." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
                         : part == -3
                         ? "Ducking für alle, die sich damit nicht auskennen: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“. Dazu: eigene Vorlagen umbenennen. Die Vorlagen sind gleich an (nur eine Hilfe, sie ändern nichts von selbst) und lassen sich abschalten. " +

@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.3.1", "Studio-Leiste in den Farben des Designs statt fest blau (Panel, Tasten, Display, Akzentfarbe) – abschaltbar." },
             new[] { "5.3", "Fertige Szenen-Vorlagen („Zocken“, „Film-Abend“, „Meeting & Telefon“ …) · Einrichtungs-Assistent fragt „Wofür?“ und „Wie bedienen?“ · Studio-Leiste selbst zusammenstellen, mit eigenen Tasten, links oder rechts · Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant · Replay: die letzten Sekunden Ton als Clip, mit Strg+V in Discord." },
             new[] { "5.2.1", "Studio-Look aufgeräumt: die doppelte Leiste oben ist weg (abschaltbar), Musik-Tasten, AUFNAHME, NACHT, OPTIONEN und „⋯“ stehen rechts in der Studio-Leiste · ohne Leiste oben kommt bei „Eigene Titelleiste“ die Windows-Leiste zurück." },
             new[] { "5.2", "Ducking für Einsteiger: sieben fertige Vorlagen mit Namen und Erklärung („Discord & Musik“, „Zocken mit Freunden“, „Streamen & Aufnehmen“ …), die sich selbst auf die Kanäle einstellen · Halten = anhören, „Wie vorher“ · auch im Ducking-Fenster, per Rechtsklick auf DUCKING und über die Schnittstelle · eigene Vorlagen umbenennen." },

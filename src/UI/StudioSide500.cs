@@ -44,7 +44,12 @@ namespace Mischpult.UI
 
         protected override void Dispose(bool disposing) { if (disposing) _tip.Dispose(); base.Dispose(disposing); }
 
-        private static readonly Color Lbl = Color.FromArgb(0x9a, 0xa8, 0xc2), EdgeC = Color.FromArgb(0x2d, 0x3e, 0x61);
+        private static readonly Color LblBlue = Color.FromArgb(0x9a, 0xa8, 0xc2), EdgeBlue = Color.FromArgb(0x2d, 0x3e, 0x61);
+
+        /// <summary>5.3.1: in den Farben des Designs (Panel, Tasten, Display, Akzent) statt im festen Digitalpult-Blau.</summary>
+        public bool DesignColors;
+        private Color Lbl => DesignColors ? Theme.TextDim : LblBlue;
+        private Color EdgeC => DesignColors ? Theme.PanelEdge : EdgeBlue;
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -52,9 +57,12 @@ namespace Mischpult.UI
             Theme.Setup(g);
             using (var b = new SolidBrush(Parent?.BackColor ?? Theme.Body)) g.FillRectangle(b, ClientRectangle);
             var r = new RectangleF(Theme.F(4), Theme.F(6), Width - Theme.F(10), Height - Theme.F(12));
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0x20, 0x30, 0x4d), Color.FromArgb(0x14, 0x1d, 0x33), LinearGradientMode.Vertical))
+            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2),
+                DesignColors ? Theme.PanelTop : Color.FromArgb(0x20, 0x30, 0x4d), DesignColors ? Theme.PanelBottom : Color.FromArgb(0x14, 0x1d, 0x33), LinearGradientMode.Vertical))
                 Theme.FillRound(g, b, r, Theme.F(8));
             Theme.StrokeRound(g, EdgeC, 1f, r, Theme.F(8));
+            if (DesignColors)   // obere Lichtkante wie bei den Kanalzuegen
+                using (var p = new Pen(Theme.Alpha(Theme.PanelHighlight, 140), 1f)) g.DrawLine(p, r.X + Theme.F(8), r.Y + 1f, r.Right - Theme.F(8), r.Y + 1f);
             _hits.Clear();
             var items = Items?.Invoke() ?? new List<Item>();
             float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
@@ -116,9 +124,10 @@ namespace Mischpult.UI
 
         private void Display(Graphics g, RectangleF r, Item it)
         {
-            using (var b = new SolidBrush(Color.FromArgb(0x04, 0x07, 0x0a))) Theme.FillRound(g, b, r, Theme.F(5));
-            Theme.StrokeRound(g, it.Id != null && _hover == it.Id ? Color.FromArgb(0x3a, 0x4a, 0x5a) : Color.FromArgb(0x16, 0x18, 0x1b), 1f, r, Theme.F(5));
-            var dc = it.Warn ? Theme.SoloAmber : Theme.DigitalCyan;
+            bool hv = it.Id != null && _hover == it.Id;
+            using (var b = new SolidBrush(DesignColors ? Theme.LcdBg : Color.FromArgb(0x04, 0x07, 0x0a))) Theme.FillRound(g, b, r, Theme.F(5));
+            Theme.StrokeRound(g, DesignColors ? (hv ? Theme.DispEdgeHover : Theme.DispEdge) : hv ? Color.FromArgb(0x3a, 0x4a, 0x5a) : Color.FromArgb(0x16, 0x18, 0x1b), 1f, r, Theme.F(5));
+            var dc = it.Warn ? Theme.SoloAmber : DesignColors ? Theme.LcdText : Theme.DigitalCyan;
             using (var b = new SolidBrush(Color.FromArgb(150, dc)))
                 Theme.Str(g, it.Small ?? "", Theme.UiSemi(7.5f), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(4), r.Width - Theme.F(12), Theme.F(14)), Theme.Left);
             using (var b = new SolidBrush(dc))
@@ -129,6 +138,7 @@ namespace Mischpult.UI
         {
             bool hov = _hover == it.Id && !it.Off, down = _down == it.Id && hov;
             Color top, bot, fg = Color.White;
+            if (DesignColors) { DesignKey(g, r, it, hov, down); return; }
             if (it.Act) { top = Color.FromArgb(0xff, 0xe0, 0x7a); bot = Color.FromArgb(0xe0, 0xa5, 0x1c); fg = Color.FromArgb(0x2a, 0x1d, 0x00); }
             else if (it.On && it.Id == "duck") { top = Color.FromArgb(0x5f, 0xf0, 0xa2); bot = Color.FromArgb(0x22, 0xa9, 0x5a); fg = Color.FromArgb(0x04, 0x23, 0x0f); }
             else if (it.On && (it.Id == "mall" || it.Id == "rec")) { top = Color.FromArgb(0xff, 0x6b, 0x6b); bot = Color.FromArgb(0xcf, 0x2c, 0x2c); }
@@ -154,6 +164,62 @@ namespace Mischpult.UI
                     Theme.Str(g, lines[1], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f, tr.Width, Theme.F(15) * Big), Theme.Center);
                 }
                 else Theme.Str(g, it.Text, Fit(g, it.Text, (it.Kind == 1 ? 10f : 9f) * Big, tr.Width), b, tr, Theme.Center);
+                if (two)
+                    using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
+                        Theme.Str(g, it.Small, Theme.Ui(7.5f * Big), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14) * Big), Theme.Center);
+            }
+        }
+
+        /// <summary>5.3.1: Taste in den Farben des Designs – leuchtende Tasten in Akzent, Gruen (DUCKING), Rot (STUMM, AUFNAHME), Gelb (wirkt gerade).</summary>
+        private void DesignKey(Graphics g, RectangleF r, Item it, bool hov, bool down)
+        {
+            Color lit = it.Act ? Theme.SoloAmber
+                : !it.On ? Color.Empty
+                : it.Id == "duck" || it.Id == "replay" ? Theme.LedGreen
+                : it.Id == "mall" || it.Id == "rec" || (it.Id != null && it.Id.StartsWith("k:mute:")) ? Theme.MuteRed
+                : Theme.Accent;
+            Color top, bot, fg, edge;
+            if (lit.IsEmpty)
+            {
+                top = hov ? Theme.KeyHoverTop : Theme.KeyTop;
+                bot = hov ? Theme.KeyHoverBottom : Theme.KeyBottom;
+                fg = hov ? Theme.Text : Theme.Mix(Theme.TextDim, Theme.Text, 0.55f);
+                edge = Theme.KeyEdge;
+            }
+            else
+            {
+                top = Theme.Lighten(lit, hov ? 0.22f : 0.12f);
+                bot = Theme.Darken(lit, hov ? 0.12f : 0.22f);
+                fg = Theme.TextOn(lit);
+                edge = Theme.Darken(lit, 0.5f);
+            }
+            if (down) { var t = top; top = bot; bot = t; }
+            using (var b = new SolidBrush(Color.FromArgb(110, 0, 0, 0))) Theme.FillRound(g, b, new RectangleF(r.X, r.Y + Theme.F(1.2f), r.Width, r.Height), Theme.F(5));   // Schatten
+            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), top, bot, LinearGradientMode.Vertical)) Theme.FillRound(g, b, r, Theme.F(5));
+            Theme.StrokeRound(g, edge, 1f, r, Theme.F(5));
+            using (var p = new Pen(Color.FromArgb(lit.IsEmpty ? 34 : 70, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
+            if (!lit.IsEmpty && !it.Act)   // Glimmen um leuchtende Tasten
+                Theme.StrokeRound(g, Theme.Alpha(lit, 70), Theme.F(1.4f), RectangleF.Inflate(r, Theme.F(1.2f), Theme.F(1.2f)), Theme.F(6));
+            KeyText(g, r, it, fg);
+        }
+
+        /// <summary>Beschriftung einer Taste (eine oder zwei Zeilen, darunter klein).</summary>
+        private void KeyText(Graphics g, RectangleF r, Item it, Color fg)
+        {
+            int a = it.Off ? 110 : 255;
+            if (it.Icon != null) { Glyph(g, r, it.Icon, Color.FromArgb(a, fg)); return; }
+            bool two = !string.IsNullOrEmpty(it.Small);
+            float th = (it.Kind == 1 ? Theme.F(18) : Theme.F(16)) * Big;
+            var tr = two ? new RectangleF(r.X + Theme.F(3), r.Y + (r.Height - th - Theme.F(13)) / 2f, r.Width - Theme.F(6), th) : new RectangleF(r.X + Theme.F(3), r.Y, r.Width - Theme.F(6), r.Height);
+            using (var b = new SolidBrush(Color.FromArgb(a, fg)))
+            {
+                var lines = (it.Text ?? "").Split('\n');
+                if (lines.Length == 2 && !two)
+                {
+                    Theme.Str(g, lines[0], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f - Theme.F(15) * Big, tr.Width, Theme.F(15) * Big), Theme.Center);
+                    Theme.Str(g, lines[1], Theme.Ui((it.Kind == 1 ? 10f : 9f) * Big, FontStyle.Bold), b, new RectangleF(tr.X, r.Y + r.Height / 2f, tr.Width, Theme.F(15) * Big), Theme.Center);
+                }
+                else Theme.Str(g, it.Text ?? "", Fit(g, it.Text ?? "", (it.Kind == 1 ? 10f : 9f) * Big, tr.Width), b, tr, Theme.Center);
                 if (two)
                     using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
                         Theme.Str(g, it.Small, Theme.Ui(7.5f * Big), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14) * Big), Theme.Center);

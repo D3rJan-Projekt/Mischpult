@@ -33,6 +33,7 @@ namespace Mischpult
         // ---- 5.3 Studio-Leiste selbst zusammenstellen
         [DataMember] public List<string> StudioSideLayout;   // Bausteine und eigene Tasten (null = Standard)
         [DataMember] public bool StudioSideLeft;             // Studio-Leiste links statt rechts
+        [DataMember] public bool StudioSideBlue;             // 5.3.1: Studio-Leiste im festen Blau statt in den Design-Farben
 
         // ---- 5.3 Replay: die letzten Sekunden als Clip speichern
         [DataMember] public bool ReplayOn;          // Replay mitschneiden (Standard aus)

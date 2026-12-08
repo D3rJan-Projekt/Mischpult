@@ -59,7 +59,7 @@ namespace Mischpult.UI
         {
             if (_settings.StudioUiOn && _side500 == null)
             {
-                _side500 = new StudioSide500 { Dock = _settings.StudioSideLeft ? DockStyle.Left : DockStyle.Right, Items = SideItems500, Tip = SideTip500 };   // 5.3: links oder rechts
+                _side500 = new StudioSide500 { Dock = _settings.StudioSideLeft ? DockStyle.Left : DockStyle.Right, Items = SideItems500, Tip = SideTip500, DesignColors = !_settings.StudioSideBlue };   // 5.3: links oder rechts
                 ApplyTouch510();
                 _side500.Clicked += OnSide500;
                 SuspendLayout();
@@ -88,7 +88,8 @@ namespace Mischpult.UI
             if (_side500 == null || now < _nextSide500) return;
             _nextSide500 = now + 0.15;
             var items = SideItems500();
-            string sig = Theme.Design + "|" + _side500.Width + "|" + string.Join(";", items.Select(i => i.Id + "," + i.Text + "," + i.Small + "," + i.On + "," + i.Act + "," + i.Off
+            _side500.DesignColors = !_settings.StudioSideBlue;   // 5.3.1
+            string sig = Theme.Design + "|" + _settings.StudioSideBlue + "|" + Theme.Accent.ToArgb() + "|" + _side500.Width + "|" + string.Join(";", items.Select(i => i.Id + "," + i.Text + "," + i.Small + "," + i.On + "," + i.Act + "," + i.Off
                 + (i.Row != null ? "," + string.Join("/", i.Row.Select(k => k.Id + k.Icon + k.On + k.Text)) : "")));
             if (sig != _sideSig500) { _sideSig500 = sig; _side500.Invalidate(); }
         }
