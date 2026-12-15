@@ -46,6 +46,7 @@ td:first-child{white-space:nowrap}
 <table>
 <tr><th>Adresse</th><th>Was passiert</th></tr>
 <tr><td><code>state</code></td><td>Alles auf einen Blick als JSON: Kanäle (dB, %, MUTE, SOLO), Gruppen, Ausgänge, Szenen, DUCKING, Mute-Gruppen, Aufnahme, was läuft.</td></tr>
+<tr><td><code>mix</code></td><td>Für ein zweites Pult (z. B. ZGDeck): Kanäle, Gruppen und Ausgang mit Fader-Weg (<code>pos</code> 0–1), dB, MUTE, SOLO, Farbe und Pegel links/rechts in dB. Darf oft abgefragt werden (bis 10× pro Sekunde).</td></tr>
 <tr><td><code>channel/MUSIK</code></td><td>Nur dieser Kanal (Gruppen: <code>group/NAME</code>).</td></tr>
 <tr><td><code>channel/MUSIK/mute</code></td><td>MUTE umschalten – oder <code>…/mute/on</code>, <code>…/mute/off</code>.</td></tr>
 <tr><td><code>channel/MUSIK/solo</code></td><td>SOLO umschalten (<code>/on</code>, <code>/off</code>).</td></tr>

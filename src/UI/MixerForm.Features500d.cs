@@ -97,13 +97,14 @@ namespace Mischpult.UI
         private KeyValuePair<int, string> ApiRun500(string[] p, Dictionary<string, string> args)
         {
             string what = p[0].ToLowerInvariant();
-            bool write = !(what == "state" || what == "status" || (p.Length == 2 && (what == "channel" || what == "kanal" || what == "group" || what == "gruppe" || what == "output" || what == "ausgang")));
+            bool write = !(what == "state" || what == "status" || what == "mix" || (p.Length == 2 && (what == "channel" || what == "kanal" || what == "group" || what == "gruppe" || what == "output" || what == "ausgang")));
             if (write && _settings.ApiReadOnly) return Err500(403, "Nur lesen – Steuern ist in den Einstellungen aus");
             if (write && PultLockedNow) return Err500(423, "Das Pult ist gesperrt");
             if (write) NoteSrc500("Schnittstelle");
             switch (what)
             {
                 case "state": case "status": return R500(200, ApiState500());
+                case "mix": return R500(200, ApiMix540());   // 5.4.1: alles fuer ein zweites Pult (ZGDeck) – mit Pegeln
                 case "channel": case "kanal": case "group": case "gruppe": return ApiStrip500(p, what == "group" || what == "gruppe");
                 case "output": case "ausgang": return ApiOutput500(p);
                 case "scene": case "szene":
