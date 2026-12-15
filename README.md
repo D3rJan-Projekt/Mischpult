@@ -25,6 +25,19 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.4 – Yamaha ZG01 im Pult
+
+Wer ein **Yamaha ZG01** hat und ZGDeck (das Steuer-Programm fürs ZG01) benutzt, bekommt rechts bei den Ausgängen einen eigenen **ZG01-Bereich**:
+
+- **ZG01 MIC** mit großem **ON AIR** bzw. **STUMM** – zählt auch, wenn der Mic-Regler am ZG01 ganz unten ist. Klick oder MUTE schaltet das Mikro am ZG01. Der Fader ist das **Selbst-Hören**.
+- **VOICE** und **GAME** – was davon im Kopfhörer ankommt, mit MUTE (merkt sich die Lautstärke).
+- **KOPFHÖRER / LAUTSPRECHER** – Lautstärke am ZG01, Taste schaltet um.
+- Pegel für alles, live in beide Richtungen: Was du am ZG01 oder in ZGDeck änderst, sieht das Pult sofort.
+
+Einschalten unter **OPTIONEN → Fenster & Verbindungen → „ZG01 (ZGDeck)“** (zuerst aus). ZGDeck muss laufen (ab 0.17, Port 47812). Umgekehrt kann ZGDeck das Pult über die offene Schnittstelle steuern – z. B. „Mic an → Ducking an“.
+
+![ZG01 im Pult](bilder/zg01.png)
+
 ## Neu in 5.3.1 – Studio-Leiste passend zum Design
 
 Die Studio-Leiste rechts ist nicht mehr fest blau, sondern passt sich deinem Design an – Hintergrund, Tasten, Anzeige und leuchtende Tasten in deiner Akzentfarbe. Wer das Blau mag: OPTIONEN → Studio-Oberfläche → „Studio-Leiste in Design-Farben“ aus.
@@ -338,6 +351,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.4** | Yamaha ZG01 im Pult (über ZGDeck): Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher – mit Pegeln |
 | **5.3.1** | Studio-Leiste in den Farben des Designs statt fest blau (abschaltbar) |
 | **5.3** | Fertige Szenen-Vorlagen, Assistent „Wofür?“, Studio-Leiste selbst bauen (eigene Tasten, links/rechts), Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant, Replay: die letzten Sekunden Ton als Clip für Discord |
 | **5.2.1** | Studio-Look ohne doppelte Leiste: die Leiste oben ist weg, Musik-Tasten, AUFNAHME, NACHT, OPTIONEN und „⋯“ stehen rechts in der Studio-Leiste (abschaltbar) |

@@ -314,6 +314,7 @@ namespace Mischpult.UI
             if ((_settings.BridgeWinOpen && !_demo) || (_demo && Environment.GetEnvironmentVariable("MISCHPULT_DEMO_BRIDGEWIN") == "1"))
                 BeginInvoke(new Action(ShowBridgeWindow));
             UpdatePultDim(true);
+            BeginInvoke(new Action(ApplyZg540));   // 5.4: ZG01 (ZGDeck)
             if (_demo)
             {
                 if (Environment.GetEnvironmentVariable("MISCHPULT_DEMO_VUWIN") == "1") BeginInvoke(new Action(ShowVuWindow));
@@ -460,6 +461,7 @@ namespace Mischpult.UI
             try { CleanupFeatures14(); } catch { }   // 2.20: OpenRGB trennen
             GpuDraw.Disarm();                          // 3.0: sauber beendet = kein Absturz
             try { CleanupPerf302(); } catch { }        // 3.0.2: Spiele-Vorrang zuruecknehmen
+            try { CleanupZg540(); } catch { }          // 5.4: ZG01
             try { CleanupFeatures340(); } catch { }    // 3.4: Maus-Haken, Messung, Fenster
             _closing = true;   // VU-Fenster bleibt fuer den naechsten Start als "offen" gemerkt
             try { CloseVuWindow(); } catch { }
@@ -1122,6 +1124,7 @@ namespace Mischpult.UI
                 _streamStrip.UpdateMeter(snap.StreamPeak?[0] ?? 0f, snap.StreamPeak?[1] ?? 0f, dt);
             }
             if (_settings.NoiseOn) _noiseStrip.UpdateMeter(snap.NoisePeak?[0] ?? 0f, snap.NoisePeak?[1] ?? 0f, dt);   // 3.5
+            UpdateZg540(dt);   // 5.4: ZG01
             _mic.SetExtras(AnyPadPlaying,
                 _settings.VoiceOn && _settings.VoiceDevice != null ? (snap.Devices.FirstOrDefault(d => string.Equals(d.Id, _settings.VoiceDevice, StringComparison.OrdinalIgnoreCase))?.Name ?? _settings.VoiceDeviceName ?? "Sprach-Ausgang") : null,
                 CurrentVoiceFx().IsOff ? 0 : _settings.VoiceOn && _settings.VoiceDevice != null ? 2 : 1);
@@ -1273,12 +1276,13 @@ namespace Mischpult.UI
             }
 
             if (_settings.StreamOn) { items.Add(_streamStrip); UpdateStreamStrip(); }
+            items.AddRange(ZgStrips540);   // 5.4: Yamaha ZG01 (ZGDeck)
 
             bool same = items.Count == _outputHost.Items.Count;
             for (int i = 0; same && i < items.Count; i++) same = items[i] == _outputHost.Items[i];
             if (!same)
             {
-                _outputHost.Title = (micHere ? "MIKRO · " : "") + (MultiOutput ? "AUSGÄNGE" : "AUSGANG") + (_settings.StreamOn ? " · STREAM" : "");
+                _outputHost.Title = (micHere ? "MIKRO · " : "") + (MultiOutput ? "AUSGÄNGE" : "AUSGANG") + (_settings.StreamOn ? " · STREAM" : "") + (_settings.Zg01On ? " · ZG01" : "");
                 _outputHost.SetItems(items);
                 UpdateOutputHostWidth();
             }

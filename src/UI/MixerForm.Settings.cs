@@ -121,6 +121,7 @@ namespace Mischpult.UI
             AddLive500(p);           // 5.0: Live-Verbindung
             AddApi500(p);            // 5.0: Offene Schnittstelle
             AddSmartHome510(p);      // 5.1: Home Assistant (MQTT), Companion
+            AddZg540(p);             // 5.4: Yamaha ZG01 (ZGDeck)
             pages.Add(p);
 
             // ------------------------------------------------------------ Aussehen
