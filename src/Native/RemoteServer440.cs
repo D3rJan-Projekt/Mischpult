@@ -467,7 +467,8 @@ namespace Mischpult.Native
                 string sub;
                 try { sub = Uri.UnescapeDataString(r.Path.Substring(8).Replace('+', ' ')); } catch { return Json(400, "{\"ok\":false,\"err\":\"Pfad\"}"); }
                 var res = Api(r.Method, sub, args);
-                Note(ip, (res.Key == 200 ? "Schnittstelle: " : "Schnittstelle (" + res.Key + "): ") + (sub.Length > 60 ? sub.Substring(0, 60) + "…" : sub), res.Key == 200);
+                if (!(res.Key == 200 && sub.Equals("mix", StringComparison.OrdinalIgnoreCase)))   // 5.4.1: „mix“ kommt 10x pro Sekunde – nicht jedes Mal notieren
+                    Note(ip, (res.Key == 200 ? "Schnittstelle: " : "Schnittstelle (" + res.Key + "): ") + (sub.Length > 60 ? sub.Substring(0, 60) + "…" : sub), res.Key == 200);
                 return Json(res.Key, res.Value);
             }
             switch (r.Path)

@@ -102,6 +102,52 @@ namespace Mischpult.UI
             }
         }
 
+        // ================================================================ 5.4.1: Schnittstelle „mix“ – Kanaele mit Pegeln fuer ein zweites Pult
+
+        private static string Num541(float v) => float.IsNaN(v) || float.IsInfinity(v) ? "null" : Math.Round(v, 1).ToString("0.0", CultureInfo.InvariantCulture);
+        private static string PkDb541(float lin) => lin <= 1e-6f ? "-90.0" : Num541(Math.Max(-90f, 20f * (float)Math.Log10(lin)));
+        private static string Hex541(int argb) => "#" + (argb & 0xffffff).ToString("x6", CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// GET …/api/v1/mix – Kanaele, Gruppen und Ausgang mit Fader, MUTE, SOLO, Farbe und Pegel (dB, links/rechts).
+        /// Fuer ZGDeck, das die Kanaele des Pults mit anzeigt. Fader: pos 0..1 (wie …/volume/NN%), db = Lautstaerke.
+        /// </summary>
+        private string ApiMix540()
+        {
+            var sb = new System.Text.StringBuilder(4096);
+            sb.Append("{\"ok\":true,\"version\":").Append(J(Program.Version)).Append(",\"curve\":[");
+            var cp = FaderLaw.CurvePos;
+            for (int i = 0; i < cp.Length; i++) sb.Append(i > 0 ? "," : "").Append(cp[i].ToString("0.###", CultureInfo.InvariantCulture));
+            sb.Append("],\"curveDb\":[-90,-60,-40,-30,-20,-10,-5,0],\"channels\":[");
+            bool first = true;
+            foreach (var c in _settings.Channels.Where(x => !x.Hidden))
+            {
+                float[] pk = _channelPeak.TryGetValue(c.Id, out var p4) ? p4 : null;
+                sb.Append(first ? "" : ",").Append("{\"id\":").Append(J("ch:" + c.Id)).Append(",\"name\":").Append(J(c.Name)).Append(",\"color\":").Append(J(Hex541(c.Color)))
+                  .Append(",\"pos\":").Append(c.Fader.ToString("0.####", CultureInfo.InvariantCulture)).Append(",\"db\":").Append(Db500(c.Fader))
+                  .Append(",\"mute\":").Append(c.Mute ? "true" : "false").Append(",\"solo\":").Append(c.Solo ? "true" : "false").Append(",\"lock\":").Append(c.FaderLock ? "true" : "false")
+                  .Append(",\"l\":").Append(PkDb541(pk != null ? pk[0] : 0f)).Append(",\"r\":").Append(PkDb541(pk != null ? pk[1] : 0f)).Append('}');
+                first = false;
+            }
+            sb.Append("],\"groups\":[");
+            first = true;
+            foreach (var g in _settings.Groups)
+            {
+                var pk = GroupPeak(g);
+                sb.Append(first ? "" : ",").Append("{\"id\":").Append(J("grp:" + g.Id)).Append(",\"name\":").Append(J(g.Name)).Append(",\"color\":").Append(J(Hex541(g.Color)))
+                  .Append(",\"pos\":").Append(g.Fader.ToString("0.####", CultureInfo.InvariantCulture)).Append(",\"db\":").Append(Db500(g.Fader))
+                  .Append(",\"mute\":").Append(g.Mute ? "true" : "false").Append(",\"l\":").Append(PkDb541(pk != null && pk.Length > 0 ? pk[0] : 0f)).Append(",\"r\":").Append(PkDb541(pk != null && pk.Length > 1 ? pk[1] : 0f)).Append('}');
+                first = false;
+            }
+            sb.Append(']');
+            var d = DefaultDevice;
+            if (d != null)
+                sb.Append(",\"master\":{\"name\":").Append(J(d.Name)).Append(",\"percent\":").Append(((int)Math.Round(d.Volume * 100)).ToString(CultureInfo.InvariantCulture))
+                  .Append(",\"mute\":").Append(d.Mute ? "true" : "false").Append(",\"l\":").Append(PkDb541(_master?.LastPeakL ?? 0f)).Append(",\"r\":").Append(PkDb541(_master?.LastPeakR ?? 0f)).Append('}');
+            sb.Append(",\"duck\":").Append(_settings.DuckOn ? "true" : "false").Append('}');
+            return sb.ToString();
+        }
+
         // ================================================================ Einstellungen (Fenster & Verbindungen)
 
         private void AddZg540(SPage p)

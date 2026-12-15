@@ -25,6 +25,10 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.4.1 – Mischpult-Kanäle in ZGDeck
+
+ZGDeck (ab 0.18) zeigt alle Kanäle des Mischpults in seinem eigenen Pult (Ebene **MISCHPULT**): Fader, MUTE, SOLO, Farben und Pegel – live in beide Richtungen. So reicht ein offenes Fenster; das Mischpult läuft im Hintergrund weiter und macht den Ton. Dafür unter **OPTIONEN → Fenster & Verbindungen** die **„Offene Schnittstelle“** einschalten und den Schlüssel in ZGDeck eintragen. Neu in der Schnittstelle: `…/api/v1/mix` (Kanäle mit Farbe und Pegel).
+
 ## Neu in 5.4 – Yamaha ZG01 im Pult
 
 Wer ein **Yamaha ZG01** hat und ZGDeck (das Steuer-Programm fürs ZG01) benutzt, bekommt rechts bei den Ausgängen einen eigenen **ZG01-Bereich**:
@@ -351,6 +355,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.4.1** | Schnittstelle `mix` (Kanäle mit Farbe und Pegel) – ZGDeck zeigt alle Mischpult-Kanäle |
 | **5.4** | Yamaha ZG01 im Pult (über ZGDeck): Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher – mit Pegeln |
 | **5.3.1** | Studio-Leiste in den Farben des Designs statt fest blau (abschaltbar) |
 | **5.3** | Fertige Szenen-Vorlagen, Assistent „Wofür?“, Studio-Leiste selbst bauen (eigene Tasten, links/rechts), Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant, Replay: die letzten Sekunden Ton als Clip für Discord |
