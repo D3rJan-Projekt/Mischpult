@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.4", "Yamaha ZG01 im Pult (über ZGDeck): Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher – mit Pegeln, live in beide Richtungen." },
             new[] { "5.3.1", "Studio-Leiste in den Farben des Designs statt fest blau (Panel, Tasten, Display, Akzentfarbe) – abschaltbar." },
             new[] { "5.3", "Fertige Szenen-Vorlagen („Zocken“, „Film-Abend“, „Meeting & Telefon“ …) · Einrichtungs-Assistent fragt „Wofür?“ und „Wie bedienen?“ · Studio-Leiste selbst zusammenstellen, mit eigenen Tasten, links oder rechts · Ducking-Vorlagen auf Handy, Stream Deck und in Home Assistant · Replay: die letzten Sekunden Ton als Clip, mit Strg+V in Discord." },
             new[] { "5.2.1", "Studio-Look aufgeräumt: die doppelte Leiste oben ist weg (abschaltbar), Musik-Tasten, AUFNAHME, NACHT, OPTIONEN und „⋯“ stehen rechts in der Studio-Leiste · ohne Leiste oben kommt bei „Eigene Titelleiste“ die Windows-Leiste zurück." },

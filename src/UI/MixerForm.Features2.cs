@@ -754,6 +754,7 @@ namespace Mischpult.UI
             _mic.BackColor = BodyColor; _mic.InvalidateChrome();
             if (_streamStrip != null) { _streamStrip.BackColor = BodyColor; _streamStrip.InvalidateChrome(); }
             if (_noiseStrip != null) { _noiseStrip.BackColor = BodyColor; _noiseStrip.InvalidateChrome(); }   // 3.5
+            RestyleZg540();   // 5.4
             _addButton.BackColor = BodyColor; _addButton.Invalidate();
             _bridge.BackColor = BodyColor; _bridge.Restyle();
             ApplyCheeks();
@@ -799,6 +800,7 @@ namespace Mischpult.UI
             foreach (var x in _outputStrips.Values) yield return x;
             if (_streamStrip != null) yield return _streamStrip;
             if (_noiseStrip != null && _settings.NoiseOn) yield return _noiseStrip;   // 3.5
+            foreach (var x in ZgStrips540) yield return x;   // 5.4
         }
 
         /// <summary>Alle Zuege neu anordnen (wenn sich die Hoehe der Bereiche aendert).</summary>
@@ -811,6 +813,7 @@ namespace Mischpult.UI
             _mic.Relayout();
             _streamStrip?.Relayout();
             _noiseStrip?.Relayout();
+            foreach (var s in _zgStrips540) s.Relayout();   // 5.4
             _channelHost.Relayout();
             _outputHost.Relayout();
             RefreshStrips();
