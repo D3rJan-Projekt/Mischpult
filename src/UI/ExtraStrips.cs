@@ -236,7 +236,7 @@ namespace Mischpult.UI
             _devBtn = new RectangleF(x, Theme.F(90), iw, Theme.F(20));
             _listRect = new RectangleF(x, Theme.F(138), iw, Theme.F(90 + RowOffset));
             _muteBtn = new RectangleF(x, Theme.F(237 + DynRow + RowOffset), iw, Theme.F(22));
-            AddZone(_nameRect, "device");
+            AddZone(_nameRect, "name");   // 5.5: Griff zum Verschieben
             AddZone(_infoRect, "device");
             AddZone(_devBtn, "device");
             AddZone(_listRect, "list", false);
@@ -257,7 +257,7 @@ namespace Mischpult.UI
                 Theme.Str(g, "STREAM", Theme.FitPlate(g, "STREAM", NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
 
             var ir = _infoRect;
-            bool hoverDev = HoverZone == "device";
+            bool hoverDev = HoverZone == "device" || HoverZone == "name";
             Theme.DrawWell(g, ir, hoverDev);
             if (_device != null)
             {
@@ -297,8 +297,12 @@ namespace Mischpult.UI
             Theme.Engrave(g, left, right, Theme.F(TopSection - 3));
         }
 
+        protected override bool IsMoveHandle(string zone) => zone == "name";
+        protected override void OnHandleClick(string zone, MouseEventArgs e) => OnZoneMouseDown("device", e);
+
         protected override bool OnZoneMouseDown(string zone, MouseEventArgs e)
         {
+            if (zone == "name") zone = "device";   // 5.5
             if (e.Button == MouseButtons.Right || (zone == "device" && e.Button == MouseButtons.Left))
             {
                 Mixer.ShowStreamDeviceMenu(PointToScreen(zone == "device" ? new Point((int)_devBtn.X, (int)_devBtn.Bottom + 2) : e.Location));
@@ -310,6 +314,7 @@ namespace Mischpult.UI
 
         protected override string GetTooltip(string zone)
         {
+            if (zone == "name") return GetTooltip("device") + (Parent is StripHost h && h.CanMove(this) ? "\nZiehen: nach links oder rechts verschieben" : "");   // 5.5
             switch (zone)
             {
                 case "device":

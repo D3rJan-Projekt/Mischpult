@@ -230,6 +230,7 @@ namespace Mischpult.UI
             TopMost = _settings.AlwaysOnTop;
 
             RebuildAppMap();
+            Init550();   // 5.5: Ausgaenge verschiebbar, Zeile fuer Beschreibungen
             BuildChannelStrips();
             PushPolicy();
 
@@ -317,6 +318,7 @@ namespace Mischpult.UI
             BeginInvoke(new Action(ApplyZg540));   // 5.4: ZG01 (ZGDeck)
             if (_demo)
             {
+                BeginInvoke(new Action(DemoShown550));   // 5.5: Beschreibungen, Zug zeigen
                 if (Environment.GetEnvironmentVariable("MISCHPULT_DEMO_VUWIN") == "1") BeginInvoke(new Action(ShowVuWindow));
                 if (Environment.GetEnvironmentVariable("MISCHPULT_DEMO_VUWIN") == "2") BeginInvoke(new Action(ShowSpectrumWindow));
                 // nur Demo/Vorschau: DIM an, FADE auf einem Kanal, Szene laden (Motorfader)
@@ -585,6 +587,7 @@ namespace Mischpult.UI
         private void UpdateOutputHostWidth()
         {
             if (_outputHost == null) return;
+            if (_outputHost.Dock == DockStyle.Fill) return;   // 5.5: nur Ausgaenge – sie haben das ganze Pult
             int want = _outputHost.ContentWidth;
             int max = Math.Max(Theme.Px(140), ClientSize.Width / 2);
             int w = Math.Min(want, max);
@@ -623,7 +626,7 @@ namespace Mischpult.UI
                 if (!oldGroups.TryGetValue(g, out var gs)) gs = new GroupStrip(this, g);
                 else oldGroups.Remove(g);
                 _groupStrips.Add(gs);
-                if (showGrp) items.Add(gs);
+                if (showGrp && !HiddenKey550("grp:" + g.Id)) items.Add(gs);   // 5.5: Gruppe ausgeblendet
             }
             if (_settings.NoiseOn && showCh) items.Add(_noiseStrip);   // 3.5: Einschlaf-Geraeusche
             items.Add(_addButton);
@@ -1247,7 +1250,7 @@ namespace Mischpult.UI
             {
                 foreach (var os in _outputStrips.Values) os.Dispose();
                 _outputStrips.Clear();
-                items.Add(_master);
+                if (!HiddenKey550("master")) items.Add(_master);   // 5.5: ausblendbar
                 var def = DefaultDevice;
                 _master.SetDevice(def, AppsOn(def, true), true);
             }
@@ -1275,8 +1278,9 @@ namespace Mischpult.UI
                 }
             }
 
-            if (_settings.StreamOn) { items.Add(_streamStrip); UpdateStreamStrip(); }
-            items.AddRange(ZgStrips540);   // 5.4: Yamaha ZG01 (ZGDeck)
+            if (_settings.StreamOn) { if (!HiddenKey550("stream")) items.Add(_streamStrip); UpdateStreamStrip(); }
+            items.AddRange(ZgStrips540.Where(z => !StripHidden550(z)));   // 5.4: Yamaha ZG01 (ZGDeck)
+            items = SortOutputs550(items, c => (c as StripBase)?.BridgeKey);   // 5.5: eigene Reihenfolge
 
             bool same = items.Count == _outputHost.Items.Count;
             for (int i = 0; same && i < items.Count; i++) same = items[i] == _outputHost.Items[i];
@@ -1769,6 +1773,8 @@ namespace Mischpult.UI
             else m.Items.Add(new ToolStripMenuItem("Zu den Kanälen stellen", null, (s, e) => SetMicWithOutputs(false)));
             m.Items.Add(new ToolStripMenuItem("Mikro-Kanal ausblenden", null, (s, e) => SetMicVisible(false)));
             AddBridgeShownItem(m.Items, _mic);
+            AddDescItem550(m.Items, _mic);          // 5.5: Beschreibung
+            AddOutputMoveItems550(m.Items, _mic);   // 5.5: bei den Ausgaengen nach links/rechts
             m.Show(screen);
         }
 
@@ -2071,6 +2077,7 @@ namespace Mischpult.UI
             if (_settings.BanksOn) m.Items.Add(BankSub(c));   // 2.18
             AddChannel320Items(m.Items, c);   // 3.2: Breite, Deckel, Ton, im Hintergrund leiser
             AddChannel330Items(m.Items, c);   // 3.3: Symbol, Notiz
+            AddDescItem550(m.Items, strip);   // 5.5: Beschreibung
             AddChannel340Items(m.Items, c, strip, screen);   // 3.4: EQ A/B, zweite Farbe, duplizieren, zuruecksetzen, Aufkleber
             AddChannel430Items(m.Items, c);   // 4.3: Timer
             m.Items.Add(new ToolStripMenuItem("Ausblenden (läuft weiter)", null, (s, e) => SetChannelHidden(c, true)));
@@ -2110,6 +2117,8 @@ namespace Mischpult.UI
             }
             if (defDev != null && (!_settings.OutputNamesOff || _settings.TestToneOn)) { m.Items.Add(new ToolStripSeparator()); AddOutput320Items(m.Items, defDev.Id, defDev.Name); }   // 3.2
             m.Items.Add(new ToolStripSeparator());
+            AddDescItem550(m.Items, _master);          // 5.5: Beschreibung
+            AddOutputMoveItems550(m.Items, _master);   // 5.5: nach links/rechts
             m.Items.Add(new ToolStripMenuItem("Windows-Soundeinstellungen öffnen", null, (s, e) => OpenUri("ms-settings:sound")));
             m.Show(screen);
         }
@@ -2178,6 +2187,8 @@ namespace Mischpult.UI
                 ScheduleSave();
             }));
             AddBridgeShownItem(m.Items, strip);
+            AddDescItem550(m.Items, strip);          // 5.5: Beschreibung
+            AddOutputMoveItems550(m.Items, strip);   // 5.5: nach links/rechts
             AddOutput320Items(m.Items, strip.DeviceId, dev?.Name);   // 3.2: umbenennen, Testton
             AddCoupleItems400(m.Items, strip.DeviceId);   // 4.0: Ausgaenge koppeln
             AddSticker340Items(m.Items, strip, screen);   // 3.4: Aufkleber

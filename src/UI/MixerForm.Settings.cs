@@ -614,6 +614,7 @@ namespace Mischpult.UI
                 () => _settings.StreamOn, v => SetStreamOn(v));
             AddOutputNames320(p);   // 3.2: Ausgaenge umbenennen
             AddTestTone320(p);      // 3.2: Testton links/rechts
+            AddOutputs550(p);       // 5.5: Ausgaenge verschieben, Beschreibungen
             pages.Add(p);
 
             // ------------------------------------------------------------ Automatik

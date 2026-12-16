@@ -14,7 +14,7 @@ namespace Mischpult.UI
     internal sealed partial class MixerForm
     {
         /// <summary>Alle Bausteine in Standard-Reihenfolge.</summary>
-        internal static readonly string[] SideBlocks530 = { "disp", "media", "layers", "edit", "ab", "scenes", "mgroups", "gap", "rec", "replay", "night", "undo", "duck", "mall", "opt" };
+        internal static readonly string[] SideBlocks530 = { "disp", "view", "media", "layers", "edit", "ab", "scenes", "mgroups", "list", "gap", "rec", "replay", "night", "undo", "duck", "mall", "opt" };   // 5.5: view, list
 
         internal static string SideBlockName530(string id)
         {
@@ -23,6 +23,8 @@ namespace Mischpult.UI
                 case "disp": return "Anzeige (Musik / Szene)";
                 case "media": return "Musik-Tasten ⏮ ⏯ ⏭";
                 case "layers": return "Ebenen (mit Gruppen)";
+                case "view": return "ANSICHT: alle / Eingänge / Ausgänge";
+                case "list": return "Liste aller Züge";
                 case "edit": return "EDIT (EQ-Kurve)";
                 case "ab": return "A / B-Vergleich";
                 case "scenes": return "Szenen";
@@ -111,6 +113,7 @@ namespace Mischpult.UI
                     break;
                 case "opt": AddTopItems521(l, 2, np); break;
                 default:
+                    if (AddSideBlock550(l, id)) break;   // 5.5: ANSICHT, Zug-Liste
                     var k = CustomKeyItem530(id);
                     if (k != null) l.Add(k);
                     break;

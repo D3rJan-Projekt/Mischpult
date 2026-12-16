@@ -55,6 +55,7 @@ namespace Mischpult.UI
             ApplyFinal400(s, demo);
             ApplyUpdate410(s, demo);   // 4.1
             ApplyLook420(s, demo);     // 4.2
+            if (demo) ApplyDemo550(s); // 5.5
         }
 
         /// <summary>Einmal nach dem Anzeigen (aus ShownFeatures340).</summary>

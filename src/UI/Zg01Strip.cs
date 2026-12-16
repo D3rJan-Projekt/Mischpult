@@ -86,6 +86,7 @@ namespace Mischpult.UI
         {
             _local = pos;
             _localUntil = DateTime.UtcNow.AddMilliseconds(1500);
+            _dimFrom = -1;   // 5.5: von Hand bewegt = DIM vorbei
             int v = (int)Math.Round(Math.Max(0f, Math.Min(1f, pos)) * 127f);
             if (v != _lastSent || final) { _lastSent = v; _zg.Set(ParamName, v); }
             Invalidate();
@@ -131,17 +132,96 @@ namespace Mischpult.UI
 
         private static float Lin(float db) => db <= -90f ? 0f : (float)Math.Pow(10.0, db / 20.0);
 
-        // ---------------------------------------------------------------- Oberteil
+        // ---------------------------------------------------------------- Oberteil (5.5: aufgebaut wie die anderen Ausgaenge)
+        private RectangleF _stateBtn, _hintRect, _dimBtn, _vuRect, _hpBtn, _spBtn;
+        private int _dimFrom = -1, _dimTo = -1;   // 5.5: DIM – Wert davor und danach (−1 = nicht gedimmt)
+        private string _dimParam;
+        private DateTime _dimAt;
+
+        protected override RectangleF VuRect => VuOn ? _vuRect : RectangleF.Empty;
+
+        /// <summary>DIM aktiv? (wird vergessen, wenn am ZG01 selbst gedreht wurde)</summary>
+        private bool DimLit
+        {
+            get
+            {
+                if (_dimFrom < 0) return false;
+                if ((DateTime.UtcNow - _dimAt).TotalSeconds > 2 && (_dimParam != ParamName || (Raw >= 0 && Raw != _dimTo))) { _dimFrom = -1; return false; }
+                return true;
+            }
+        }
+
+        /// <summary>5.5: DIM – Fader auf ein Drittel, nochmal = wieder wie vorher.</summary>
+        private void PressDim()
+        {
+            if (!_zg.Connected) return;
+            if (DimLit) { _zg.Set(_dimParam, _dimFrom); _dimFrom = -1; }
+            else
+            {
+                int r = Raw;
+                if (r <= 0) return;
+                _dimFrom = r;
+                _dimTo = Math.Max(1, (int)Math.Round(r / 3.0));
+                _dimParam = ParamName;
+                _dimAt = DateTime.UtcNow;
+                _zg.Set(_dimParam, _dimTo);
+            }
+            InvalidateChrome();
+        }
+
+        /// <summary>Mithoeren (Mikro), Voice und Game: aus – nochmal = wieder wie vorher.</summary>
+        private void PressZero()
+        {
+            if (!_zg.Connected) return;
+            int r = Raw;
+            if (r > 0) { _restore = r; _zg.Set(ParamName, 0); }
+            else _zg.Set(ParamName, _restore > 0 ? _restore : 64);
+            _dimFrom = -1;
+            InvalidateChrome();
+        }
+
         protected override void LayoutTop(float w)
         {
             float x = Theme.F(8), iw = w - Theme.F(17);
             _nameRect = new RectangleF(x, Theme.F(12), iw, Theme.F(24));
-            _infoRect = new RectangleF(x, Theme.F(42), iw, Theme.F(184 + RowOffset));
+            _infoRect = new RectangleF(x, Theme.F(42), iw, Theme.F(44));
+            _stateBtn = new RectangleF(x, Theme.F(90), iw, Theme.F(20));
+            _hintRect = new RectangleF(x, Theme.F(138), iw, Theme.F(VuOn ? 26 : 44));
+            _dimBtn = new RectangleF(x, Theme.F(VuOn ? 174 : 193), iw, Theme.F(17));
+            float vt = (float)Math.Round(Theme.F(198)), vb = (float)Math.Round(Theme.F(230 + DynRow + RowOffset));
+            _vuRect = new RectangleF((float)Math.Round(x + Theme.F(1)), vt, (float)Math.Round(iw - Theme.F(2)), vb - vt);
             _keyRect = new RectangleF(x, Theme.F(237 + DynRow + RowOffset), iw, Theme.F(22));
+            float half = (iw - Theme.F(3)) / 2f;
+            _hpBtn = new RectangleF(x, _keyRect.Y, half, _keyRect.Height);
+            _spBtn = new RectangleF(x + half + Theme.F(3), _keyRect.Y, iw - half - Theme.F(3), _keyRect.Height);
             AddZone(_nameRect, "name");
-            AddZone(_infoRect, What == Kind.Out ? "out" : "info", What == Kind.Out || What == Kind.Mic);
-            AddZone(_keyRect, "mute");
+            AddZone(_infoRect, "device");
+            AddZone(_stateBtn, "state");
+            AddZone(_hintRect, "info", false);
+            AddZone(_dimBtn, What == Kind.Mic ? "self" : "dim");
+            if (VuOn) AddZone(_vuRect, "vu", false);
+            if (What == Kind.Out) { AddZone(_hpBtn, "hp"); AddZone(_spBtn, "sp"); }
+            else AddZone(_keyRect, "mute");
         }
+
+        /// <summary>Was das Feld unter „FADER“ sagt.</summary>
+        private string HintText
+        {
+            get
+            {
+                if (!_zg.Connected) return "ZGDeck starten";
+                if (!_zg.Device) return "ZG01 anschließen";
+                switch (What)
+                {
+                    case Kind.Mic: return "dich selbst hören";
+                    case Kind.Voice: return "Chat im Kopfhörer";
+                    case Kind.Game: return "Spiel im Kopfhörer";
+                    default: return Narrow ? "KH " + Pct(_zg.Hp) + "\nLS " + Pct(_zg.Sp) : "KH " + Pct(_zg.Hp) + " · LS " + Pct(_zg.Sp);
+                }
+            }
+        }
+
+        private static string Pct(int raw) => raw < 0 ? "–" : ((int)Math.Round(raw * 100 / 127.0)).ToString(CultureInfo.InvariantCulture) + " %";
 
         protected override void DrawTop(Graphics g)
         {
@@ -156,58 +236,80 @@ namespace Mischpult.UI
             using (var b = new SolidBrush(Theme.PlateText(bg)))
                 Theme.Str(g, Title, Theme.FitPlate(g, Title, NameFitWidth(nr), 12.5f, 7.5f), b, NameTextRect(nr), Theme.Center);
 
-            var r = _infoRect;
-            bool hover = HoverZone == "out" || (What == Kind.Mic && HoverZone == "info");
-            Theme.DrawWell(g, r, hover);
-            Theme.Label(g, "ZG01", new RectangleF(r.X, r.Y + Theme.F(4), r.Width, Theme.F(12)), Theme.Center, Theme.TextFaint, 8f);
+            // Geraet (wie bei den Ausgaengen): ZG01 und der Zustand von ZGDeck
+            var ir = _infoRect;
+            bool hoverDev = HoverZone == "device" || HoverZone == "name";
+            Theme.DrawWell(g, ir, hoverDev);
+            string devName = _zg.Connected && _zg.Device && !string.IsNullOrEmpty(_zg.DeviceName) ? _zg.DeviceName : "ZG01";
+            using (var b = new SolidBrush(_zg.Connected && _zg.Device ? Theme.Text : Theme.TextDim))
+                Theme.Str(g, devName, Theme.Fit(g, devName, ir.Width - Theme.F(8), 11.5f, 8.5f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), ir.Width - Theme.F(6), Theme.F(18)), Theme.Center);
+            string sub = !_zg.Connected ? "ZGDeck aus" : !_zg.Device ? "nicht angeschlossen" : "über ZGDeck";
+            using (var b = new SolidBrush(!_zg.Connected || !_zg.Device ? Theme.WarnText : Theme.TextDim))
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+                Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
 
-            string big, small;
-            Color bigCol;
-            if (!_zg.Connected) { big = "ZGDECK\nAUS"; small = "ZGDeck\nstarten"; bigCol = Theme.TextDim; }
-            else if (!_zg.Device) { big = "ZG01\nFEHLT"; small = "ZG01\nanschließen"; bigCol = Theme.WarnText; }
-            else
+            // Zustand als Taste: ON AIR / STUMM, VOICE AN, KOPFHÖRER …
+            string state; Color stCol;
+            bool live = _zg.Connected && _zg.Device;
+            if (!live) { state = "–"; stCol = Theme.TextDim; }
+            else switch (What)
             {
-                switch (What)
-                {
-                    case Kind.Mic:
-                        big = _zg.Muted ? (_zg.FaderDown && !_zg.MuteKey ? "FADER\nUNTEN" : "STUMM") : "ON AIR";
-                        bigCol = _zg.Muted ? Theme.MuteRed : Theme.LedGreen;
-                        small = "Fader =\nselbst hören";
-                        break;
-                    case Kind.Voice: big = Raw == 0 ? "AUS" : "VOICE"; bigCol = Raw == 0 ? Theme.TextDim : VoiceColor; small = "Chat\nim Kopfhörer"; break;
-                    case Kind.Game: big = Raw == 0 ? "AUS" : "GAME"; bigCol = Raw == 0 ? Theme.TextDim : GameColor; small = "Spiel\nim Kopfhörer"; break;
-                    default: big = _zg.Speaker ? "LAUT-\nSPRECHER" : "KOPF-\nHÖRER"; bigCol = OutColor; small = "Klick =\numschalten"; break;
-                }
+                case Kind.Mic:
+                    state = _zg.Muted ? (_zg.FaderDown && !_zg.MuteKey ? "FADER UNTEN" : "STUMM") : "ON AIR";
+                    stCol = _zg.Muted ? Theme.MuteRed : Theme.OkText;
+                    break;
+                case Kind.Voice: state = Raw == 0 ? "VOICE AUS" : "VOICE AN"; stCol = Raw == 0 ? Theme.TextDim : Theme.Text; break;
+                case Kind.Game: state = Raw == 0 ? "GAME AUS" : "GAME AN"; stCol = Raw == 0 ? Theme.TextDim : Theme.Text; break;
+                default: state = _zg.Speaker ? "LAUTSPRECHER" : "KOPFHÖRER"; stCol = Theme.Text; break;
             }
-            float bh = Theme.F(64);
-            var br = new RectangleF(r.X + Theme.F(3), r.Y + Theme.F(22), r.Width - Theme.F(6), bh);
-            if (_zg.Connected && _zg.Device && What == Kind.Mic)
-            {
-                // Leuchtfeld wie ein ON-AIR-Schild
-                var lamp = new RectangleF(br.X + Theme.F(2), br.Y + Theme.F(6), br.Width - Theme.F(4), Theme.F(40));
-                Theme.FillRound(g, Theme.Alpha(bigCol, _zg.Muted ? 70 : 55), lamp, Theme.F(5));
-                using (var pen = new Pen(Theme.Alpha(bigCol, 200), Math.Max(1f, Theme.F(1.5f)))) g.DrawRectangle(pen, lamp.X, lamp.Y, lamp.Width, lamp.Height);
-                using (var b = new SolidBrush(Theme.IsLight ? Theme.Darken(bigCol, 0.4f) : bigCol))
-                    Theme.Str(g, big, Theme.Fit(g, big.Replace("\n", " "), lamp.Width - Theme.F(6), 14f, 8f), b, lamp, Theme.Center);
-            }
-            else
-                using (var b = new SolidBrush(bigCol))
-                    Theme.Str(g, big, Theme.Ui(big.Contains("\n") ? 11f : 13f, FontStyle.Bold), b, br, Theme.Center);
-            using (var b = new SolidBrush(Theme.TextDim))
+            Theme.DrawDisplayButton(g, _stateBtn, state, HoverZone == "state", stCol, false);
+
+            Theme.Engrave(g, left, right, Theme.F(116));
+            Theme.Label(g, What == Kind.Out ? "LAUTSTÄRKE" : "FADER", new RectangleF(_hintRect.X, Theme.F(121), _hintRect.Width, Theme.F(14)), Theme.Center, Theme.TextFaint, 8.5f);
+            Theme.DrawWell(g, _hintRect, false);
+            string hint = HintText;
+            using (var b = new SolidBrush(live ? Theme.Text : Theme.WarnText))
             using (var sf = new StringFormat(Theme.Center) { Trimming = StringTrimming.EllipsisWord })
-                Theme.Str(g, small, Theme.Ui(8.5f), b, new RectangleF(r.X + Theme.F(4), br.Bottom + Theme.F(4), r.Width - Theme.F(8), r.Bottom - br.Bottom - Theme.F(8)), sf);
+                Theme.Str(g, hint, hint.Contains("\n") ? Theme.Ui(8f) : Theme.Fit(g, hint, _hintRect.Width - Theme.F(6), 9.5f, 7.5f), b, RectangleF.Inflate(_hintRect, -Theme.F(3), -Theme.F(1)), sf);
 
-            Theme.Engrave(g, left, right, Theme.F(232 + DynRow + RowOffset));
-            if (What == Kind.Out) Theme.DrawKey(g, _keyRect, _zg.Speaker ? "LAUTSPR." : "KOPFH.", _zg.Speaker, OutColor, HoverZone == "mute");
+            Theme.Engrave(g, left, right, Theme.F(VuOn ? 169 : 188));
+            if (What == Kind.Mic) Theme.DrawKey(g, _dimBtn, "MITHÖREN", live && Raw > 0, MicColor, HoverZone == "self");
+            else Theme.DrawKey(g, _dimBtn, "DIM", DimLit, Theme.SoloAmber, HoverZone == "dim");
+            if (!VuOn)
+            {
+                Theme.Engrave(g, left, right, Theme.F(188 + DynRow));
+                var font = Theme.UiSemi(12f);
+                float tw = Theme.MeasureSpaced(g, "ZG01", font, Theme.F(3));
+                Theme.DrawSpaced(g, "ZG01", font, Theme.EngraveText, PanelRect.X + (PanelRect.Width - tw) / 2, Theme.F(202 + DynRow + RowOffset / 2), Theme.F(3));
+                Theme.Engrave(g, left, right, Theme.F(232 + DynRow + RowOffset));
+            }
+            if (What == Kind.Out)
+            {
+                bool small = _hpBtn.Width < Theme.F(46);   // schmale Zuege: KH / LS
+                Theme.DrawKey(g, _hpBtn, small ? "KH" : "KOPFH.", live && !_zg.Speaker, OutColor, HoverZone == "hp");
+                Theme.DrawKey(g, _spBtn, small ? "LS" : "LAUTSPR.", live && _zg.Speaker, OutColor, HoverZone == "sp");
+            }
             else DrawMuteKey(g, _keyRect, MuteLit);
             Theme.Engrave(g, left, right, Theme.F(TopSection - 3));
         }
+
+        protected override bool IsMoveHandle(string zone) => zone == "name";
+        protected override void OnHandleClick(string zone, MouseEventArgs e) => Mixer.ShowZgMenu540(this, PointToScreen(e.Location));
 
         protected override bool OnZoneMouseDown(string zone, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right) { Mixer.ShowZgMenu540(this, PointToScreen(e.Location)); return false; }
             if (e.Button != MouseButtons.Left) return false;
-            if (zone == "mute" || zone == "out" || (zone == "info" && What == Kind.Mic)) PressKey();
+            switch (zone)
+            {
+                case "name":
+                case "device": Mixer.ShowZgMenu540(this, PointToScreen(new Point((int)_stateBtn.X, (int)_stateBtn.Bottom + 2))); break;
+                case "state": case "mute": PressKey(); break;
+                case "self": PressZero(); break;
+                case "dim": PressDim(); break;
+                case "hp": if (_zg.Connected && _zg.Speaker) { _zg.SetOutput(false); InvalidateChrome(); } break;
+                case "sp": if (_zg.Connected && !_zg.Speaker) { _zg.SetOutput(true); InvalidateChrome(); } break;
+            }
             return false;
         }
 
@@ -215,12 +317,19 @@ namespace Mischpult.UI
         {
             switch (zone)
             {
-                case "name": return "ZG01 über ZGDeck · Rechtsklick: Einstellungen oder ausblenden";
-                case "info":
-                    return What == Kind.Mic ? "Mikrofon am ZG01 – Klick schaltet stumm bzw. wieder an.\nZählt auch als stumm, wenn der Mic-Regler am ZG01 ganz unten ist." : "Was du im Kopfhörer hörst (Monitor-Mix des ZG01).";
-                case "out": return "Klick: zwischen Kopfhörer und Lautsprecher am ZG01 umschalten.";
+                case "name": return "ZG01 über ZGDeck" + (Parent is StripHost h && h.CanMove(this) ? " · Ziehen: verschieben" : "") + " · Klick oder Rechtsklick: Menü";
+                case "device": return "ZGDeck: " + _zg.Status + "\nKlick: Menü (Einstellungen, ausblenden)";
+                case "state":
+                    return What == Kind.Mic ? "Mikrofon am ZG01 – Klick schaltet stumm bzw. wieder an.\nZählt auch als stumm, wenn der Mic-Regler am ZG01 ganz unten ist."
+                         : What == Kind.Out ? "Klick: zwischen Kopfhörer und Lautsprecher am ZG01 umschalten."
+                         : "Klick: im Kopfhörer aus bzw. wieder an (merkt sich die Lautstärke)";
+                case "info": return What == Kind.Out ? "Lautstärke von Kopfhörer (KH) und Lautsprecher (LS) am ZG01" : "Was du mit diesem Fader im Kopfhörer hörst (Monitor-Mix des ZG01).";
+                case "self": return "Dich selbst im Kopfhörer hören – aus bzw. wieder an (merkt sich die Lautstärke)";
+                case "dim": return "DIM – auf ein Drittel leiser, nochmal: wieder wie vorher";
+                case "hp": return "Ausgang des ZG01: Kopfhörer";
+                case "sp": return "Ausgang des ZG01: Lautsprecher";
                 case "mute":
-                    return What == Kind.Mic ? "Mikrofon am ZG01 stumm schalten" : What == Kind.Out ? "Zwischen Kopfhörer und Lautsprecher umschalten" : "Im Kopfhörer stumm (merkt sich die Lautstärke)";
+                    return What == Kind.Mic ? "Mikrofon am ZG01 stumm schalten" : "Im Kopfhörer stumm (merkt sich die Lautstärke)";
             }
             return null;
         }

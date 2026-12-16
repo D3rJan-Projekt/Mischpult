@@ -62,6 +62,7 @@ namespace Mischpult.UI
                 _side500 = new StudioSide500 { Dock = _settings.StudioSideLeft ? DockStyle.Left : DockStyle.Right, Items = SideItems500, Tip = SideTip500, DesignColors = !_settings.StudioSideBlue };   // 5.3: links oder rechts
                 ApplyTouch510();
                 _side500.Clicked += OnSide500;
+                _side500.ListMoved += OnListMoved550;   // 5.5: Zug in der Liste verschoben
                 SuspendLayout();
                 Controls.Add(_side500);
                 Controls.SetChildIndex(_side500, Controls.GetChildIndex(_bridge));   // vor der Meterbridge andocken = darunter, ganz rechts
@@ -77,6 +78,7 @@ namespace Mischpult.UI
                 _side500 = null;
                 ResumeLayout(true);
             }
+            ApplyView550();   // 5.5: ANSICHT (alle / Eingaenge / Ausgaenge)
             UpdateOutputHostWidth();
             ApplyTopHide521();   // 5.2.1: Leiste oben im Studio-Look ausblenden
             MarkBgDirty();
@@ -90,7 +92,8 @@ namespace Mischpult.UI
             var items = SideItems500();
             _side500.DesignColors = !_settings.StudioSideBlue;   // 5.3.1
             string sig = Theme.Design + "|" + _settings.StudioSideBlue + "|" + Theme.Accent.ToArgb() + "|" + _side500.Width + "|" + string.Join(";", items.Select(i => i.Id + "," + i.Text + "," + i.Small + "," + i.On + "," + i.Act + "," + i.Off
-                + (i.Row != null ? "," + string.Join("/", i.Row.Select(k => k.Id + k.Icon + k.On + k.Text)) : "")));
+                + (i.Row != null ? "," + string.Join("/", i.Row.Select(k => k.Id + k.Icon + k.On + k.Text)) : "")
+                + (i.Entries != null ? "," + string.Join("/", i.Entries.Select(k => k.Id + k.Text + k.On + k.Off + k.Color.ToArgb())) : "")));   // 5.5: Zug-Liste
             if (sig != _sideSig500) { _sideSig500 = sig; _side500.Invalidate(); }
         }
 
@@ -110,6 +113,8 @@ namespace Mischpult.UI
             if (id.StartsWith("sc:")) return "Szene laden";
             if (id == "scmore") return "Alle Szenen";
             if (id.StartsWith("lay:")) return "Welche Züge im Pult stehen";
+            string t550 = SideTip550(id);   // 5.5
+            if (t550 != null) return t550;
             if (id == "edit") return "Große EQ-Kurve für einen Kanal";
             if (id == "ab") return "A/B-Vergleich – Rechtsklick: Menü";
             if (id == "scadd") return "Aktuellen Mix als neue Szene speichern";
@@ -124,6 +129,7 @@ namespace Mischpult.UI
         {
             if (id == "scmore") { ShowScenesMenu(); return; }
             if (id == "side") { ShowSideMenu530(); return; }   // 5.3: Rechtsklick auf eine freie Stelle
+            if (OnSide550(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.5: ANSICHT, Zug-Liste
             if (OnCustomKey530(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.3: eigene Tasten
             if (OnSide521(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.2.1
             if (id.StartsWith("lay:") && int.TryParse(id.Substring(4), out int lay)) { SetLayer510(lay); return; }
@@ -176,6 +182,7 @@ namespace Mischpult.UI
                 .Enabled = () => _settings.StudioUiOn;
             AddStudioUi521(p);   // 5.2.1
             AddStudioSide530(p); // 5.3: Studio-Leiste selbst zusammenstellen
+            AddStudioUi550(p);   // 5.5: ANSICHT, Liste aller Zuege
         }
 
         /// <summary>5.1: Breite und Tastengroesse der Studio-Leiste (normal oder fuer Touch).</summary>

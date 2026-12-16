@@ -25,6 +25,19 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.5 – Ausgänge sortieren, Liste aller Züge und Beschreibungen
+
+- **Ausgänge verschieben wie die Kanäle**: Namensschild eines Ausgangs packen und nach links oder rechts ziehen – Geräte, MASTER, Stream, Mikro und die **ZG01-Züge**, alle untereinander. Oder Rechtsklick → „Nach links schieben“ / „Nach rechts schieben“. Die Reihenfolge bleibt gespeichert, auch wenn ein Gerät mal fehlt. Abschaltbar unter OPTIONEN → Kanäle & Ausgänge.
+- **ANSICHT in der Studio-Leiste**: **ALLE**, **EINGÄNGE** (Kanäle, Gruppen, Mikro) oder **AUSGÄNGE** – nur die Ausgänge bekommen dann das ganze Pult. Nochmal drücken = wieder alle.
+- **Liste aller Züge** in der Studio-Leiste: alle Eingänge und Ausgänge untereinander, mit ihrer Farbe. Klick holt den Zug ins Bild und lässt ihn kurz aufleuchten, das **Auge** blendet ihn aus und wieder ein, **Ziehen** verschiebt ihn (Kanäle unter Kanälen, Ausgänge unter Ausgängen), Rechtsklick: Beschreibung, nach oben/unten. Ist das Fenster zu niedrig, wird die Liste kürzer oder zur Taste „ZÜGE ▾“.
+- **Beschreibung für jeden Zug** – eine Zeile ganz unten, wie Klebeband am Pult: „Fader = Chat im Kopfhörer“, „Hier: Spiel, Musik“ … Klick aufs Feld oder Rechtsklick → „Beschreibung …“. **„Vorschläge eintragen“** (OPTIONEN → Kanäle & Ausgänge) füllt alle Züge auf einmal. Die Zeile erscheint erst, wenn ein Zug eine Beschreibung hat.
+- **ZG01-Züge wie die anderen Ausgänge**: oben das Gerät (ZG01 über ZGDeck), der Zustand als Taste (ON AIR / STUMM, VOICE AN, KOPFHÖRER), was der Fader macht, VU-Meter, **DIM** (auf ein Drittel, nochmal = zurück), **MITHÖREN** beim Mikro, **KH** und **LS** (Kopfhörer / Lautsprecher) als eigene Tasten, SIG/PEAK und die Beschreibung.
+- Alles lässt sich abschalten. ANSICHT und Liste stehen in der Studio-Leiste (auch in einer selbst gebauten – im Editor wieder herausnehmbar).
+
+![Liste aller Züge und Beschreibungen](bilder/zuege-liste.png)
+
+![Nur die Ausgänge](bilder/nur-ausgaenge.png)
+
 ## Neu in 5.4.1 – Mischpult-Kanäle in ZGDeck
 
 ZGDeck (ab 0.18) zeigt alle Kanäle des Mischpults in seinem eigenen Pult (Ebene **MISCHPULT**): Fader, MUTE, SOLO, Farben und Pegel – live in beide Richtungen. So reicht ein offenes Fenster; das Mischpult läuft im Hintergrund weiter und macht den Ton. Dafür unter **OPTIONEN → Fenster & Verbindungen** die **„Offene Schnittstelle“** einschalten und den Schlüssel in ZGDeck eintragen. Neu in der Schnittstelle: `…/api/v1/mix` (Kanäle mit Farbe und Pegel).
@@ -355,6 +368,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.5** | Ausgänge verschieben wie die Kanäle (auch Stream, Mikro, ZG01), Studio-Leiste mit ANSICHT (alle / Eingänge / Ausgänge) und Liste aller Züge, Beschreibung für jeden Zug, ZG01-Züge wie die anderen Ausgänge |
 | **5.4.1** | Schnittstelle `mix` (Kanäle mit Farbe und Pegel) – ZGDeck zeigt alle Mischpult-Kanäle |
 | **5.4** | Yamaha ZG01 im Pult (über ZGDeck): Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher – mit Pegeln |
 | **5.3.1** | Studio-Leiste in den Farben des Designs statt fest blau (abschaltbar) |

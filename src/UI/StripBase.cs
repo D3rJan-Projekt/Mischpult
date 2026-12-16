@@ -26,7 +26,7 @@ namespace Mischpult.UI
 
         /// <summary>Hoehe eines Zugs (Pixel) mit Faderbereich 'fader' (unskaliert) – fuer die Mindestgroesse des Fensters.</summary>
         public static int HeightFor(bool multiOutput, float fader) =>
-            Theme.Px(268f + DynRow + (multiOutput ? 24f : 0f) + LedRowH + fader + 42f - (Compact ? 237f + DynRow + (multiOutput ? 24f : 0f) - CutKeep : 0f));
+            Theme.Px(268f + DynRow + (multiOutput ? 24f : 0f) + LedRowH + fader + 42f + DescRowSpace - (Compact ? 237f + DynRow + (multiOutput ? 24f : 0f) - CutKeep : 0f));
 
         // ---- 2.16 Kompakt-Ansicht: zwischen Namensschild und Tastenreihe wird alles ausgeblendet (Apps, EQ, Knoepfe, VU …),
         // Tasten, SIG/PEAK und Fader ruecken nach oben – die Fader werden laenger. Ein Streifen fuer alle Zuege, damit die Fader fluchten.
@@ -336,9 +336,10 @@ namespace Mischpult.UI
             float px1 = (float)Math.Round(Theme.F(1)), pr = (float)Math.Round(W - Theme.F(2)), pb = (float)Math.Round(H - Theme.F(4));
             PanelRect = new RectangleF(px1, px1, pr - px1, pb - px1);
             float readoutH = Theme.F(22);
-            ReadoutRect = new RectangleF(Theme.F(8), PanelRect.Bottom - Theme.F(8) - readoutH, W - Theme.F(17), readoutH);
+            float bottom = LayoutDesc550(PanelRect.Bottom - Theme.F(8), W);   // 5.5: Beschreibung ganz unten
+            ReadoutRect = new RectangleF(Theme.F(8), bottom - readoutH, W - Theme.F(17), readoutH);
             float faderBottom = ReadoutRect.Y - Theme.F(8);
-            if (HideReadout) { ReadoutRect = RectangleF.Empty; faderBottom = PanelRect.Bottom - Theme.F(8); }   // 4.0: Wert unter dem Fader ausgeblendet
+            if (HideReadout) { ReadoutRect = RectangleF.Empty; faderBottom = bottom; }   // 4.0: Wert unter dem Fader ausgeblendet
 
             float top = Theme.F(TopSection);
             FaderArea = new RectangleF(Theme.F(4), top, W - Theme.F(8), Math.Max(Theme.F(40), faderBottom - top));
@@ -407,6 +408,7 @@ namespace Mischpult.UI
             if (GrShown) AddZone(RectangleF.Inflate(GrRect, Theme.F(2), 0), "gr", false);
             if (Meter.HoldsUntilClickHere) AddZone(RectangleF.Inflate(RectangleF.Union(MeterL, MeterR), Theme.F(2), Theme.F(2)), "meter");
             LayoutKnob400();   // 4.0: Drehknopf-Ansicht
+            if (!DescRect.IsEmpty) AddZone(DescRect, "desc");   // 5.5
             Zones.Add(new Zone(FaderHit, "fader", true));
             InvalidateChrome();
         }
@@ -573,6 +575,8 @@ namespace Mischpult.UI
                         DrawOverlay(g);
                         DrawStickers340(g);   // 3.4: Aufkleber
                         if (!ReadoutRect.IsEmpty) Theme.DrawLcd(g, ReadoutRect, _greetShown ? "" : ReadoutText, Dimmed ? Theme.Darken(Theme.LcdText, 0.45f) : (Color?)null);   // Gruss: leere Anzeige, Schrift kommt live
+                        DrawDesc550(g);   // 5.5: Beschreibung
+                        DrawSpot550(g);   // 5.5: in der Liste angeklickt
                     });
                 }
                 finally { Theme.ExtraDim = 0; }
@@ -1908,6 +1912,7 @@ namespace Mischpult.UI
                 if (_moving) { CancelMove(); return; }
                 if (z == "peak" && ClipLogOn) { Mixer.ShowClipMenu(this, PointToScreen(e.Location)); return; }   // 3.5: zuletzt zu laut
                 if (z == "sig" || z == "peak") { Mixer.ShowLedDialog(z == "peak"); return; }   // Rechtsklick auf SIG/PEAK: Schwelle einstellen
+                if (z == "desc") { Mixer.ShowDescMenu550(this, PointToScreen(e.Location)); return; }   // 5.5: Beschreibung
                 OnZoneMouseDown(z ?? "", e);
                 return;
             }
@@ -1925,6 +1930,7 @@ namespace Mischpult.UI
             if (e.Button == MouseButtons.Left && MultiFaderOn && CanMultiSelect && (ModifierKeys & Keys.Control) != 0 && z == "name") { ToggleSelected(); return; }   // 3.5: Strg+Klick waehlt
             if (z == "peak" && e.Button == MouseButtons.Left && PeakCountOn) { ResetPeakCount(); return; }
             if (z == "meter" && e.Button == MouseButtons.Left) { ResetMeterHold(); return; }
+            if (z == "desc" && e.Button == MouseButtons.Left) { Mixer.BeginEditDesc550(this); return; }   // 5.5: Beschreibung schreiben
             if (e.Button == MouseButtons.Left && z != null && KeyZones.Contains(z)) Mixer.KeyClick();   // Tasten klicken
             // Packen: am Griff (Name) oder an einer freien Stelle des Zugs
             bool free = z == null && PanelRect.Contains(e.Location);
@@ -2191,6 +2197,7 @@ namespace Mischpult.UI
                     "\nRechtsklick: einstellen, ab wann"
                 : _tipZone == "gr" ? GrTooltip
                 : _tipZone == "meter" ? "Pegel – die Spitze bleibt stehen, bis du klickst\nKlick: Spitze löschen"
+                : _tipZone == "desc" ? DescTip550()
                 : GetTooltip(_tipZone);
             if (string.IsNullOrEmpty(text)) return;
             try { _tip.Show(text, this, _tipPoint.X + Theme.Px(14), _tipPoint.Y + Theme.Px(18), 6000); } catch { }

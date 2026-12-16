@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.5", "Ausgänge verschieben wie die Kanäle (auch Stream, Mikro und ZG01) · Studio-Leiste: ANSICHT alle / Eingänge / Ausgänge und Liste aller Züge (zeigen, aus- und einblenden, ziehen) · Beschreibung für jeden Zug · ZG01-Züge aufgebaut wie die anderen Ausgänge (Gerät, Zustand, VU, DIM, MITHÖREN, KOPFH./LAUTSPR.)." },
             new[] { "5.4.1", "Schnittstelle „mix“: Kanäle mit Farbe und Pegel für ein zweites Pult – ZGDeck zeigt damit alle Mischpult-Kanäle in seinem Pult (das Mischpult läuft im Hintergrund weiter)." },
             new[] { "5.4", "Yamaha ZG01 im Pult (über ZGDeck): Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher – mit Pegeln, live in beide Richtungen." },
             new[] { "5.3.1", "Studio-Leiste in den Farben des Designs statt fest blau (Panel, Tasten, Display, Akzentfarbe) – abschaltbar." },

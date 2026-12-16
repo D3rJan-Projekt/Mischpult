@@ -327,7 +327,7 @@ namespace Mischpult.UI
             // VU-Meter zwischen GEHÖRSCHUTZ und MUTE
             float vt = (float)Math.Round(Theme.F(198)), vb = (float)Math.Round(Theme.F(230 + DynRow + RowOffset));
             _vuRect = new RectangleF((float)Math.Round(x + Theme.F(1)), vt, (float)Math.Round(iw - Theme.F(2)), vb - vt);
-            AddZone(_nameRect, "device");
+            AddZone(_nameRect, "name");   // 5.5: Namensschild = Griff zum Verschieben (Klick wie Geraet)
             AddZone(_infoRect, "device");
             AddZone(_devBtn, "device");
             AddZone(_appsRect, "apps", false);
@@ -361,7 +361,7 @@ namespace Mischpult.UI
 
             // Geraete-Info (LCD-artig)
             var ir = _infoRect;
-            bool hoverDev = HoverZone == "device";
+            bool hoverDev = HoverZone == "device" || HoverZone == "name";
             Theme.DrawWell(g, ir, hoverDev);
             if (dev != null)
             {
@@ -442,8 +442,12 @@ namespace Mischpult.UI
             Theme.Engrave(g, left, right, Theme.F(TopSection - 3));
         }
 
+        protected override bool IsMoveHandle(string zone) => zone == "name";
+        protected override void OnHandleClick(string zone, MouseEventArgs e) => OnZoneMouseDown("device", e);
+
         protected override bool OnZoneMouseDown(string zone, MouseEventArgs e)
         {
+            if (zone == "name") zone = "device";   // 5.5
             if (zone == "dim")
             {
                 if (e.Button == MouseButtons.Right) Mixer.ShowDimMenu(PointToScreen(new Point((int)_dimBtn.X, (int)_dimBtn.Bottom + 2)));
@@ -510,6 +514,7 @@ namespace Mischpult.UI
 
         protected override string GetTooltip(string zone)
         {
+            if (zone == "name") return GetTooltip("device") + (Parent is StripHost h && h.CanMove(this) ? "\nZiehen: nach links oder rechts verschieben" : "");   // 5.5
             switch (zone)
             {
                 case "device":

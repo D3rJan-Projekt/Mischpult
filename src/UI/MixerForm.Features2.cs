@@ -134,6 +134,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Umbenennen", null, (s, e) => BeginInvoke(new Action(() => RenameGroup(g)))));
             m.Items.Add(new ToolStripMenuItem("Kanäle wählen …", null, (s, e) => BeginInvoke(new Action(() => ShowGroupMembersMenu(g, screen)))));
+            AddDescItem550(m.Items, strip);   // 5.5: Beschreibung
             AddFaderItems(m.Items, () => g.FaderLock, v => g.FaderLock = v, () => g.FaderMark, v => g.FaderMark = v, () => g.Fader,
                 pos => { g.Fader = pos; OnGroupChanged(g); }, strip);
             var colors = Sub("Farbe", false, Swatch(Color.FromArgb(g.Color)));
@@ -245,6 +246,12 @@ namespace Mischpult.UI
             m.Items.Add(Hint("In OBS: Audio-Eingabe »CABLE Output« (bei VB-Cable)."));
             m.Items.Add(Hint("Das Standardgerät hörst du sonst doppelt."));
             m.Items.Add(new ToolStripMenuItem("Stream-Mix ausschalten", null, (s, e) => SetStreamOn(false)));
+            if (_streamStrip != null && (!_settings.DescOff || _streamStrip.Parent == _outputHost))
+            {
+                m.Items.Add(new ToolStripSeparator());
+                AddDescItem550(m.Items, _streamStrip);          // 5.5: Beschreibung
+                AddOutputMoveItems550(m.Items, _streamStrip);   // 5.5: nach links/rechts
+            }
             m.Show(screen);
         }
 

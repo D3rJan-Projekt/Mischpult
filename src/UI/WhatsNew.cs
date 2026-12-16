@@ -8,6 +8,24 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.5: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections55 =
+        {
+            new[] { "Dein Pult, deine Reihenfolge",
+                "Ausgänge per Maus verschieben", "Die Ausgänge lassen sich jetzt genauso verschieben wie die Kanäle: Namensschild packen und nach links oder rechts ziehen – Geräte, MASTER, Stream, Mikro und die ZG01-Züge, alle untereinander. Oder Rechtsklick → „Nach links schieben“ / „Nach rechts schieben“. Die Reihenfolge bleibt gespeichert, auch wenn ein Gerät mal fehlt." },
+            new[] { "Studio-Leiste",
+                "ANSICHT: ALLE / EINGÄNGE / AUSGÄNGE", "Drei Tasten in der Studio-Leiste: alles, nur die Eingänge (Kanäle, Gruppen, Mikro) oder nur die Ausgänge – dann bekommen sie das ganze Pult. Nochmal drücken = wieder alle.",
+                "Liste aller Züge", "Alle Eingänge und Ausgänge untereinander, mit ihrer Farbe. Klick holt den Zug ins Bild und lässt ihn kurz aufleuchten, das Auge blendet ihn aus und wieder ein, Ziehen verschiebt ihn – Kanäle unter Kanälen, Ausgänge unter Ausgängen. Rechtsklick: Beschreibung, nach oben/unten. Ist die Leiste zu niedrig, wird die Liste kürzer oder zur Taste „ZÜGE ▾“." },
+            new[] { "Für jeden Zug",
+                "Beschreibung unter jedem Zug", "Eine Zeile ganz unten in jedem Zug – wie Klebeband am Pult: „Fader = Chat im Kopfhörer“, „Hier: Spiel, Musik“ … Für Kanäle, Gruppen, Mikro, Ausgänge, Stream und ZG01. Klick aufs Feld oder Rechtsklick → „Beschreibung …“; „Vorschläge eintragen“ füllt alle auf einmal (OPTIONEN → Kanäle & Ausgänge). Die Zeile erscheint erst, wenn ein Zug eine Beschreibung hat.",
+                "ZG01-Züge wie die anderen", "Die ZG01-Züge sind aufgebaut wie die übrigen Ausgänge: oben das Gerät (ZG01 über ZGDeck), darunter der Zustand als Taste (ON AIR / STUMM, VOICE AN, KOPFHÖRER), was der Fader macht, VU-Meter, DIM (auf ein Drittel, nochmal = zurück), MITHÖREN beim Mikro, KOPFH. und LAUTSPR. als eigene Tasten, SIG/PEAK – und die Beschreibung." },
+        };
+
+        internal static int Count55
+        {
+            get { int n = 0; foreach (var s in Sections55) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.3: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections53 =
         {
@@ -426,14 +444,17 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -4; part < 5; part++)
+                    for (int part = -5; part < 5; part++)
                     {
-                    // 4.5 und 4.4 oben, darunter 4.3, 4.2, 4.1 und alles aus 4.0
-                    if (part > -4) y += Theme.F(22);
-                    Theme.Str(g, part == -4 ? "Neu in Mischpult " + Program.Version : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -4 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -4 ? 38 : 32);
-                    string sub = part == -4
-                        ? "Neu in 5.4: dein Yamaha ZG01 als eigener Bereich im Pult (über ZGDeck). Aus 5.3: Für alle, die gerade erst anfangen: fertige Szenen-Vorlagen und ein Assistent, der fragt, wofür du den PC nutzt. Die Studio-Leiste baust du dir selbst zusammen, Ducking-Vorlagen gibt es auf Handy, Stream Deck und in Home Assistant – und als krasses Extra das Replay: die letzten Sekunden Ton als Clip, mit Strg+V direkt in Discord. Replay ist zuerst aus, die Vorlagen sind gleich da. Mit 5.3.1: die Studio-Leiste in den Farben deines Designs." +
+                    // 5.5 oben, darunter 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -5) y += Theme.F(22);
+                    Theme.Str(g, part == -5 ? "Neu in Mischpult " + Program.Version : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -5 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -5 ? 38 : 32);
+                    string sub = part == -5
+                        ? "Dein Pult, wie du es magst: die Ausgänge verschiebst du jetzt genau wie die Kanäle – auch Stream, Mikro und die ZG01-Züge. In der Studio-Leiste zeigt ANSICHT alles, nur die Eingänge oder nur die Ausgänge, und eine Liste aller Züge lässt dich jeden Zug zeigen, ausblenden und verschieben. Dazu bekommt jeder Zug auf Wunsch eine Beschreibung ganz unten, und die ZG01-Züge sind aufgebaut wie die anderen Ausgänge." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
+                        : part == -4
+                        ? "Aus 5.4: dein Yamaha ZG01 als eigener Bereich im Pult (über ZGDeck). Aus 5.3: Für alle, die gerade erst anfangen: fertige Szenen-Vorlagen und ein Assistent, der fragt, wofür du den PC nutzt. Die Studio-Leiste baust du dir selbst zusammen, Ducking-Vorlagen gibt es auf Handy, Stream Deck und in Home Assistant – und als krasses Extra das Replay: die letzten Sekunden Ton als Clip, mit Strg+V direkt in Discord. Replay ist zuerst aus, die Vorlagen sind gleich da. Mit 5.3.1: die Studio-Leiste in den Farben deines Designs." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
                         : part == -3
                         ? "Ducking für alle, die sich damit nicht auskennen: sieben fertige Vorlagen mit Namen und Erklärung, die sich selbst auf deine Kanäle einstellen – mit Anhören und „Wie vorher“. Dazu: eigene Vorlagen umbenennen. Die Vorlagen sind gleich an (nur eine Hilfe, sie ändern nichts von selbst) und lassen sich abschalten. " +
@@ -459,7 +480,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

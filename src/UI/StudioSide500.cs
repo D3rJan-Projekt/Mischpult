@@ -11,13 +11,13 @@ namespace Mischpult.UI
     /// 5.0 – Studio-Leiste rechts am Pult (wie in der Studio-Ansicht am Tablet): Anzeige oben, Szenen, Mute-Gruppen,
     /// unten ZURÜCK, DUCKING und ALLE STUMM. Die Werte kommen bei jedem Zeichnen frisch vom Pult (Items).
     /// </summary>
-    internal sealed class StudioSide500 : Control
+    internal sealed partial class StudioSide500 : Control
     {
         internal sealed class Item
         {
             public string Id, Text, Small;
             public bool On, Act, Off;
-            public int Kind;   // 0 Taste, 1 grosse Taste, 2 Ueberschrift, 3 Luecke (Rest), 4 Anzeige, 5 Reihe (5.2.1)
+            public int Kind;   // 0 Taste, 1 grosse Taste, 2 Ueberschrift, 3 Luecke (Rest), 4 Anzeige, 5 Reihe (5.2.1), 6 Liste (5.5, nimmt den Rest)
             /// <summary>5.2.1: Tasten nebeneinander (Kind 5) – Breite nach Weight.</summary>
             public List<Item> Row;
             public float Weight = 1f;
@@ -25,6 +25,13 @@ namespace Mischpult.UI
             public string Icon;
             /// <summary>5.2.1: Anzeige als Hinweis (bernstein).</summary>
             public bool Warn;
+            /// <summary>5.5: flachere Taste (auch fuer eine Reihe).</summary>
+            public bool Short;
+            /// <summary>5.5: Eintraege der Liste (Kind 6): Kind 2 = Abschnitt, sonst ein Zug (Id, Text, Color, Off = ausgeblendet).</summary>
+            public List<Item> Entries;
+            public Color Color;
+            /// <summary>5.5: Eintraege mit gleicher Art lassen sich gegeneinander verschieben (null = gar nicht).</summary>
+            public string Grp;
         }
 
         public Func<List<Item>> Items;
@@ -66,12 +73,31 @@ namespace Mischpult.UI
             _hits.Clear();
             var items = Items?.Invoke() ?? new List<Item>();
             float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
-            // Hoehen: alles ausser der Luecke
-            float H(Item it) => (it.Kind == 1 ? Theme.F(50) : it.Kind == 2 ? Theme.F(16) : it.Kind == 4 ? Theme.F(46) : it.Kind == 3 ? 0f
-                : it.Kind == 5 && it.Row != null && it.Row.All(k => k.Icon != null) ? Theme.F(28) : Theme.F(32)) * (it.Kind == 2 ? 1f : Big);
-            float fixedH = 0; foreach (var it in items) fixedH += H(it) + gap;
-            // 5.1: zu wenig Platz – hintere Szenen weglassen und „+N SZENEN“ zeigen
+            // Hoehen: alles ausser der Luecke (5.5: die Liste hat eine Mindesthoehe und bekommt den Rest)
+            float listH = Theme.F(124) * Big;
+            bool tight = false;   // 5.5: zu eng – alles etwas flacher
+            float H(Item it)
+            {
+                if (it.Kind == 6) return listH;
+                if (it.Kind == 2) return Theme.F(tight ? 14 : 16);
+                float h = it.Kind == 1 ? (tight ? 40 : 50) : it.Kind == 4 ? (tight ? 40 : 46) : it.Kind == 3 ? 0f
+                    : it.Short ? (tight ? 22 : 25) : it.Kind == 5 && it.Row != null && it.Row.All(k => k.Icon != null) ? (tight ? 24 : 28)
+                    : tight && string.IsNullOrEmpty(it.Small) ? 26 : tight ? 30 : 32;
+                return Theme.F(h) * Big;
+            }
+            float Total() { float t = 0; foreach (var it in items) t += H(it) + gap; return t; }
+            bool hasList = items.Any(i => i.Kind == 6);
+            _listRect = RectangleF.Empty;
+            float fixedH = Total();
             float avail = r.Height - pad * 2;
+            // 5.5: zu wenig Platz – zuerst wird die Liste kuerzer (bis etwa drei Zeilen), dann alles etwas flacher
+            if (hasList && fixedH > avail)
+            {
+                float cut = Math.Min(fixedH - avail, listH - Theme.F(70) * Big);
+                if (cut > 0) { listH -= cut; fixedH -= cut; }
+            }
+            if (fixedH > avail) { tight = true; gap = Theme.F(4); fixedH = Total(); }
+            // 5.1: zu wenig Platz – hintere Szenen weglassen und „+N SZENEN“ zeigen
             int dropped = 0;
             while (fixedH > avail)
             {
@@ -79,7 +105,7 @@ namespace Mischpult.UI
                 if (k < 0) break;
                 fixedH -= H(items[k]) + gap;
                 items.RemoveAt(k);
-                if (dropped++ == 0) fixedH += Theme.F(32) * Big + gap;   // Platz fuer „+N SZENEN“
+                if (dropped++ == 0) fixedH += H(new Item()) + gap;   // Platz fuer „+N SZENEN“
             }
             if (dropped > 0)
             {
@@ -87,11 +113,43 @@ namespace Mischpult.UI
                 if (k < 0) k = items.FindIndex(x => x.Kind == 2 && x.Text == "SZENEN");
                 items.Insert(k + 1, new Item { Id = "scmore", Text = "+" + dropped + " SZENEN ▾" });
             }
+            // 5.5: immer noch zu eng – die Liste faellt weg, damit unten nichts abgeschnitten wird (OPTIONEN)
+            if (hasList && fixedH > avail)
+            {
+                int k = items.FindIndex(i => i.Kind == 6);
+                fixedH -= listH + gap;
+                items.RemoveAt(k);
+                if (k > 0 && items[k - 1].Kind == 2) { fixedH -= H(items[k - 1]) + gap; items.RemoveAt(--k); }
+                hasList = false;
+                // statt der Liste eine Taste, die sie als Menue zeigt
+                var more = new Item { Id = "listmore", Text = "ZÜGE ▾" };
+                items.Insert(k, more);
+                fixedH += H(more) + gap;
+            }
+            // 5.5: sehr niedriges Fenster – Unwichtigeres weglassen, damit unten DUCKING, ALLE STUMM und OPTIONEN bleiben
+            foreach (var pfx in new[] { "status", "night", "rec", "replay", "prev", "lay:", "ab", "view:", "edit", "listmore", "undo" })
+            {
+                if (fixedH <= avail) break;
+                for (int k = items.Count - 1; k >= 0; k--)
+                {
+                    var it = items[k];
+                    bool hit = it.Id != null && (it.Id == pfx || (pfx.EndsWith(":") && it.Id.StartsWith(pfx))) || (it.Row != null && it.Row.Any(z => z.Id == pfx));
+                    if (!hit) continue;
+                    fixedH -= H(it) + gap;
+                    items.RemoveAt(k);
+                }
+                for (int k = items.Count - 1; k >= 0; k--)   // Ueberschriften ohne Tasten darunter
+                    if (items[k].Kind == 2 && (k == items.Count - 1 || items[k + 1].Kind == 2 || items[k + 1].Kind == 3))
+                    {
+                        fixedH -= H(items[k]) + gap;
+                        items.RemoveAt(k);
+                    }
+            }
             float rest = Math.Max(0f, r.Height - pad * 2 - fixedH);
             float y = r.Y + pad;
             foreach (var it in items)
             {
-                float h = it.Kind == 3 ? rest : H(it);
+                float h = it.Kind == 3 ? (hasList ? 0f : rest) : it.Kind == 6 ? H(it) + rest : H(it);
                 var ir = new RectangleF(x, y, w, h);
                 y += h + gap;
                 if (h <= 0) continue;
@@ -118,6 +176,7 @@ namespace Mischpult.UI
                         break;
                     case 0:
                     case 1: Key(g, ir, it); _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
+                    case 6: ListBox(g, ir, it); break;
                 }
             }
         }
@@ -273,6 +332,7 @@ namespace Mischpult.UI
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (ListDragMove550(e)) return;   // 5.5: Zug in der Liste ziehen
             string h = HitAt(e.Location);
             if (h != _hover) { _hover = h; Cursor = h != null ? Cursors.Hand : Cursors.Default; Invalidate(); }
             string tip = h == null ? null : Tip?.Invoke(h);
@@ -281,12 +341,13 @@ namespace Mischpult.UI
 
         public Func<string, string> Tip;
 
-        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hover = null; _down = null; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); if (_listDrag) return; _hover = null; _down = null; Invalidate(); }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
             _down = HitAt(e.Location);
+            ListDragStart550(e);   // 5.5
             Invalidate();
             if (_down != null && e.Button == MouseButtons.Right) { Clicked?.Invoke(_down, true); _down = null; }
             else if (_down == null && e.Button == MouseButtons.Right) Clicked?.Invoke("side", true);   // 5.3: freie Stelle = Leiste anpassen
@@ -295,6 +356,7 @@ namespace Mischpult.UI
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (ListDragEnd550(e)) { _down = null; Invalidate(); return; }   // 5.5: abgelegt
             string h = HitAt(e.Location);
             if (e.Button == MouseButtons.Left && h != null && h == _down) Clicked?.Invoke(h, false);
             _down = null;

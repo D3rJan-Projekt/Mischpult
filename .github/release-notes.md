@@ -1,6 +1,24 @@
-**Mischpult 5.3.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.5** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.5 – Ausgänge sortieren, Liste aller Züge und Beschreibungen
+- **Ausgänge verschieben wie die Kanäle**: Namensschild packen und ziehen – Geräte, MASTER, Stream, Mikro und die ZG01-Züge, alle untereinander. Oder Rechtsklick → „Nach links/rechts schieben“. Die Reihenfolge bleibt gespeichert.
+- **ANSICHT in der Studio-Leiste**: ALLE, EINGÄNGE oder AUSGÄNGE – nur die Ausgänge bekommen dann das ganze Pult.
+- **Liste aller Züge** in der Studio-Leiste: Klick zeigt den Zug im Pult, das Auge blendet ihn aus und ein, Ziehen verschiebt ihn, Rechtsklick: Beschreibung und mehr.
+- **Beschreibung für jeden Zug** – eine Zeile ganz unten, wie Klebeband am Pult („Fader = Chat im Kopfhörer“). „Vorschläge eintragen“ füllt alle auf einmal. Erscheint erst, wenn ein Zug eine hat.
+- **ZG01-Züge wie die anderen Ausgänge**: Gerät, Zustand als Taste, VU-Meter, DIM, MITHÖREN, KH/LS-Tasten, SIG/PEAK und Beschreibung.
+- Alles abschaltbar (OPTIONEN → Kanäle & Ausgänge und → Studio-Oberfläche).
+
+![Liste aller Züge und Beschreibungen](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/zuege-liste.png)
+
+![Nur die Ausgänge](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/nur-ausgaenge.png)
+
+### Neu in 5.4.1 – Mischpult-Kanäle in ZGDeck
+- ZGDeck (ab 0.18) zeigt alle Kanäle des Mischpults in seinem Pult – Fader, MUTE, SOLO, Farben und Pegel, live in beide Richtungen. Dafür die „Offene Schnittstelle“ einschalten (OPTIONEN → Fenster & Verbindungen). Neu in der Schnittstelle: `…/api/v1/mix`.
+
+### Neu in 5.4 – Yamaha ZG01 im Pult
+- Mit Yamaha ZG01 und ZGDeck: eigener ZG01-Bereich bei den Ausgängen – Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher, mit Pegeln. OPTIONEN → Fenster & Verbindungen → „ZG01 (ZGDeck)“. Zuerst aus.
 
 ### Neu in 5.3.1 – Studio-Leiste passend zum Design
 - Die Studio-Leiste ist nicht mehr fest blau, sondern passt sich dem Design an: Hintergrund wie die Kanalzüge, Tasten wie die Knöpfe im Pult, leuchtende Tasten in der Akzentfarbe, die Anzeige wie die Displays.

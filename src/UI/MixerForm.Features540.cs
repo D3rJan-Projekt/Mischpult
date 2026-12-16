@@ -73,6 +73,13 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripMenuItem("ZGDeck: " + (_zg540?.Status ?? "aus")) { Enabled = false });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Einstellungen …", null, (o, e) => ShowSettings("Fenster & Verbindungen")));
+            AddDescItem550(m.Items, strip);          // 5.5: Beschreibung
+            AddOutputMoveItems550(m.Items, strip);   // 5.5: nach links/rechts
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(new ToolStripMenuItem("Diesen Zug ausblenden", null, (o, e) => ToggleHidden550(strip.BridgeKey))
+            { ToolTipText = "Wieder einblenden: Studio-Leiste → Liste (Auge) oder hier im Menü eines anderen ZG01-Zugs" });
+            var hid = _zgStrips540.Where(z => z != strip && StripHidden550(z)).ToList();
+            foreach (var z in hid) { var zz = z; m.Items.Add(new ToolStripMenuItem("„" + zz.DisplayName + "“ wieder einblenden", null, (o, e) => ToggleHidden550(zz.BridgeKey))); }
             m.Items.Add(new ToolStripMenuItem("ZG01-Bereich ausblenden", null, (o, e) => { _settings.Zg01On = false; ApplyZg540(); ScheduleSave(); }));
             m.Show(at);
         }
@@ -159,6 +166,13 @@ namespace Mischpult.UI
             p.Button("Port", "Nur ändern, wenn du in ZGDeck einen anderen Port eingestellt hast. Standard ist 47812.", "Ändern …", r => AskZgPort540(),
                 () => _settings.Zg01PortOrDefault.ToString(CultureInfo.InvariantCulture)).Visible = () => _settings.Zg01On;
             p.Info("Zustand", () => ZgStatus540()).Visible = () => _settings.Zg01On;
+            p.Button("Ausgeblendete ZG01-Züge", "Wieder ins Pult holen, was du per Rechtsklick → „Diesen Zug ausblenden“ weggenommen hast.", "Einblenden", r =>   // 5.5
+            {
+                _settings.HiddenStrips.RemoveAll(k => k.StartsWith("zg:", StringComparison.OrdinalIgnoreCase));
+                SyncOutputs();
+                _sideSig500 = null;
+                ScheduleSave();
+            }).Visible = () => _settings.Zg01On && _settings.HiddenStrips.Any(k => k.StartsWith("zg:", StringComparison.OrdinalIgnoreCase));
         }
     }
 }
