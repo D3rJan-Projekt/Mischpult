@@ -1,6 +1,11 @@
-**Mischpult 5.8.2** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.8.3** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.8.3 – ZG01-Pegel laufen flüssig
+- **ZG01-Pegel weich** (Standard an): Mischpult merkt sich jede Messung des ZG01 mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert – keine Treppen mehr, die ZG01-Züge laufen so flüssig wie die anderen. Dafür ein paar Millisekunden später (steht bei OPTIONEN → Fenster & Verbindungen → „Zustand“).
+- Am besten mit **ZGDeck 0.19.2** – das schickt jede Messung sofort mit genauer Zeit. Mit älteren ZGDeck-Versionen wird es auch schon ruhiger.
+- Abschaltbar: OPTIONEN → Fenster & Verbindungen → „ZG01-Pegel weich“.
 
 ### Neu in 5.8.2 – Ausgänge hängen nicht mehr hinterher
 - **Pegel im Gleichschritt** gleicht jetzt auch aus, wenn die Ausgänge hinter den Kanälen herhängen (mit EQ geht der Ton erst durch den Mischer) – bis 250 ms in beide Richtungen. Einschalten: OPTIONEN → Allgemein → „Pegel im Gleichschritt“.
