@@ -155,16 +155,27 @@ namespace Mischpult.UI
             _lagZgMs581 = zgOn ? Track581(_lagZg581, _estZg581, _lagZgMs581) : double.NaN;
 
             if (!_settings.MeterSyncOn) { if (_syncOut581 >= 0) ApplySync581(0, 0, 0); return; }
-            double ch = double.IsNaN(_lagChMs581) ? 0 : Math.Max(0, _lagChMs581);
-            double zg = double.IsNaN(_lagZgMs581) ? 0 : Math.Max(0, _lagZgMs581);
-            double latest = Math.Min(250, Math.Max(ch, zg));
-            ApplySync581((int)latest, (int)Math.Max(0, latest - ch), (int)Math.Max(0, latest - zg));
+            Delays582(_lagChMs581, _lagZgMs581, out int dOut, out int dCh, out int dZg);
+            ApplySync581(dOut, dCh, dZg);
+        }
+
+        /// <summary>5.8.2: Verzoegerung je Gruppe aus dem Abstand zu den Ausgaengen (ms, positiv = spaeter, negativ = frueher,
+        /// NaN = unbekannt = wie die Ausgaenge). Alle warten auf die spaeteste Quelle – auch wenn die Ausgaenge hinterherhaengen
+        /// (EQ-Weg: der Ton geht erst durch den Mischer, die Kanaele messen ihn vorher). Hoechstens 250 ms.</summary>
+        internal static void Delays582(double lagCh, double lagZg, out int dOut, out int dCh, out int dZg)
+        {
+            double ch = double.IsNaN(lagCh) ? 0 : Math.Max(-250, Math.Min(250, lagCh));
+            double zg = double.IsNaN(lagZg) ? 0 : Math.Max(-250, Math.Min(250, lagZg));
+            double latest = Math.Max(0, Math.Max(ch, zg));   // Ausgaenge = 0
+            dOut = (int)Math.Min(250, latest);
+            dCh = (int)Math.Min(250, latest - ch);
+            dZg = (int)Math.Min(250, latest - zg);
         }
 
         /// <summary>Neue Messung in die Liste der letzten fuenf, Mittel (Median) davon zurueck.</summary>
         private static double Track581(LagMeter581 m, List<int> est, double old)
         {
-            var k = m.Estimate(-10, 25, out double q);
+            var k = m.Estimate(-25, 25, out double q);   // 5.8.2: auch bis 250 ms frueher (Ausgaenge haengen hinterher)
             if (k == null) return old;
             est.Add(k.Value * 10);
             if (est.Count > 5) est.RemoveAt(0);
@@ -214,7 +225,7 @@ namespace Mischpult.UI
             ScheduleSave();
         }
 
-        private static string Ms581(double v) => double.IsNaN(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.Abs(v).ToString("0", CultureInfo.InvariantCulture) + " ms";
+        private static string Ms581(double v) => double.IsNaN(v) ? "–" : Math.Abs(v) < 5 ? "gleich" : Math.Abs(v).ToString("0", CultureInfo.InvariantCulture) + " ms " + (v > 0 ? "später" : "früher");
 
         /// <summary>Zeilen fuer die Bild-Statistik: woher die Pegel kommen und wie weit sie auseinander liegen.</summary>
         private IEnumerable<string> PegelLines581()
@@ -226,7 +237,7 @@ namespace Mischpult.UI
                 src += " · ZG01 " + (double.IsNaN(_zgRate581) ? "keine Pegel" : _zgRate581.ToString("0", CultureInfo.InvariantCulture) + "×/s, Ø " + (double.IsNaN(_zgAge581) ? "–" : _zgAge581.ToString("0", CultureInfo.InvariantCulture) + " ms") + " alt");
             yield return src;
             bool zgShown = _settings.Zg01On && z != null;
-            string lag = "Später als die Ausgänge: Kanäle " + Ms581(_lagChMs581);
+            string lag = "Gegenüber den Ausgängen: Kanäle " + Ms581(_lagChMs581);
             if (zgShown) lag += " · ZG01 " + Ms581(_lagZgMs581);
             yield return lag;
             if (double.IsNaN(_lagChMs581) || (zgShown && double.IsNaN(_lagZgMs581))) yield return "(– = misst noch, braucht Ton mit Bewegung)";
@@ -240,9 +251,10 @@ namespace Mischpult.UI
         private void AddPegel581(SPage p)
         {
             p.Toggle("Pegel im Gleichschritt", () =>
-                "Die Pegel kommen aus verschiedenen Quellen: Ausgänge und Mikro misst Windows direkt, die Kanäle kommen aus einer Messung der Apps " +
-                "(etwas später) und die ZG01-Züge über ZGDeck (noch etwas später). An: Mischpult misst laufend, wie weit sie auseinander liegen, " +
-                "und zeigt die schnelleren Pegel genau so viel später – dann laufen alle zusammen. Gemessen wird, während Ton läuft. Standard aus." +
+                "Die Pegel kommen aus verschiedenen Quellen: Ausgänge und Mikro misst Windows am Gerät, die Kanäle kommen aus einer Messung der Apps " +
+                "und die ZG01-Züge über ZGDeck. Je nach Weg laufen sie nicht genau zusammen – mit EQ geht der Ton erst durch den Mischer, dann hängen die Ausgänge hinterher; " +
+                "ZG01 kommt meist etwas später. An: Mischpult misst laufend, wie weit sie auseinander liegen, und zeigt die früheren Pegel genau so viel später – " +
+                "dann laufen alle zusammen (höchstens 250 ms). Gemessen wird, während Ton läuft. Standard aus." +
                 "\nGerade gemessen: Kanäle " + (double.IsNaN(_lagChMs581) ? "–" : Ms581(_lagChMs581)) +
                 (_settings.Zg01On ? " · ZG01 " + (double.IsNaN(_lagZgMs581) ? "–" : Ms581(_lagZgMs581)) : "") +
                 " (gegenüber den Ausgängen; misst nur, solange die Bild-Statistik oder der Gleichschritt an ist)",

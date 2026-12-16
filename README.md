@@ -25,9 +25,14 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.8.2 – Ausgänge hängen nicht mehr hinterher
+
+- **Pegel im Gleichschritt** gleicht jetzt auch den häufigsten Fall aus: Mit EQ geht der Ton erst durch den Mischer, dann zucken die Ausgänge spürbar nach den Kanälen. Mischpult misst den Abstand (bis 250 ms, in beide Richtungen) und zeigt die Kanäle genau so viel später – Eingang und Ausgang laufen zusammen. Einschalten: OPTIONEN → Allgemein → „Pegel im Gleichschritt“.
+- Die Bild-Statistik schreibt unter PEGEL jetzt „… ms früher“ oder „… ms später“.
+
 ## Neu in 5.8.1 – Pegel laufen zusammen
 
-- **Pegel im Gleichschritt** (OPTIONEN → Allgemein, bei „Kanal-Pegel so schnell wie die Ausgänge“; Standard aus): Ausgänge und Mikro misst Windows direkt, die Kanäle kommen aus einer Messung der Apps etwas später und die ZG01-Züge über ZGDeck noch etwas später. Mischpult misst laufend, wie weit sie auseinander liegen, und zeigt die schnelleren Pegel genau so viel später – dann laufen alle zusammen.
+- **Pegel im Gleichschritt** (OPTIONEN → Allgemein, bei „Kanal-Pegel so schnell wie die Ausgänge“; Standard aus): Ausgänge und Mikro misst Windows am Gerät, die Kanäle kommen aus einer Messung der Apps, die ZG01-Züge über ZGDeck. Mischpult misst laufend, wie weit sie auseinander liegen, und zeigt die früheren Pegel genau so viel später – dann laufen alle zusammen.
 - **ZG01-Pegel lückenlos**: Kommen zwischen zwei Bildern mehrere Pegel von ZGDeck, zählt die höchste Spitze (wie bei den Windows-Pegeln).
 - **ZG01-Pegel nicht doppelt verzögert**: „Pegel an den Ton anpassen“ (Funk/Bluetooth) verzögert die ZG01-Züge nicht mehr zusätzlich. Schalter „ZG01-Pegel auch verzögern“ = wie bis 5.8.
 - **ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu** statt jedes Mal alle ZG01-Züge.
@@ -411,6 +416,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.8.2** | Pegel im Gleichschritt gleicht auch aus, wenn die Ausgänge hinter den Kanälen herhängen (EQ-Weg), bis 250 ms in beide Richtungen |
 | **5.8.1** | Pegel im Gleichschritt (Kanäle, Ausgänge und ZG01 laufen zusammen), ZG01-Pegel lückenlos und nicht doppelt verzögert, ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu, Bild-Statistik mit Teil PEGEL |
 | **5.8** | Sparsamer zeichnen (nur die geänderte Stelle eines Zugs, Studio-Leiste als fertiges Bild), weniger Speicher-Müll, Bild-Statistik „Wo die Zeit hingeht“ mit Kopier-Knopf, Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben |
 | **5.7** | Zug „ZG01 FX“ (Effekte & Szenen aus ZGDeck, Fader = Hall), „Im Stream stumm“ für ZG01 MIC, VOICE und GAME |

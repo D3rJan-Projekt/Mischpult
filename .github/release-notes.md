@@ -1,6 +1,10 @@
-**Mischpult 5.8.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.8.2** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.8.2 – Ausgänge hängen nicht mehr hinterher
+- **Pegel im Gleichschritt** gleicht jetzt auch aus, wenn die Ausgänge hinter den Kanälen herhängen (mit EQ geht der Ton erst durch den Mischer) – bis 250 ms in beide Richtungen. Einschalten: OPTIONEN → Allgemein → „Pegel im Gleichschritt“.
+- Bild-Statistik → PEGEL schreibt „… ms früher“ oder „… ms später“.
 
 ### Neu in 5.8.1 – Pegel laufen zusammen
 - **Pegel im Gleichschritt** (Standard aus): misst, wie viel später Kanäle und ZG01 als die Ausgänge laufen, und zeigt die schnelleren Pegel so viel später – alle laufen zusammen.
