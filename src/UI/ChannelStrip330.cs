@@ -15,7 +15,9 @@ namespace Mischpult.UI
         {
             get
             {
-                if (!SymbolsOn || Config.Symbol == 99) return 0;
+                int own = Mixer.IconOf560(BridgeKey);   // 5.6: selbst gewaehltes Icon (Zug bearbeiten)
+                if (own > 0) return own;
+                if (!SymbolsOn || Config.Symbol == 99 || Mixer.IconsOff560) return 0;
                 if (Config.Symbol > 0) return Config.Symbol;
                 int s = Theme.SymbolFor(Config.Name);
                 if (s == 0 && Apps.Count > 0) s = Theme.SymbolFor(Apps[0].Name);
@@ -24,6 +26,10 @@ namespace Mischpult.UI
         }
 
         private bool NoteShown => NotesOn && !string.IsNullOrEmpty(Config.Note);
+
+        /// <summary>5.6: Icon (selbst gewaehlt oder das Symbol aus 3.3) – der Kanal zeichnet es selbst.</summary>
+        public override int IconNow550 => SymbolNow;
+        protected override bool OwnIconDrawing => true;
 
         protected override string WearKey => "ch:" + Config.Id;
 

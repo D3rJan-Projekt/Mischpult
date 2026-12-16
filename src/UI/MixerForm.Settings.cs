@@ -615,6 +615,7 @@ namespace Mischpult.UI
             AddOutputNames320(p);   // 3.2: Ausgaenge umbenennen
             AddTestTone320(p);      // 3.2: Testton links/rechts
             AddOutputs550(p);       // 5.5: Ausgaenge verschieben, Beschreibungen
+            AddStrips560(p);        // 5.6: Zuege bearbeiten, Icons, fluessig ziehen
             pages.Add(p);
 
             // ------------------------------------------------------------ Automatik

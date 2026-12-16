@@ -32,6 +32,8 @@ namespace Mischpult.UI
             public Color Color;
             /// <summary>5.5: Eintraege mit gleicher Art lassen sich gegeneinander verschieben (null = gar nicht).</summary>
             public string Grp;
+            /// <summary>5.6: Icon des Zugs (Symbol 1.., 0 = keins); bei Abschnitten: zugeklappt = On.</summary>
+            public int Sym;
         }
 
         public Func<List<Item>> Items;

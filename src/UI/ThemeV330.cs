@@ -198,7 +198,8 @@ namespace Mischpult.UI
 
         // ================================================================ Symbole im Namensschild
 
-        public static readonly string[] SymbolNames = { "Automatisch", "Controller", "Note", "Sprechblase", "Film", "Globus", "Zahnrad", "Kopfhörer", "Stern", "Herz", "Lautsprecher" };
+        public static readonly string[] SymbolNames = { "Automatisch", "Controller", "Note", "Sprechblase", "Film", "Globus", "Zahnrad", "Kopfhörer", "Stern", "Herz", "Lautsprecher",
+            "Mikrofon", "Bildschirm", "Glocke", "Mond", "Blitz", "Funk / Stream", "Kamera", "Aufnahme", "Stumm" };   // 5.6: neun dazu
 
         /// <summary>Symbol nach dem Kanalnamen (fuer "automatisch").</summary>
         public static int SymbolFor(string name)
@@ -210,13 +211,19 @@ namespace Mischpult.UI
             if (n.Contains("VIDEO") || n.Contains("FILM") || n.Contains("NETFLIX") || n.Contains("YOUTUBE") || n.Contains("TWITCH")) return 4;
             if (n.Contains("BROWSER") || n.Contains("WEB") || n.Contains("INTERNET")) return 5;
             if (n.Contains("SYSTEM")) return 6;
+            if (n.Contains("MIKRO") || n.Contains("MIC")) return 11;   // 5.6
+            if (n.Contains("MUTE") || n.Contains("STUMM")) return 19;
+            if (n.Contains("MEDAL") || n.Contains("AUFNAHME") || n.Contains("CLIP") || n.Contains("REPLAY")) return 18;
+            if (n.Contains("STREAM") || n.Contains("OBS")) return 16;
+            if (n.Contains("KOPFH") || n.Contains("HEADSET") || n.Contains("HEADPHONE")) return 7;
+            if (n.Contains("LAUTSPR") || n.Contains("SPEAKER") || n.Contains("BOX")) return 10;
             return 0;
         }
 
         /// <summary>Kleines Strich-Symbol (1..10) in r, Farbe c.</summary>
         public static void DrawSymbol(Graphics g, RectangleF r, int sym, Color c)
         {
-            if (sym <= 0 || sym > 10) return;
+            if (sym <= 0 || sym >= SymbolNames.Length) return;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float s = Math.Min(r.Width, r.Height);
@@ -298,6 +305,7 @@ namespace Mischpult.UI
                         g.DrawArc(pen, cx - s * 0.12f, cy - s * 0.2f, s * 0.4f, s * 0.4f, -50, 100);
                         g.DrawArc(pen, cx - s * 0.2f, cy - s * 0.34f, s * 0.68f, s * 0.68f, -50, 100);
                         break;
+                    default: DrawSymbol560(g, q, s, sym, pen, b); break;   // 5.6
                 }
             }
             g.SmoothingMode = sm;

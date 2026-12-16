@@ -182,7 +182,7 @@ namespace Mischpult.UI
             foreach (var z in ZgStrips540) yield return z;
         }
 
-        private StripRef550 MicRef550(string grp) => new StripRef550 { Key = "mic", Name = "MIKRO", Color = _mic.ListColor550, Hidden = _settings.HideMic, Grp = grp };
+        private StripRef550 MicRef550(string grp) => new StripRef550 { Key = "mic", Name = _mic.DisplayName, Color = _mic.ListColor550, Hidden = _settings.HideMic, Grp = grp };
 
         /// <summary>Eingaenge in Pult-Reihenfolge: Kanaele (mit dem Mikro dazwischen) und Gruppen.</summary>
         private List<StripRef550> InputRefs550()
@@ -208,7 +208,7 @@ namespace Mischpult.UI
         {
             var l = new List<StripRef550>();
             if (_settings.MicWithOutputs) l.Add(MicRef550("out"));
-            if (!MultiOutput) l.Add(new StripRef550 { Key = "master", Name = "MASTER", Color = Theme.Accent, Hidden = HiddenKey550("master"), Grp = "out" });
+            if (!MultiOutput) l.Add(new StripRef550 { Key = "master", Name = _master.DisplayName, Color = CustomColor560("master") ?? Theme.Accent, Hidden = HiddenKey550("master"), Grp = "out" });
             else
                 foreach (var d in _snap.Devices)
                 {
@@ -216,18 +216,18 @@ namespace Mischpult.UI
                     l.Add(new StripRef550
                     {
                         Key = "out:" + d.Id, Name = os != null ? os.DisplayName : (d.Name ?? "Ausgang").ToUpperInvariant(),
-                        Color = d.IsDefault ? Theme.Accent : Color.FromArgb(0x9a, 0xa1, 0xab),
+                        Color = CustomColor560("out:" + d.Id) ?? (d.IsDefault ? Theme.Accent : Color.FromArgb(0x9a, 0xa1, 0xab)),
                         Hidden = _settings.HiddenOutputs.Contains(d.Id, StringComparer.OrdinalIgnoreCase), Grp = "out",
                     });
                 }
-            if (_settings.StreamOn) l.Add(new StripRef550 { Key = "stream", Name = "STREAM", Color = ChannelStrip.StreamColor, Hidden = HiddenKey550("stream"), Grp = "out" });
+            if (_settings.StreamOn) l.Add(new StripRef550 { Key = "stream", Name = _streamStrip?.DisplayName ?? "STREAM", Color = _streamStrip?.ListColor550 ?? ChannelStrip.StreamColor, Hidden = HiddenKey550("stream"), Grp = "out" });
             foreach (var z in ZgStrips540)
                 l.Add(new StripRef550 { Key = z.BridgeKey, Name = z.DisplayName, Color = z.ListColor550, Hidden = HiddenKey550(z.BridgeKey), Grp = "out" });
             return SortOutputs550(l, r => r.Key);
         }
 
         private StudioSide500.Item ListEntry550(StripRef550 r) =>
-            new StudioSide500.Item { Id = r.Key, Text = r.Name, Color = r.Color, Off = r.Hidden, Grp = r.Grp, On = _spot550 != null && _spot550.BridgeKey == r.Key };
+            new StudioSide500.Item { Id = r.Key, Text = r.Name, Color = r.Color, Off = r.Hidden, Grp = r.Grp, On = _spot550 != null && _spot550.BridgeKey == r.Key, Sym = ShownIcon560(r.Key) };
 
         /// <summary>Eintraege der Liste – je nach ANSICHT alle, nur Eingaenge oder nur Ausgaenge.</summary>
         private List<StudioSide500.Item> StripListEntries550()
@@ -236,13 +236,15 @@ namespace Mischpult.UI
             int v = View550;
             if (v != 2)
             {
-                e.Add(new StudioSide500.Item { Kind = 2, Text = "EINGÄNGE" });
-                e.AddRange(InputRefs550().Select(ListEntry550));
+                var ins = InputRefs550();   // 5.6: auf- und zuklappen
+                e.Add(new StudioSide500.Item { Kind = 2, Id = "lf:in", Text = _settings.ListFoldIn ? "EINGÄNGE · " + ins.Count : "EINGÄNGE", On = _settings.ListFoldIn });
+                if (!_settings.ListFoldIn) e.AddRange(ins.Select(ListEntry550));
             }
             if (v != 1)
             {
-                e.Add(new StudioSide500.Item { Kind = 2, Text = "AUSGÄNGE" });
-                e.AddRange(OutputRefs550().Select(ListEntry550));
+                var outs = OutputRefs550();
+                e.Add(new StudioSide500.Item { Kind = 2, Id = "lf:out", Text = _settings.ListFoldOut ? "AUSGÄNGE · " + outs.Count : "AUSGÄNGE", On = _settings.ListFoldOut });
+                if (!_settings.ListFoldOut) e.AddRange(outs.Select(ListEntry550));
             }
             return e;
         }
@@ -362,6 +364,7 @@ namespace Mischpult.UI
                 m.Items.Add(it);
             }
             m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(new ToolStripMenuItem("Liste im großen Fenster …", null, (o, a) => ShowAllStrips560()));   // 5.6
             m.Items.Add(Hint("Haken = im Pult · Klick: zeigen · Rechtsklick: Menü"));
             m.Show(Cursor.Position);
         }
@@ -373,6 +376,7 @@ namespace Mischpult.UI
             bool hidden = IsHidden550(key);
             m.Items.Add(Header(NameOf550(key)));
             m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(new ToolStripMenuItem("Bearbeiten (Name, Farbe, Icon, Beschreibung) …", null, (o, e) => BeginInvoke(new Action(() => EditStrip560(key)))) { Font = Theme.Ui(12f, FontStyle.Bold) });   // 5.6
             m.Items.Add(new ToolStripMenuItem("Im Pult zeigen", null, (o, e) => RevealStrip550(key)) { Enabled = !hidden });
             m.Items.Add(new ToolStripMenuItem(hidden ? "Einblenden" : "Ausblenden", null, (o, e) => ToggleHidden550(key)));
             m.Items.Add(new ToolStripMenuItem(DescFor550(key) == null ? "Beschreibung …" : "Beschreibung ändern …", null, (o, e) => BeginInvoke(new Action(() => EditDesc550(key)))) { Enabled = !_settings.DescOff });
@@ -388,6 +392,7 @@ namespace Mischpult.UI
                 m.Items.Add(new ToolStripMenuItem("Nach unten (im Pult nach rechts)", null, (o, e) => OnListMoved550(key, same[i + 1], true)) { Enabled = i < same.Count - 1 });
             }
             m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(new ToolStripMenuItem("Liste im großen Fenster …", null, (o, e) => ShowAllStrips560()));   // 5.6
             m.Items.Add(new ToolStripMenuItem("Liste aus der Leiste nehmen", null, (o, e) => { _settings.StudioListOff = true; _sideSig500 = null; ScheduleSave(); }));
             m.Show(Cursor.Position);
         }
@@ -407,6 +412,7 @@ namespace Mischpult.UI
                 return true;
             }
             if (id == "listmore") { ShowStripMenu550(); return true; }
+            if (OnSide560(id, right)) return true;   // 5.6: auf-/zuklappen, bearbeiten, grosses Fenster
             if (id.StartsWith("lh:"))
             {
                 if (right) ShowListMenu550(id.Substring(3)); else ToggleHidden550(id.Substring(3));
@@ -423,6 +429,8 @@ namespace Mischpult.UI
                      : "Eingänge und Ausgänge";
             if (id.StartsWith("lh:")) return IsHidden550(id.Substring(3)) ? "Ausgeblendet – Klick: wieder ins Pult" : "Im Pult – Klick: ausblenden (läuft weiter)";
             if (id == "listmore") return "Alle Züge (für die Liste ist die Leiste gerade zu niedrig)";
+            string t560 = SideTip560(id);
+            if (t560 != null) return t560;
             if (id.StartsWith("li:"))
             {
                 string d = DescFor550(id.Substring(3));
@@ -521,7 +529,9 @@ namespace Mischpult.UI
         private void AddDescItem550(ToolStripItemCollection items, StripBase s)
         {
             string key = s?.BridgeKey;
-            if (key == null || _settings.DescOff) return;
+            if (key == null) return;
+            items.Add(new ToolStripMenuItem("Bearbeiten (Name, Farbe, Icon, Beschreibung) …", null, (o, e) => BeginInvoke(new Action(() => EditStrip560(key)))));   // 5.6
+            if (_settings.DescOff) return;
             items.Add(new ToolStripMenuItem(DescFor550(key) == null ? "Beschreibung …" : "Beschreibung ändern …", null, (o, e) => BeginInvoke(new Action(() => EditDesc550(key))))
             { ToolTipText = "Eine Zeile ganz unten im Zug, z. B. „Fader = Chat im Kopfhörer“" });
         }

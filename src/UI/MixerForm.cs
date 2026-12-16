@@ -231,6 +231,7 @@ namespace Mischpult.UI
 
             RebuildAppMap();
             Init550();   // 5.5: Ausgaenge verschiebbar, Zeile fuer Beschreibungen
+            Init560();   // 5.6: Zuege bearbeiten, fluessiges Ziehen
             BuildChannelStrips();
             PushPolicy();
 
@@ -319,6 +320,7 @@ namespace Mischpult.UI
             if (_demo)
             {
                 BeginInvoke(new Action(DemoShown550));   // 5.5: Beschreibungen, Zug zeigen
+                BeginInvoke(new Action(DemoShown560));   // 5.6: Icons, Fenster „Alle Züge“, Zug bearbeiten
                 if (Environment.GetEnvironmentVariable("MISCHPULT_DEMO_VUWIN") == "1") BeginInvoke(new Action(ShowVuWindow));
                 if (Environment.GetEnvironmentVariable("MISCHPULT_DEMO_VUWIN") == "2") BeginInvoke(new Action(ShowSpectrumWindow));
                 // nur Demo/Vorschau: DIM an, FADE auf einem Kanal, Szene laden (Motorfader)
@@ -1099,6 +1101,7 @@ namespace Mischpult.UI
                 }
             }
 
+            FlushPush560();   // 5.6: Lautstaerken vom Fader-Ziehen nachschicken
             if (_appMix != null && !_appMix.IsDisposed && _appMix.Visible) _appMix.UpdateLevels(dt);
             UpdateDucking(now, dt);
             Tick430(now, dt);   // 4.3: wer loest aus, Halte-Taste, Timer, Windows-Toene, Akku
@@ -2238,6 +2241,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripMenuItem("Mehrere Ausgänge (Apps auf Geräte aufteilen)", null, (s, e) => SetMultiOutput(!MultiOutput))
             { Checked = MultiOutput, Enabled = _snap.RoutingSupported || MultiOutput || _demo });
 
+            m.Items.Add(new ToolStripMenuItem("Alle Züge (Name, Farbe, Icon, Beschreibung) …", null, (s, e) => ShowAllStrips560()));   // 5.6
             if (MultiOutput)
             {
                 var outs = new ToolStripMenuItem("Ausgänge anzeigen");

@@ -198,14 +198,14 @@ namespace Mischpult.UI
         protected override void OnResizeReset(bool all) => Mixer.SetOutWidth(WidthKey, 0, all, true);
         protected override float FaderShift => DragW > 150 ? (DragW - 150) * 0.45f : 0f;
         protected override bool MasterCap => true;
-        protected override Color AccentColor => Color.FromArgb(0xd8, 0xdc, 0xe1);
+        protected override Color AccentColor => Colored560(Color.FromArgb(0xd8, 0xdc, 0xe1));   // 5.6: eigene Farbe
         protected override Color PanelTint => EdgeColor;
         protected override RectangleF MuteKey => _muteBtn;
-        public override string DisplayName => Fixed ? (_dev?.Name ?? "AUSGANG").ToUpperInvariant() : "MASTER";
+        public override string DisplayName => Fixed ? (_dev?.Name ?? "AUSGANG").ToUpperInvariant() : Named560("MASTER");
         public override string BridgeKey => Fixed ? "out:" + FixedDeviceId : "master";
         protected override RectangleF VuRect => _vuRect;
         protected override bool MuteLit => _dev != null && _dev.Mute;
-        private Color EdgeColor => Fixed && !(_dev?.IsDefault ?? false) ? Color.FromArgb(0x9a, 0xa1, 0xab) : Theme.Accent;
+        private Color EdgeColor => HasColor560 ? AccentColor : Fixed && !(_dev?.IsDefault ?? false) ? Color.FromArgb(0x9a, 0xa1, 0xab) : Theme.Accent;
         protected override float MeterBarWidth => DragW > 140 ? Math.Min(11f, 7f + (DragW - 140) / 30f) : 7f;
         protected override bool Dimmed => _dev != null && _dev.Mute;
         protected override Color MeterTint => Theme.Accent;
@@ -349,9 +349,10 @@ namespace Mischpult.UI
             // Name
             var nr = _nameRect;
             Theme.DrawPlateRim(g, nr);
-            Color bg = Dimmed ? Color.FromArgb(0x6a, 0x6f, 0x76) : Color.FromArgb(0xdb, 0xdf, 0xe4);
+            Color bg = HasColor560 ? (Dimmed ? Theme.Darken(AccentColor, 0.45f) : AccentColor) : Dimmed ? Color.FromArgb(0x6a, 0x6f, 0x76) : Color.FromArgb(0xdb, 0xdf, 0xe4);   // 5.6: eigene Farbe
+            PlateColorIs560(bg);
             Theme.DrawNamePlate(g, nr, bg);
-            string title = Fixed ? (dev?.Name ?? "AUSGANG").ToUpperInvariant() : "MASTER";
+            string title = Fixed ? (dev?.Name ?? "AUSGANG").ToUpperInvariant() : Named560("MASTER");
             var ntr = NameTextRect(nr);
             float nfw = NameFitWidth(nr);
             if (ShowsPhase) { float pw = (nr.Height - Theme.F(6)) * 1.35f + Theme.F(5); ntr.Width -= pw; nfw -= pw; }   // 3.5: Platz fuer das Phasen-Zeichen

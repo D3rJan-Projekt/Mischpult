@@ -570,6 +570,7 @@ namespace Mischpult.UI
                         DrawPanelExtra400(g);   // 4.0 finale: Kanal-Bild ueber den ganzen Zug
                         if (Theme.Wear > 0) Theme.DrawWear(g, PanelRect, WearSeed);   // 3.3: Gebrauchsspuren
                         DrawTopMapped(g);
+                        DrawPlateIcon560(g);   // 5.6: Icon im Namensschild
                         if (VuShown && !VuReplaced) Theme.DrawVuFace(g, VuRect, Dimmed);
                         DrawFaderSection(g);
                         DrawOverlay(g);
@@ -1037,6 +1038,7 @@ namespace Mischpult.UI
             UpdateVu(peakL, peakR, dt, test);
             UpdateBridgeVu(peakL, peakR, dt, test);
             UpdateMotor(dt);
+            FlushDragChrome560();   // 5.6: Wert unter dem Fader nachziehen
             UpdateGreeting();
             UpdateGr(dt, test);
             int n = _segCount;
@@ -1295,9 +1297,9 @@ namespace Mischpult.UI
         private bool NumberShown => ShowNumbers && _number > 0;
 
         /// <summary>Platz fuer den Namen im Schild (mit Nummer etwas nach rechts versetzt).</summary>
-        protected RectangleF NameTextRect(RectangleF nr) => NumberShown
+        protected RectangleF NameTextRect(RectangleF nr) => WithIcon560(nr, NumberShown   // 5.6: Platz fuer das Icon
             ? new RectangleF(nr.X + Theme.F(_number >= 10 ? 24 : 20), nr.Y, nr.Width - Theme.F(_number >= 10 ? 26 : 22), nr.Height)
-            : new RectangleF(nr.X + Theme.F(2), nr.Y, nr.Width - Theme.F(4), nr.Height);
+            : new RectangleF(nr.X + Theme.F(2), nr.Y, nr.Width - Theme.F(4), nr.Height));
 
         /// <summary>Breite, in die der Name passen muss.</summary>
         protected float NameFitWidth(RectangleF nr) => NameTextRect(nr).Width - Theme.F(4);
@@ -1595,7 +1597,7 @@ namespace Mischpult.UI
         protected float ShownFaderPos => _testFader >= 0f ? _testFader : _motorPos >= 0f ? _motorPos : _testArmed && !_testRunning && !_testAbort ? 0f : FaderPos;
 
         /// <summary>Fader wird gerade live gezeichnet (Selbsttest oder Motorfader)? Dann Position, sonst -1.</summary>
-        private float LiveFaderPos => _testFader >= 0f ? _testFader : _motorPos;
+        private float LiveFaderPos => _testFader >= 0f ? _testFader : _motorPos >= 0f ? _motorPos : DragLivePos560;   // 5.6: auch beim Ziehen live
 
         // --------------------------------------------------------------- Motorfader
         // Beim Laden einer Szene fahren die Fader wie bei einem Digitalpult mit Motorfadern an ihre neue Stelle,
@@ -1949,6 +1951,7 @@ namespace Mischpult.UI
                 var cap = new RectangleF(SlotX - CapW / 2 - Theme.F(3), PosToY(ShownFaderPos) - CapH / 2 - Theme.F(3), CapW + Theme.F(6), CapH + Theme.F(6));
                 _dragging = true;
                 Capture = true;
+                BeginDragLive560();   // 5.6: Kappe faehrt live
                 if (_testRunning || _testArmed) { _testAbort = true; InvalidateChrome(); }
                 if (!cap.Contains(e.Location) && !KnobView)   // 4.0: am Drehknopf springt nichts, nur ziehen
                 {
@@ -2019,7 +2022,7 @@ namespace Mischpult.UI
                 _lastY = e.Y;
                 _dragVirtual -= dy / (TravelBottom - TravelTop) * (fine ? 0.2f : 1f);
                 float p = DragSnap(Clamp(_dragVirtual), fine);   // 3.4.6: einrasten (falls an)
-                if (p != FaderPos) { float was = FaderPos; NoteTrail400(was, p); OnFaderMoved(p, false); MoveSelectedBy(was, p, false); InvalidateChrome(); }
+                if (p != FaderPos) { float was = FaderPos; NoteTrail400(was, p); OnFaderMoved(p, false); MoveSelectedBy(was, p, false); DragMoved560(); }   // 5.6: nicht mehr den ganzen Zug
                 return;
             }
             if (_dragZone != null)
@@ -2033,9 +2036,10 @@ namespace Mischpult.UI
             string z = ZoneAt(e.Location);
             if (z != HoverZone)
             {
+                string was = HoverZone;
                 HoverZone = z;
                 Cursor = z != null && IsClickable(z) ? Cursors.Hand : Cursors.Default;
-                InvalidateChrome();
+                if (HoverMatters560(was, z)) InvalidateChrome();   // 5.6: ueber Pegel und Skala nicht alles neu zeichnen
                 HideTip();
                 _tipZone = z;
                 if (z != null) _tipTimer.Start();
@@ -2066,6 +2070,7 @@ namespace Mischpult.UI
             if (_dragging)
             {
                 _dragging = false;
+                EndDragLive560();
                 Capture = false;
                 OnFaderMoved(FaderPos, true);
                 MoveSelectedBy(FaderPos, FaderPos, true);   // 3.5: die anderen gewaehlten auch festschreiben
@@ -2125,6 +2130,7 @@ namespace Mischpult.UI
                 if (!float.IsNaN(target))
                 {
                     _dragging = false;
+                    EndDragLive560();
                     Capture = false;
                     float from = ShownFaderPos;
                     OnFaderMoved(Clamp(target), true);

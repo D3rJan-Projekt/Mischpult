@@ -25,6 +25,18 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.6 – Züge selbst gestalten, Fenster „Alle Züge“ und flüssigere Fader
+
+- **Zug bearbeiten**: Name, Farbe, Icon und Beschreibung für jeden Zug in einem Fenster – für Kanäle, Gruppen, Mikro, Ausgänge, MASTER, Stream und die ZG01-Züge. Die Vorschau oben zeigt sofort, wie es aussieht. Öffnen: in der Liste rechts auf den Stift ✎ oder doppelt auf den Zug, im Fenster „Alle Züge“ oder per Rechtsklick auf einen Zug → „Bearbeiten …“.
+- **Icons**: 19 fertige Symbole zum Anklicken (Controller, Note, Chat, Kopfhörer, Lautsprecher, Mikrofon, Bildschirm, Glocke, Mond, Blitz, Funk, Kamera, Aufnahme, Stumm …). Das Icon steht rechts im Namensschild, in der Liste und oben in der Meterbridge.
+- **Fenster „Alle Züge“**: die Liste als großes Fenster – Farbe, Icon, Name und Beschreibung auf einen Blick, ≡ ziehen zum Verschieben, Auge zum Aus- und Einblenden, ✎ zum Bearbeiten. Öffnen über ⤢ oben rechts in der Liste, OPTIONEN → „Alle Züge …“ oder OPTIONEN → Kanäle & Ausgänge.
+- **Liste auf- und zuklappen**: EINGÄNGE und AUSGÄNGE klappen per Klick auf und zu, zugeklappt steht nur die Anzahl da.
+- **Flüssiger**: Beim Fader-Ziehen fährt nur noch die Kappe mit, statt bei jeder Mausbewegung den ganzen Zug neu zu zeichnen; die Lautstärke geht höchstens alle 15 ms an Windows, Gruppen-Fader zeichnen ihre Kanäle seltener neu, und über Pegel und Skala zeichnet die Maus nichts mehr neu. Abschaltbar: OPTIONEN → Kanäle & Ausgänge → „Fader flüssig ziehen“.
+
+![Zug bearbeiten](bilder/zug-bearbeiten.png)
+
+![Alle Züge](bilder/alle-zuege.png)
+
 ## Neu in 5.5 – Ausgänge sortieren, Liste aller Züge und Beschreibungen
 
 - **Ausgänge verschieben wie die Kanäle**: Namensschild eines Ausgangs packen und nach links oder rechts ziehen – Geräte, MASTER, Stream, Mikro und die **ZG01-Züge**, alle untereinander. Oder Rechtsklick → „Nach links schieben“ / „Nach rechts schieben“. Die Reihenfolge bleibt gespeichert, auch wenn ein Gerät mal fehlt. Abschaltbar unter OPTIONEN → Kanäle & Ausgänge.
@@ -368,6 +380,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.6** | Zug bearbeiten (Name, Farbe, Icon, Beschreibung) für alle Züge, 19 Icons im Namensschild, in der Liste und in der Meterbridge, Fenster „Alle Züge“, Liste auf- und zuklappen, flüssigeres Fader-Ziehen |
 | **5.5** | Ausgänge verschieben wie die Kanäle (auch Stream, Mikro, ZG01), Studio-Leiste mit ANSICHT (alle / Eingänge / Ausgänge) und Liste aller Züge, Beschreibung für jeden Zug, ZG01-Züge wie die anderen Ausgänge |
 | **5.4.1** | Schnittstelle `mix` (Kanäle mit Farbe und Pegel) – ZGDeck zeigt alle Mischpult-Kanäle |
 | **5.4** | Yamaha ZG01 im Pult (über ZGDeck): Mikro mit ON AIR/STUMM, Selbst-Hören, Voice und Game im Kopfhörer, Kopfhörer/Lautsprecher – mit Pegeln |

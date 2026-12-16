@@ -69,6 +69,7 @@ namespace Mischpult.UI
         protected override void OnFaderMoved(float pos, bool final)
         {
             Config.Fader = pos;
+            if (!final) { Mixer.OnGroupDragged560(Config); return; }   // 5.6: beim Ziehen sparsamer
             Mixer.OnGroupChanged(Config);
         }
 
@@ -183,13 +184,13 @@ namespace Mischpult.UI
         public StreamStrip(MixerForm mixer) : base(mixer) { }
 
         public override int StripWidth => Theme.Px(118);
-        protected override Color AccentColor => ChannelStrip.StreamColor;
+        protected override Color AccentColor => Colored560(ChannelStrip.StreamColor);   // 5.6: eigene Farbe
         /// <summary>4.0 (finale): Absenkung des Stream-Limiters (dB, −1 = Limiter aus).</summary>
         public static float LimitGr = -1f;
         protected override bool HasGr => Mixer.StreamLimitWanted;
         protected override float GrTarget => Math.Max(0f, LimitGr);
         protected override string GrTooltip => "Stream-Limiter (−1 dB True-Peak): " + (LimitGr > 0.05f ? "−" + LimitGr.ToString("0.0", CultureInfo.GetCultureInfo("de-DE")) + " dB" : "greift gerade nicht");
-        public override string DisplayName => "STREAM";
+        public override string DisplayName => Named560("STREAM");   // 5.6: eigener Name
         public override string BridgeKey => "stream";
         protected override RectangleF MuteKey => _muteBtn;
         protected override bool MuteLit => Mixer.StreamMute;
@@ -245,7 +246,7 @@ namespace Mischpult.UI
 
         protected override void DrawTop(Graphics g)
         {
-            Color col = ChannelStrip.StreamColor;
+            Color col = AccentColor;
             float left = PanelRect.X + Theme.F(6), right = PanelRect.Right - Theme.F(6);
             Theme.DrawColorEdge(g, PanelRect, col);
             var nr = _nameRect;
@@ -254,7 +255,7 @@ namespace Mischpult.UI
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
             using (var b = new SolidBrush(Theme.PlateText(bg)))
-                Theme.Str(g, "STREAM", Theme.FitPlate(g, "STREAM", NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
+                Theme.Str(g, DisplayName, Theme.FitPlate(g, DisplayName, NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
 
             var ir = _infoRect;
             bool hoverDev = HoverZone == "device" || HoverZone == "name";

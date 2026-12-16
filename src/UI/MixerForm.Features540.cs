@@ -17,7 +17,7 @@ namespace Mischpult.UI
         private ZgDeckClient _zg540;
         private readonly List<Zg01Strip> _zgStrips540 = new List<Zg01Strip>();
         private volatile bool _zgDirty540;
-        private string _zgSig540;
+        private long _zgSig540 = long.MinValue;
 
         /// <summary>Zuege, die gerade im Pult stehen (leer, wenn der Bereich aus ist).</summary>
         private IEnumerable<Zg01Strip> ZgStrips540 => _settings.Zg01On ? (IEnumerable<Zg01Strip>)_zgStrips540 : Enumerable.Empty<Zg01Strip>();
@@ -37,7 +37,7 @@ namespace Mischpult.UI
                 if (!_zg540.Running) _zg540.Start();
             }
             else _zg540?.Stop();
-            _zgSig540 = null;
+            _zgSig540 = long.MinValue;
             try { SyncOutputs(); } catch { }
             foreach (var s in _zgStrips540) s.InvalidateChrome();
         }
@@ -48,7 +48,9 @@ namespace Mischpult.UI
             if (!_settings.Zg01On || _zg540 == null) return;
             foreach (var s in _zgStrips540) s.Feed(dt);
             var z = _zg540;
-            string sig = z.Connected + "|" + z.Device + "|" + z.Muted + "|" + z.MuteKey + "|" + z.FaderDown + "|" + z.Speaker + "|" + z.Hp + "|" + z.Sp + "|" + z.Self + "|" + z.Voice + "|" + z.Game + "|" + z.Status;
+            // 5.6: Zahl statt Text – jedes Bild, ohne Muell fuer den Speicher
+            int f = (z.Connected ? 1 : 0) | (z.Device ? 2 : 0) | (z.Muted ? 4 : 0) | (z.MuteKey ? 8 : 0) | (z.FaderDown ? 16 : 0) | (z.Speaker ? 32 : 0);
+            long sig = ((((((long)f * 131 + z.Hp) * 131 + z.Sp) * 131 + z.Self) * 131 + z.Voice) * 131 + z.Game) * 31 + (z.Status?.GetHashCode() ?? 0);
             if (!_zgDirty540 && sig == _zgSig540) return;
             _zgDirty540 = false;
             _zgSig540 = sig;

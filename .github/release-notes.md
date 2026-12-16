@@ -1,6 +1,17 @@
-**Mischpult 5.5** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.6** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.6 – Züge selbst gestalten, Fenster „Alle Züge“ und flüssigere Fader
+- **Zug bearbeiten**: Name, Farbe, Icon und Beschreibung für jeden Zug – Kanäle, Gruppen, Mikro, Ausgänge, MASTER, Stream, ZG01. Öffnen über ✎ oder Doppelklick in der Liste, im Fenster „Alle Züge“ oder per Rechtsklick → „Bearbeiten …“.
+- **Icons**: 19 fertige Symbole – im Namensschild, in der Liste und in der Meterbridge.
+- **Fenster „Alle Züge“**: die Liste groß, mit Beschreibungen, zum Verschieben, Ein-/Ausblenden und Bearbeiten (⤢ oben rechts in der Liste oder OPTIONEN → „Alle Züge …“).
+- **Liste auf- und zuklappen** (EINGÄNGE / AUSGÄNGE).
+- **Flüssiger**: beim Fader-Ziehen fährt nur die Kappe mit statt den ganzen Zug neu zu zeichnen, Lautstärke höchstens alle 15 ms an Windows, Gruppen und Maus-Hover sparsamer.
+
+![Zug bearbeiten](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/zug-bearbeiten.png)
+
+![Alle Züge](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/alle-zuege.png)
 
 ### Neu in 5.5 – Ausgänge sortieren, Liste aller Züge und Beschreibungen
 - **Ausgänge verschieben wie die Kanäle**: Namensschild packen und ziehen – Geräte, MASTER, Stream, Mikro und die ZG01-Züge, alle untereinander. Oder Rechtsklick → „Nach links/rechts schieben“. Die Reihenfolge bleibt gespeichert.

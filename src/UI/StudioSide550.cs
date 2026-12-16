@@ -44,6 +44,7 @@ namespace Mischpult.UI
             var st = g.Save();
             g.SetClip(clip, CombineMode.Intersect);
             float y = r.Y + pad - _listScroll;
+            bool first = true;
             Color txt = DesignColors ? Theme.Text : Color.FromArgb(0xe6, 0xec, 0xf5);
             Color faint = DesignColors ? Theme.TextFaint : Color.FromArgb(0x5e, 0x6b, 0x80);
             foreach (var e in entries)
@@ -54,9 +55,19 @@ namespace Mischpult.UI
                 if (rr.Bottom < r.Y || rr.Y > r.Bottom) continue;
                 if (e.Kind == 2)
                 {
-                    Theme.DrawSpaced(g, e.Text ?? "", Theme.UiSemi(6.5f), Lbl, rr.X + Theme.F(3), rr.Y + Theme.F(3), Theme.F(1.1f));
+                    // 5.6: Abschnitt auf- und zuklappen (▾ offen, ▸ zu)
+                    bool fh = e.Id != null && _hover == e.Id;
+                    if (e.Id != null)
+                    {
+                        Fold(g, new RectangleF(rr.X + Theme.F(2), rr.Y, Theme.F(8), rr.Height), e.On, fh ? txt : Lbl);
+                        var hr = RectangleF.Intersect(new RectangleF(rr.X, rr.Y, rr.Width - (first ? Theme.F(20) : 0f), rr.Height), clip);
+                        if (hr.Height > 2) _hits.Add(new KeyValuePair<RectangleF, string>(hr, e.Id));
+                    }
+                    Theme.DrawSpaced(g, e.Text ?? "", Theme.UiSemi(6.5f), fh ? txt : Lbl, rr.X + Theme.F(e.Id != null ? 12 : 3), rr.Y + Theme.F(3), Theme.F(1.1f));
+                    first = false;
                     continue;
                 }
+                first = false;
                 bool hov = !_listDrag && (_hover == "li:" + e.Id || _hover == "lh:" + e.Id);
                 bool dragged = _listDrag && _dragItem == e;
                 if (hov || dragged)
@@ -66,7 +77,18 @@ namespace Mischpult.UI
                 var eye = new RectangleF(rr.Right - Theme.F(17), rr.Y, Theme.F(16), rr.Height);
                 bool eyeHov = _hover == "lh:" + e.Id;
                 if (e.Grp != "fix") Eye(g, eye, !e.Off, eyeHov ? txt : Theme.Alpha(txt, e.Off ? 120 : 150));
-                var tr = new RectangleF(bar.Right + Theme.F(4), rr.Y, eye.X - bar.Right - Theme.F(5), rr.Height);
+                // 5.6: Stift zum Bearbeiten (mit der Maus auf der Zeile)
+                var pen = new RectangleF(eye.X - Theme.F(15), rr.Y, Theme.F(14), rr.Height);
+                bool rowHov = _hover == "li:" + e.Id || eyeHov || _hover == "le:" + e.Id;
+                if (rowHov && !_listDrag) Pencil(g, pen, _hover == "le:" + e.Id ? txt : Theme.Alpha(txt, 140));
+                float tx = bar.Right + Theme.F(4);
+                if (e.Sym > 0)
+                {
+                    float isz = Math.Min(Theme.F(11) * Big, rr.Height - Theme.F(6));
+                    Theme.DrawSymbol(g, new RectangleF(tx, rr.Y + (rr.Height - isz) / 2f, isz, isz), e.Sym, e.Off ? faint : Theme.Alpha(txt, 210));
+                    tx += isz + Theme.F(4);
+                }
+                var tr = new RectangleF(tx, rr.Y, (rowHov ? pen.X : eye.X) - tx - Theme.F(1), rr.Height);
                 using (var b = new SolidBrush(e.Off ? faint : txt))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, e.Text ?? "", Theme.Ui(8f * Big, e.On ? FontStyle.Bold : FontStyle.Regular), b, tr, sf);
@@ -74,6 +96,8 @@ namespace Mischpult.UI
                 if (vis.Height > 2)
                 {
                     if (e.Grp != "fix") { var ev = RectangleF.Intersect(eye, clip); if (ev.Height > 2) _hits.Add(new KeyValuePair<RectangleF, string>(ev, "lh:" + e.Id)); }
+                    var pv = RectangleF.Intersect(pen, clip);
+                    if (pv.Height > 2) _hits.Add(new KeyValuePair<RectangleF, string>(pv, "le:" + e.Id));
                     _hits.Add(new KeyValuePair<RectangleF, string>(vis, "li:" + e.Id));
                 }
                 _listRows.Add(new KeyValuePair<RectangleF, Item>(rr, e));
@@ -83,6 +107,12 @@ namespace Mischpult.UI
                 using (var p = new Pen(DesignColors ? Theme.Accent : Theme.DigitalOrange, Math.Max(2f, Theme.F(2))))
                     g.DrawLine(p, r.X + Theme.F(4), _dropY, r.Right - Theme.F(4) - sbw, _dropY);
             g.Restore(st);
+            // 5.6: Liste im grossen Fenster oeffnen (oben rechts)
+            var wb = new RectangleF(r.Right - Theme.F(20) - sbw, r.Y + Theme.F(2), Theme.F(17), Theme.F(14));
+            bool wh = _hover == "listwin";
+            if (wh) using (var hb = new SolidBrush(Theme.Alpha(txt, 40))) Theme.FillRound(g, hb, wb, Theme.F(3));
+            Expand(g, wb, wh ? txt : Lbl);
+            _hits.Insert(0, new KeyValuePair<RectangleF, string>(wb, "listwin"));
             if (_listMax > 0)
             {
                 // Rollbalken
@@ -90,6 +120,46 @@ namespace Mischpult.UI
                 float ty = r.Y + Theme.F(2) + (r.Height - Theme.F(4) - th) * (_listScroll / _listMax);
                 using (var b = new SolidBrush(Theme.Alpha(txt, 70))) Theme.FillRound(g, b, new RectangleF(r.Right - Theme.F(5), ty, Theme.F(3), th), Theme.F(1.5f));
             }
+        }
+
+        /// <summary>5.6: Dreieck ▾ (offen) bzw. ▸ (zugeklappt).</summary>
+        private static void Fold(Graphics g, RectangleF r, bool closed, Color c)
+        {
+            var sm = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(3.2f);
+            var pts = closed ? new[] { new PointF(cx - s * 0.6f, cy - s), new PointF(cx + s * 0.8f, cy), new PointF(cx - s * 0.6f, cy + s) }
+                             : new[] { new PointF(cx - s, cy - s * 0.6f), new PointF(cx + s, cy - s * 0.6f), new PointF(cx, cy + s * 0.8f) };
+            using (var b = new SolidBrush(c)) g.FillPolygon(b, pts);
+            g.SmoothingMode = sm;
+        }
+
+        /// <summary>5.6: Stift (Zug bearbeiten).</summary>
+        private static void Pencil(Graphics g, RectangleF r, Color c)
+        {
+            var sm = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(4.5f);
+            using (var p = new Pen(c, Math.Max(1.2f, Theme.F(2f))) { StartCap = LineCap.Round })
+                g.DrawLine(p, cx + s, cy - s, cx - s * 0.55f, cy + s * 0.55f);
+            using (var b = new SolidBrush(c))
+                g.FillPolygon(b, new[] { new PointF(cx - s * 0.7f, cy + s * 0.25f), new PointF(cx - s * 0.25f, cy + s * 0.7f), new PointF(cx - s * 1.05f, cy + s * 1.05f) });
+            g.SmoothingMode = sm;
+        }
+
+        /// <summary>5.6: zwei Pfeile nach aussen (im grossen Fenster oeffnen).</summary>
+        private static void Expand(Graphics g, RectangleF r, Color c)
+        {
+            var sm = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(4.5f);
+            using (var p = new Pen(c, Math.Max(1f, Theme.F(1.3f))) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            {
+                g.DrawLine(p, cx - s, cy + s, cx + s, cy - s);
+                g.DrawLines(p, new[] { new PointF(cx + s * 0.1f, cy - s), new PointF(cx + s, cy - s), new PointF(cx + s, cy - s * 0.1f) });
+                g.DrawLines(p, new[] { new PointF(cx - s * 0.1f, cy + s), new PointF(cx - s, cy + s), new PointF(cx - s, cy + s * 0.1f) });
+            }
+            g.SmoothingMode = sm;
         }
 
         /// <summary>Auge: offen = im Pult zu sehen, durchgestrichen = ausgeblendet.</summary>
@@ -173,6 +243,14 @@ namespace Mischpult.UI
             _dropY = -1f;
             if (e.Button == MouseButtons.Left && it != null && t != null && t != it) ListMoved?.Invoke(it.Id, t.Id, _dropAfter);
             return true;
+        }
+
+        /// <summary>5.6: Doppelklick auf einen Zug = bearbeiten.</summary>
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
+            base.OnMouseDoubleClick(e);
+            string h = HitAt(e.Location);
+            if (e.Button == MouseButtons.Left && h != null && h.StartsWith("li:")) Clicked?.Invoke("le:" + h.Substring(3), false);
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)

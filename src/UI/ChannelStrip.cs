@@ -276,7 +276,8 @@ namespace Mischpult.UI
             if (!float.IsNaN(cap) && pos > cap) pos = cap;
             Config.Fader = pos;
             _lcdOverride = null;
-            Mixer.OnChannelChanged(Config, false);
+            if (final) Mixer.OnChannelChanged(Config, false);
+            else Mixer.OnChannelDragged560(Config);   // 5.6: beim Ziehen hoechstens alle 15 ms an Windows
         }
 
         // --------------------------------------------------------------- Layout

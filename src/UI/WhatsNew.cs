@@ -8,6 +8,24 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.6: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections56 =
+        {
+            new[] { "Jeden Zug selbst gestalten",
+                "Zug bearbeiten", "Name, Farbe, Icon und Beschreibung für jeden Zug in einem Fenster – für Kanäle, Gruppen, Mikro, Ausgänge, MASTER, Stream und die ZG01-Züge. Die Vorschau oben zeigt sofort, wie es aussieht. Öffnen: in der Liste rechts auf den Stift ✎ oder doppelt auf den Zug, im Fenster „Alle Züge“ oder per Rechtsklick auf einen Zug → „Bearbeiten …“.",
+                "Icons", "19 fertige Symbole zum Anklicken – Controller, Note, Chat, Kopfhörer, Lautsprecher, Mikrofon, Bildschirm, Glocke, Mond, Blitz, Funk, Kamera, Aufnahme, Stumm und mehr. Das Icon steht rechts im Namensschild, in der Liste und oben in der Meterbridge." },
+            new[] { "Die Liste",
+                "Alle Züge", "Die Liste aller Züge gibt es jetzt auch als großes Fenster: Farbe, Icon, Name und Beschreibung auf einen Blick, ziehen zum Verschieben, Auge zum Aus- und Einblenden, ✎ zum Bearbeiten. Öffnen über ⤢ oben rechts in der Liste, OPTIONEN → „Alle Züge …“ oder OPTIONEN → Kanäle & Ausgänge.",
+                "Auf- und zuklappen", "EINGÄNGE und AUSGÄNGE lassen sich in der Liste (und im Fenster) auf- und zuklappen – zugeklappt steht nur noch die Anzahl da." },
+            new[] { "Flüssiger",
+                "Fader flüssig ziehen", "Beim Ziehen fährt jetzt nur die Fader-Kappe mit, statt bei jeder Mausbewegung den ganzen Zug neu zu zeichnen; der Wert darunter läuft zehnmal pro Sekunde mit. Die Lautstärke geht höchstens alle 15 ms an Windows, bei Gruppen werden die Kanäle seltener neu gezeichnet, und über Pegel und Skala zeichnet die Maus nichts mehr neu." },
+        };
+
+        internal static int Count56
+        {
+            get { int n = 0; foreach (var s in Sections56) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.5: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections55 =
         {
@@ -444,13 +462,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -5; part < 5; part++)
+                    for (int part = -6; part < 5; part++)
                     {
-                    // 5.5 oben, darunter 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -5) y += Theme.F(22);
-                    Theme.Str(g, part == -5 ? "Neu in Mischpult " + Program.Version : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -5 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -5 ? 38 : 32);
-                    string sub = part == -5
+                    // 5.6 oben, darunter 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -6) y += Theme.F(22);
+                    Theme.Str(g, part == -6 ? "Neu in Mischpult " + Program.Version : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -6 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -6 ? 38 : 32);
+                    string sub = part == -6
+                        ? "Jeden Zug selbst gestalten: Name, Farbe, Icon und Beschreibung in einem Fenster – aus der Liste rechts, aus dem neuen großen Fenster „Alle Züge“ oder per Rechtsklick. Die Liste klappt auf und zu, und das Pult läuft beim Fader-Ziehen deutlich flüssiger." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
+                        : part == -5
                         ? "Dein Pult, wie du es magst: die Ausgänge verschiebst du jetzt genau wie die Kanäle – auch Stream, Mikro und die ZG01-Züge. In der Studio-Leiste zeigt ANSICHT alles, nur die Eingänge oder nur die Ausgänge, und eine Liste aller Züge lässt dich jeden Zug zeigen, ausblenden und verschieben. Dazu bekommt jeder Zug auf Wunsch eine Beschreibung ganz unten, und die ZG01-Züge sind aufgebaut wie die anderen Ausgänge." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
                         : part == -4
@@ -480,7 +501,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

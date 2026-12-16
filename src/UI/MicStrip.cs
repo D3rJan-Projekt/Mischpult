@@ -49,8 +49,8 @@ namespace Mischpult.UI
 
         public override int StripWidth => Theme.Px(118);
         protected override bool MasterCap => false;
-        protected override Color AccentColor => Color.FromArgb(MixerSettings.Palette[7]);
-        public override string DisplayName => "MIKRO";
+        protected override Color AccentColor => Colored560(Color.FromArgb(MixerSettings.Palette[7]));   // 5.6: eigene Farbe
+        public override string DisplayName => Named560("MIKRO");   // 5.6: eigener Name
         public override string BridgeKey => "mic";
         protected override RectangleF MuteKey => _muteBtn;
         protected override bool MuteLit => _pttMode != 0 ? _hardMute : _pathMute ?? (_dev != null && _dev.Mute);
@@ -172,7 +172,7 @@ namespace Mischpult.UI
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
             using (var b = new SolidBrush(Theme.PlateText(bg)))
-                Theme.Str(g, "MIKRO", Theme.FitPlate(g, "MIKRO", NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
+                Theme.Str(g, DisplayName, Theme.FitPlate(g, DisplayName, NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
 
             // Geraet
             var ir = _infoRect;

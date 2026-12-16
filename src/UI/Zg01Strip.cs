@@ -33,7 +33,7 @@ namespace Mischpult.UI
 
         public override int StripWidth => Theme.Px(Mixer.Narrow ? 92 : 108);
         protected override bool Narrow => Mixer.Narrow;
-        protected override Color AccentColor => What == Kind.Mic ? MicColor : What == Kind.Voice ? VoiceColor : What == Kind.Game ? GameColor : OutColor;
+        protected override Color AccentColor => Colored560(What == Kind.Mic ? MicColor : What == Kind.Voice ? VoiceColor : What == Kind.Game ? GameColor : OutColor);   // 5.6: eigene Farbe
         public override string DisplayName => Title;
         public override string BridgeKey => "zg:" + What.ToString().ToLowerInvariant();
         protected override RectangleF MuteKey => _keyRect;
@@ -41,7 +41,7 @@ namespace Mischpult.UI
         protected override bool Dimmed => !_zg.Connected || !_zg.Device || (What != Kind.Out && What != Kind.Mic && Raw == 0);
         protected override float MeterBarWidth => 6f;
 
-        private string Title => What == Kind.Mic ? "ZG01 MIC" : What == Kind.Voice ? "VOICE" : What == Kind.Game ? "GAME" : _zg.Speaker ? "LAUTSPR." : "KOPFHÖRER";
+        private string Title => Named560(What == Kind.Mic ? "ZG01 MIC" : What == Kind.Voice ? "VOICE" : What == Kind.Game ? "GAME" : _zg.Speaker ? "LAUTSPR." : "KOPFHÖRER");   // 5.6: eigener Name
         private string ParamName => What == Kind.Mic ? "mon_level" : What == Kind.Voice ? "mon_vic_lvl" : What == Kind.Game ? "mon_gam_lvl" : _zg.Speaker ? "mon_sp_vol" : "mon_hp_vol";
         /// <summary>Wert am ZG01 (0..127) oder −1, solange nichts bekannt ist.</summary>
         private int Raw => What == Kind.Mic ? _zg.Self : What == Kind.Voice ? _zg.Voice : What == Kind.Game ? _zg.Game : _zg.Speaker ? _zg.Sp : _zg.Hp;

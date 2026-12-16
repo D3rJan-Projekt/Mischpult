@@ -489,7 +489,7 @@ namespace Mischpult.UI
             AddItem(s.BridgeKey, RectangleF.Intersect(new RectangleF(sr.X, c.Win.Y, sr.Width, c.Win.Height), clip));
             _sb.Append('|').Append(sr.X).Append(',').Append(sr.Width).Append(',').Append(clip.X).Append(',').Append(clip.Width)
                .Append(',').Append(s.Number).Append(',').Append(s.DisplayName).Append(',').Append(s.DisplayColor.ToArgb())
-               .Append(',').Append(s.IsDimmed).Append(',').Append(s.IsHot);
+               .Append(',').Append(s.IsDimmed).Append(',').Append(s.IsHot).Append(',').Append(s.IconNow550);   // 5.6: Icon
         }
 
         // ---- 2.16.3: frei anordnen
@@ -999,6 +999,7 @@ namespace Mischpult.UI
                         h = h * 31 + (s.DisplayName?.GetHashCode() ?? 0);
                         h = h * 31 + s.DisplayColor.ToArgb();
                         h = h * 31 + (s.IsDimmed ? 1 : 0) + (s.IsHot ? 2 : 0);
+                        h = h * 31 + s.IconNow550;   // 5.6
                     }
                 }
                 return h;
@@ -1496,6 +1497,14 @@ namespace Mischpult.UI
                 numW += Theme.F(4);
             }
             var tr = new RectangleF(nr.X + numW, nr.Y, nr.Width - numW, nr.Height);
+            int icon = s.IconNow550;   // 5.6: Icon vor dem Namen
+            if (icon > 0 && tr.Width > Theme.F(46))
+            {
+                float isz = Theme.F(12);
+                Theme.DrawSymbol(g, new RectangleF(tr.X + (numW > 0 ? 0f : Theme.F(1)), tr.Y + (tr.Height - isz) / 2f, isz, isz), icon, s.IsDimmed ? Color.FromArgb(0x7a, 0x80, 0x89) : Color.FromArgb(0xd8, 0xdc, 0xe2));
+                tr = new RectangleF(tr.X + isz + Theme.F(3), tr.Y, tr.Width - isz - Theme.F(3), tr.Height);
+                if (numW <= 0) numW = 1f;   // Name links neben dem Icon statt mittig
+            }
             if (tr.Width > Theme.F(8))
                 using (var b = new SolidBrush(s.IsDimmed ? Color.FromArgb(0x7a, 0x80, 0x89) : Color.FromArgb(0xe8, 0xeb, 0xef)))
                     Theme.Str(g, name, Theme.Fit(g, name, tr.Width - Theme.F(2), 10f, 7.5f), b, tr, numW > 0 ? Theme.Left : Theme.Center);
