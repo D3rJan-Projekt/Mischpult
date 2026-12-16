@@ -27,6 +27,7 @@ namespace Mischpult.UI
         /// <summary>Einschalten, Port uebernehmen, ausschalten.</summary>
         private void ApplyZg540()
         {
+            ZgDeckClient.Smooth583 = !_settings.Zg01SmoothOff;   // 5.8.3
             if (_settings.Zg01On)
             {
                 // 5.8.1: eine Zustands-Nachricht zeichnet nur noch die Zuege neu, bei denen sich etwas geaendert hat
@@ -118,7 +119,9 @@ namespace Mischpult.UI
             var z = _zg540;
             if (z == null) return "startet …";
             if (!z.Connected) return z.Status + " – ZGDeck starten (Port " + _settings.Zg01PortOrDefault.ToString(CultureInfo.InvariantCulture) + ")";
-            return z.Device ? "Verbunden mit ZGDeck · " + (z.DeviceName ?? "ZG01") + (z.Muted ? " · Mikro stumm" : " · Mikro an") : "Verbunden mit ZGDeck – das ZG01 ist nicht angeschlossen";
+            string lv = !z.Device || !ZgDeckClient.Smooth583 ? "" : " · Pegel weich, " + Math.Round(1000.0 / Math.Max(1, z.Interval583)).ToString(CultureInfo.InvariantCulture) + " Messungen/s, " +
+                Math.Round(z.Delay583).ToString(CultureInfo.InvariantCulture) + " ms später" + (z.HasTime583 ? "" : " (ZGDeck ab 0.19.2 für genaue Zeiten)");   // 5.8.3
+            return z.Device ? "Verbunden mit ZGDeck · " + (z.DeviceName ?? "ZG01") + (z.Muted ? " · Mikro stumm" : " · Mikro an") + lv : "Verbunden mit ZGDeck – das ZG01 ist nicht angeschlossen";
         }
 
         private void AskZgPort540()
@@ -194,6 +197,9 @@ namespace Mischpult.UI
             p.Button("Port", "Nur ändern, wenn du in ZGDeck einen anderen Port eingestellt hast. Standard ist 47812.", "Ändern …", r => AskZgPort540(),
                 () => _settings.Zg01PortOrDefault.ToString(CultureInfo.InvariantCulture)).Visible = () => _settings.Zg01On;
             p.Info("Zustand", () => ZgStatus540()).Visible = () => _settings.Zg01On;
+            p.Toggle("ZG01-Pegel weich", "Die ZG01-Pegel laufen so flüssig wie die anderen: Mischpult merkt sich jede Messung mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert. " +   // 5.8.3
+                    "Dafür laufen sie ein paar Millisekunden hinterher (steht oben bei „Zustand“). Am besten mit ZGDeck ab 0.19.2 – das schickt jede Messung sofort mit genauer Zeit.",
+                () => !_settings.Zg01SmoothOff, v => { _settings.Zg01SmoothOff = !v; ZgDeckClient.Smooth583 = v; _zg540?.Subscribe583(); ScheduleSave(); }).Visible = () => _settings.Zg01On;
             p.Toggle("ZG01: Effekte & Szenen", "Zusätzlicher Zug „ZG01 FX“ gleich hinter dem Mikro: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D) laden, " +   // 5.7
                     "Stimm-Verwandler, Radio/Tremolo und Hall einzeln schalten, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten. Braucht ZGDeck ab 0.19.1.",
                 () => _settings.Zg01FxOn, v => { _settings.Zg01FxOn = v; ApplyZg540(); _sideSig500 = null; ScheduleSave(); }).Visible = () => _settings.Zg01On;

@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.8.3", "ZG01-Pegel weich: Mischpult merkt sich jede ZG01-Messung mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert – keine Treppen mehr (am besten mit ZGDeck 0.19.2, das jede Messung sofort mit Messzeit schickt)." },
             new[] { "5.8.2", "Pegel im Gleichschritt gleicht auch aus, wenn die Ausgänge hinter den Kanälen herhängen (EQ-Weg: der Ton geht erst durch den Mischer) – bis 250 ms in beide Richtungen; Bild-Statistik schreibt „früher“/„später“." },
             new[] { "5.8.1", "Pegel im Gleichschritt: misst, wie viel später Kanäle und ZG01 als die Ausgänge laufen, und gleicht es aus · ZG01-Pegel lückenlos und nicht doppelt verzögert · ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu · Bild-Statistik mit Teil PEGEL." },
             new[] { "5.8", "Sparsamer zeichnen: nur die geänderte Stelle eines Zugs neu (Tasten-Hover, dB-Wert beim Ziehen) · Studio-Leiste als fertiges Bild · weniger Speicher-Müll pro Bild · Bild-Statistik zeigt, wo die Zeit hingeht, mit Kopier-Knopf · Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben, wenn versteckt." },

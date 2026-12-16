@@ -25,6 +25,12 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.8.3 – ZG01-Pegel laufen flüssig
+
+- **ZG01-Pegel weich** (Standard an, behebt ruckelnde ZG01-Pegel): Das ZG01 misst seltener, als Mischpult zeichnet, und die Messungen kommen unregelmäßig an – deshalb liefen die ZG01-Züge in Treppen. Jetzt merkt sich Mischpult jede Messung mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert. Dafür laufen sie ein paar Millisekunden später; wie viel, steht bei OPTIONEN → Fenster & Verbindungen → „Zustand“.
+- Am besten mit **ZGDeck 0.19.2**: Das schickt jede Messung des ZG01 sofort mit genauer Messzeit statt 30-mal pro Sekunde geglättet. Mit älteren ZGDeck-Versionen wird es auch schon ruhiger.
+- Ausschalten: OPTIONEN → Fenster & Verbindungen → „ZG01-Pegel weich“ (dann wie bis 5.8.2).
+
 ## Neu in 5.8.2 – Ausgänge hängen nicht mehr hinterher
 
 - **Pegel im Gleichschritt** gleicht jetzt auch den häufigsten Fall aus: Mit EQ geht der Ton erst durch den Mischer, dann zucken die Ausgänge spürbar nach den Kanälen. Mischpult misst den Abstand (bis 250 ms, in beide Richtungen) und zeigt die Kanäle genau so viel später – Eingang und Ausgang laufen zusammen. Einschalten: OPTIONEN → Allgemein → „Pegel im Gleichschritt“.
@@ -416,6 +422,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.8.3** | ZG01-Pegel weich: jede Messung mit Zeit, in jedem Bild der passende Zwischenwert – die ZG01-Züge laufen flüssig (am besten mit ZGDeck 0.19.2) |
 | **5.8.2** | Pegel im Gleichschritt gleicht auch aus, wenn die Ausgänge hinter den Kanälen herhängen (EQ-Weg), bis 250 ms in beide Richtungen |
 | **5.8.1** | Pegel im Gleichschritt (Kanäle, Ausgänge und ZG01 laufen zusammen), ZG01-Pegel lückenlos und nicht doppelt verzögert, ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu, Bild-Statistik mit Teil PEGEL |
 | **5.8** | Sparsamer zeichnen (nur die geänderte Stelle eines Zugs, Studio-Leiste als fertiges Bild), weniger Speicher-Müll, Bild-Statistik „Wo die Zeit hingeht“ mit Kopier-Knopf, Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben |

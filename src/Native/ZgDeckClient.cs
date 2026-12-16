@@ -61,10 +61,97 @@ namespace Mischpult.Native
         /// <summary>Zaehlt jede Pegel-Nachricht (Bild-Statistik: wie oft ZGDeck Pegel schickt).</summary>
         public int MeterMsgs581;
 
-        /// <summary>Einmal pro Bild: Pegel fuer die Zuege uebernehmen. seamless = hoechste Spitze seit dem letzten Bild,
-        /// sonst wie bis 5.8 der zuletzt gekommene Wert. Kam nichts Neues, bleiben die letzten Werte stehen.</summary>
+        // ---- 5.8.3: weiche ZG01-Pegel – jede Messung mit Zeit merken und in jedem Bild den passenden Zwischenwert zeigen.
+        // ZGDeck (ab 0.19.2) schickt jede Messung des ZG01 sofort mit Messzeit („raw“); aeltere ZGDeck-Versionen schicken
+        // 30x pro Sekunde – dann zaehlt die Ankunftszeit. Die Anzeige laeuft dafuer ein paar Millisekunden hinterher
+        // (so viel, wie zwischen zwei Messungen liegt plus wie unregelmaessig sie kommen).
+        private struct Sample583 { public double T; public float S0, S1, V0, V1, G0, G1, Mo; }
+        private readonly Sample583[] _ring583 = new Sample583[96];
+        private int _head583, _count583;   // _head583 = aeltester Eintrag
+        private readonly System.Diagnostics.Stopwatch _clock583 = System.Diagnostics.Stopwatch.StartNew();
+        private double _offMin583 = double.NaN, _lastRawT583 = double.NaN, _iv583 = 33, _late583;
+        /// <summary>Weiche Zwischenwerte an (OPTIONEN → Fenster &amp; Verbindungen → „ZG01-Pegel weich“).</summary>
+        public static volatile bool Smooth583 = true;
+        /// <summary>ZGDeck schickt Messzeiten (ab 0.19.2).</summary>
+        public volatile bool HasTime583;
+        /// <summary>So weit liegt die Anzeige hinter „jetzt“ (ms), und der Abstand zwischen zwei Messungen (ms).</summary>
+        public double Delay583 => Math.Min(250, Math.Max(12, _iv583 + _late583 + 4));
+        public double Interval583 => _iv583;
+
+        private void AddSample583(double tMsg)
+        {
+            double arr = _clock583.Elapsed.TotalMilliseconds;
+            double t;
+            if (!double.IsNaN(tMsg))
+            {
+                HasTime583 = true;
+                double off = arr - tMsg;
+                // ZGDeck neu gestartet (Uhr springt) oder erster Wert: neu anfangen
+                if (double.IsNaN(_offMin583) || Math.Abs(off - _offMin583) > 3000 || (!double.IsNaN(_lastRawT583) && tMsg < _lastRawT583 - 1000))
+                { _offMin583 = off; _late583 = 0; _count583 = 0; }
+                else _offMin583 = Math.Min(off, _offMin583 + 0.02);   // kleinster Abstand = schnellste Ankunft (folgt langsam, falls die Uhren auseinanderlaufen)
+                _lastRawT583 = tMsg;
+                t = tMsg + _offMin583;
+                _late583 = Math.Max(arr - t, _late583 * 0.998);       // wie spaet Messungen hoechstens ankommen (vergisst langsam)
+            }
+            else { HasTime583 = false; t = arr; _offMin583 = double.NaN; _late583 *= 0.99; }
+            if (_count583 > 0)
+            {
+                double last = _ring583[(_head583 + _count583 - 1) % _ring583.Length].T;
+                double d = t - last;
+                if (d <= 0.05) t = last + 0.05;                                   // gleiche Zeit: knapp dahinter
+                else if (d < 300) _iv583 += (Math.Min(d, 150) - _iv583) * 0.06;   // Abstand der Messungen (gleitend)
+            }
+            if (_count583 == _ring583.Length) { _head583 = (_head583 + 1) % _ring583.Length; _count583--; }
+            _ring583[(_head583 + _count583) % _ring583.Length] = new Sample583
+            {
+                T = t, S0 = SelfDb[0], S1 = SelfDb[1], V0 = VoiceDb[0], V1 = VoiceDb[1], G0 = GameDb[0], G1 = GameDb[1], Mo = MicOutDb,
+            };
+            _count583++;
+        }
+
+        /// <summary>Zwischenwert fuer jetzt minus Verzoegerung in die Frame-Werte. false = (noch) nichts da.</summary>
+        private bool Interp583()
+        {
+            if (_count583 == 0) return false;
+            double rt = _clock583.Elapsed.TotalMilliseconds - Delay583;
+            int n = _ring583.Length;
+            // neueste Messung, die nicht nach rt liegt
+            int ia = -1;
+            for (int k = _count583 - 1; k >= 0; k--) if (_ring583[(_head583 + k) % n].T <= rt) { ia = k; break; }
+            if (ia < 0) { Set583(_ring583[_head583], _ring583[_head583], 0f); return true; }   // alles neuer: aelteste zeigen
+            // Aelteres als a wird nicht mehr gebraucht
+            if (ia > 0) { _head583 = (_head583 + ia) % n; _count583 -= ia; ia = 0; }
+            var a = _ring583[_head583];
+            if (_count583 == 1)
+            {
+                // nichts Neueres da: kurz halten, bei laengerer Luecke abklingen lassen
+                if (rt - a.T > 150) { var z = a; z.S0 = z.S1 = z.V0 = z.V1 = z.G0 = z.G1 = z.Mo = -127f; Set583(z, z, 0f); }
+                else Set583(a, a, 0f);
+                return true;
+            }
+            var b = _ring583[(_head583 + 1) % n];
+            float f = (float)Math.Max(0, Math.Min(1, (rt - a.T) / Math.Max(0.05, b.T - a.T)));
+            Set583(a, b, f);
+            return true;
+        }
+
+        private static float L583(float x, float y, float f) => x + (y - x) * f;
+        private void Set583(Sample583 a, Sample583 b, float f)
+        {
+            FrameSelf[0] = L583(a.S0, b.S0, f); FrameSelf[1] = L583(a.S1, b.S1, f);
+            FrameVoice[0] = L583(a.V0, b.V0, f); FrameVoice[1] = L583(a.V1, b.V1, f);
+            FrameGame[0] = L583(a.G0, b.G0, f); FrameGame[1] = L583(a.G1, b.G1, f);
+            FrameMicOut = L583(a.Mo, b.Mo, f);
+        }
+
+        /// <summary>Einmal pro Bild: Pegel fuer die Zuege uebernehmen. 5.8.3: weich = Zwischenwert zur passenden Zeit;
+        /// sonst seamless = hoechste Spitze seit dem letzten Bild, oder wie bis 5.8 der zuletzt gekommene Wert.</summary>
         public void Take581(bool seamless)
         {
+            if (Smooth583)
+                lock (_acc581)
+                    if (Interp583()) { _aNew = false; return; }
             if (!seamless)
             {
                 Copy581(SelfDb, FrameSelf); Copy581(VoiceDb, FrameVoice); Copy581(GameDb, FrameGame);
@@ -141,7 +228,8 @@ namespace Mischpult.Native
             Connected = true;
             Status = "verbunden";
             SendJson(new Dictionary<string, object> { ["type"] = "hello", ["name"] = "Mischpult" });
-            SendJson(new Dictionary<string, object> { ["type"] = "subscribe", ["meters"] = true });
+            lock (_acc581) { _count583 = 0; _offMin583 = double.NaN; _lastRawT583 = double.NaN; _late583 = 0; }   // 5.8.3: neu verbunden
+            Subscribe583();
             try { Changed?.Invoke(); } catch { }
             var buf = new byte[65536];
             var sb = new StringBuilder();
@@ -240,6 +328,7 @@ namespace Mischpult.Native
                     MetersAt = DateTime.UtcNow;
                     lock (_acc581)
                     {
+                        AddSample583(o.ContainsKey("t") ? Num(o, "t", double.NaN) : double.NaN);   // 5.8.3
                         bool first = !_aNew;
                         Max581(_aSelf, SelfDb, first); Max581(_aVoice, VoiceDb, first); Max581(_aGame, GameDb, first);
                         _aMicOut = first ? MicOutDb : Math.Max(_aMicOut, MicOutDb);
@@ -250,6 +339,9 @@ namespace Mischpult.Native
                 }
             }
         }
+
+        /// <summary>5.8.3: Pegel bestellen – weich = jede Messung roh mit Zeit (ZGDeck ab 0.19.2, aeltere schicken wie bisher).</summary>
+        public void Subscribe583() => SendJson(new Dictionary<string, object> { ["type"] = "subscribe", ["meters"] = true, ["raw"] = Smooth583 });
 
         // ---------------------------------------------------------------- Befehle
         /// <summary>Wert 0..127 setzen (Name wie in ZGDeck, z. B. mon_hp_vol).</summary>
