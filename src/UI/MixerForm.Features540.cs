@@ -18,6 +18,7 @@ namespace Mischpult.UI
         private readonly List<Zg01Strip> _zgStrips540 = new List<Zg01Strip>();
         private volatile bool _zgDirty540;
         private long _zgSig540 = long.MinValue;
+        private readonly List<Zg01Strip> _zgGone570 = new List<Zg01Strip>();
 
         /// <summary>Zuege, die gerade im Pult stehen (leer, wenn der Bereich aus ist).</summary>
         private IEnumerable<Zg01Strip> ZgStrips540 => _settings.Zg01On ? (IEnumerable<Zg01Strip>)_zgStrips540 : Enumerable.Empty<Zg01Strip>();
@@ -31,14 +32,30 @@ namespace Mischpult.UI
                 int port = _settings.Zg01PortOrDefault;
                 if (_zg540.Running && _zg540.Port != port) _zg540.Stop();
                 _zg540.Port = port;
-                if (_zgStrips540.Count == 0)
-                    foreach (var k in new[] { Zg01Strip.Kind.Mic, Zg01Strip.Kind.Voice, Zg01Strip.Kind.Game, Zg01Strip.Kind.Out })
-                        _zgStrips540.Add(new Zg01Strip(this, _zg540, k) { BackColor = BodyColor });
+                // 5.7: Zug „ZG01 FX“ gleich hinter dem Mikro (Standard aus)
+                var want = new List<Zg01Strip.Kind> { Zg01Strip.Kind.Mic };
+                if (_settings.Zg01FxOn) want.Add(Zg01Strip.Kind.Fx);
+                want.AddRange(new[] { Zg01Strip.Kind.Voice, Zg01Strip.Kind.Game, Zg01Strip.Kind.Out });
+                if (!_zgStrips540.Select(z => z.What).SequenceEqual(want))
+                {
+                    var old = _zgStrips540.ToList();
+                    _zgStrips540.Clear();
+                    foreach (var k in want) _zgStrips540.Add(old.FirstOrDefault(z => z.What == k) ?? new Zg01Strip(this, _zg540, k) { BackColor = BodyColor });
+                    _zgGone570.AddRange(old.Where(z => !_zgStrips540.Contains(z)));
+                    var ord = _settings.OutputOrder;
+                    if (want.Contains(Zg01Strip.Kind.Fx) && ord != null && ord.Count > 0 && !ord.Contains("zg:fx", StringComparer.OrdinalIgnoreCase))
+                    {
+                        int at = ord.FindIndex(k => string.Equals(k, "zg:mic", StringComparison.OrdinalIgnoreCase));
+                        if (at >= 0) ord.Insert(at + 1, "zg:fx");
+                    }
+                }
                 if (!_zg540.Running) _zg540.Start();
             }
             else _zg540?.Stop();
             _zgSig540 = long.MinValue;
             try { SyncOutputs(); } catch { }
+            foreach (var s in _zgGone570) { try { s.Parent?.Controls.Remove(s); s.Dispose(); } catch { } }   // 5.7: abgeschalteter FX-Zug
+            _zgGone570.Clear();
             foreach (var s in _zgStrips540) s.InvalidateChrome();
         }
 
@@ -51,6 +68,7 @@ namespace Mischpult.UI
             // 5.6: Zahl statt Text – jedes Bild, ohne Muell fuer den Speicher
             int f = (z.Connected ? 1 : 0) | (z.Device ? 2 : 0) | (z.Muted ? 4 : 0) | (z.MuteKey ? 8 : 0) | (z.FaderDown ? 16 : 0) | (z.Speaker ? 32 : 0);
             long sig = ((((((long)f * 131 + z.Hp) * 131 + z.Sp) * 131 + z.Self) * 131 + z.Voice) * 131 + z.Game) * 31 + (z.Status?.GetHashCode() ?? 0);
+            sig = sig * 1000003 + z.StateSerial;   // 5.7: Szenen, Effekte, Stream-Stumm
             if (!_zgDirty540 && sig == _zgSig540) return;
             _zgDirty540 = false;
             _zgSig540 = sig;
@@ -72,9 +90,11 @@ namespace Mischpult.UI
         internal void ShowZgMenu540(Zg01Strip strip, Point at)
         {
             var m = NewMenu();
+            if (strip.What == Zg01Strip.Kind.Fx) { ShowZgFxMenu570(strip, at); return; }   // 5.7
             m.Items.Add(new ToolStripMenuItem("ZGDeck: " + (_zg540?.Status ?? "aus")) { Enabled = false });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Einstellungen …", null, (o, e) => ShowSettings("Fenster & Verbindungen")));
+            AddZgStream570(m.Items, strip);          // 5.7: im Stream stumm
             AddDescItem550(m.Items, strip);          // 5.5: Beschreibung
             AddOutputMoveItems550(m.Items, strip);   // 5.5: nach links/rechts
             m.Items.Add(new ToolStripSeparator());
@@ -168,6 +188,9 @@ namespace Mischpult.UI
             p.Button("Port", "Nur ändern, wenn du in ZGDeck einen anderen Port eingestellt hast. Standard ist 47812.", "Ändern …", r => AskZgPort540(),
                 () => _settings.Zg01PortOrDefault.ToString(CultureInfo.InvariantCulture)).Visible = () => _settings.Zg01On;
             p.Info("Zustand", () => ZgStatus540()).Visible = () => _settings.Zg01On;
+            p.Toggle("ZG01: Effekte & Szenen", "Zusätzlicher Zug „ZG01 FX“ gleich hinter dem Mikro: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D) laden, " +   // 5.7
+                    "Stimm-Verwandler, Radio/Tremolo und Hall einzeln schalten, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten. Braucht ZGDeck ab 0.19.1.",
+                () => _settings.Zg01FxOn, v => { _settings.Zg01FxOn = v; ApplyZg540(); _sideSig500 = null; ScheduleSave(); }).Visible = () => _settings.Zg01On;
             p.Button("Ausgeblendete ZG01-Züge", "Wieder ins Pult holen, was du per Rechtsklick → „Diesen Zug ausblenden“ weggenommen hast.", "Einblenden", r =>   // 5.5
             {
                 _settings.HiddenStrips.RemoveAll(k => k.StartsWith("zg:", StringComparison.OrdinalIgnoreCase));
