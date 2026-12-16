@@ -508,7 +508,7 @@ namespace Mischpult.UI
             un.Danger = true;
             p.Toggle("Nach einem Update zeigen, was neu ist", "Startet eine neue Version zum ersten Mal, erscheint einmal ein Fenster mit allen Neuheiten.",
                 () => !_settings.WhatsNewOff, v => { _settings.WhatsNewOff = !v; ScheduleSave(); });
-            p.Button("Was ist neu in 5.6", "Zug bearbeiten (Name, Farbe, Icon, Beschreibung), Fenster „Alle Züge“, Liste auf- und zuklappen, flüssigeres Fader-Ziehen (" + WhatsNewWindow.Count56 + " Neuheiten), darunter alles aus 5.5 (" + WhatsNewWindow.Count55 + "), aus 5.3 und 5.4 (" + WhatsNewWindow.Count53 + "), aus 5.2 (" + WhatsNewWindow.Count52 + "), aus 5.1 (" + WhatsNewWindow.Count51 + "), aus 5.0 (" + WhatsNewWindow.Count50 + "), aus 4.4 bis 4.9, die " + WhatsNewWindow.Count43 + " Neuheiten aus 4.3, " + WhatsNewWindow.Count42 + " aus 4.2, " + WhatsNewWindow.Count41 + " aus 4.1 und alle " + WhatsNewWindow.Count + " aus 4.0.", "Anzeigen", r => ShowWhatsNew());
+            p.Button("Was ist neu in 5.7", "Zug „ZG01 FX“ (Effekte & Szenen aus ZGDeck) und „Im Stream stumm“ (" + WhatsNewWindow.Count57 + " Neuheiten), darunter alles aus 5.6 (" + WhatsNewWindow.Count56 + "), aus 5.5 (" + WhatsNewWindow.Count55 + "), aus 5.3 und 5.4 (" + WhatsNewWindow.Count53 + "), aus 5.2 (" + WhatsNewWindow.Count52 + "), aus 5.1 (" + WhatsNewWindow.Count51 + "), aus 5.0 (" + WhatsNewWindow.Count50 + "), aus 4.4 bis 4.9, die " + WhatsNewWindow.Count43 + " Neuheiten aus 4.3, " + WhatsNewWindow.Count42 + " aus 4.2, " + WhatsNewWindow.Count41 + " aus 4.1 und alle " + WhatsNewWindow.Count + " aus 4.0.", "Anzeigen", r => ShowWhatsNew());
             AddTour500(p);   // 5.0: Tour
         }
 

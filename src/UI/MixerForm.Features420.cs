@@ -33,6 +33,7 @@ namespace Mischpult.UI
             "SceneStartersOff", "StudioSideLeft", "ReplayOn",  // 5.3
             "StudioSideBlue",    // 5.3.1
             "Zg01On",            // 5.4
+            "Zg01FxOn",          // 5.7
         };
 
         private void ApplyLook420(MixerSettings s, bool demo)

@@ -12,9 +12,9 @@ namespace Mischpult.UI
     /// MIC (Mute + Selbst-Hoeren), VOICE und GAME im Kopfhoerer, KOPFHOERER/LAUTSPRECHER.
     /// Werte 0..127 wie am ZG01, angezeigt in Prozent.
     /// </summary>
-    internal sealed class Zg01Strip : StripBase
+    internal sealed partial class Zg01Strip : StripBase
     {
-        public enum Kind { Mic, Voice, Game, Out }
+        public enum Kind { Mic, Voice, Game, Out, Fx }   // 5.7: Fx = Effekte & Szenen
 
         public readonly Kind What;
         private readonly ZgDeckClient _zg;
@@ -28,23 +28,24 @@ namespace Mischpult.UI
         public static readonly Color VoiceColor = Color.FromArgb(0x9f, 0x7a, 0xea);
         public static readonly Color GameColor = Color.FromArgb(0xf6, 0xad, 0x55);
         public static readonly Color OutColor = Color.FromArgb(0x63, 0xa4, 0xff);
+        public static readonly Color FxColor = Color.FromArgb(0xed, 0x64, 0xa6);   // 5.7
 
         public Zg01Strip(MixerForm mixer, ZgDeckClient zg, Kind what) : base(mixer) { _zg = zg; What = what; }
 
         public override int StripWidth => Theme.Px(Mixer.Narrow ? 92 : 108);
         protected override bool Narrow => Mixer.Narrow;
-        protected override Color AccentColor => Colored560(What == Kind.Mic ? MicColor : What == Kind.Voice ? VoiceColor : What == Kind.Game ? GameColor : OutColor);   // 5.6: eigene Farbe
+        protected override Color AccentColor => Colored560(What == Kind.Mic ? MicColor : What == Kind.Voice ? VoiceColor : What == Kind.Game ? GameColor : What == Kind.Fx ? FxColor : OutColor);   // 5.6: eigene Farbe
         public override string DisplayName => Title;
         public override string BridgeKey => "zg:" + What.ToString().ToLowerInvariant();
         protected override RectangleF MuteKey => _keyRect;
-        protected override bool MuteLit => What == Kind.Mic ? _zg.Muted : What == Kind.Out ? false : Raw == 0;
-        protected override bool Dimmed => !_zg.Connected || !_zg.Device || (What != Kind.Out && What != Kind.Mic && Raw == 0);
+        protected override bool MuteLit => What == Kind.Mic ? _zg.Muted : What == Kind.Out || What == Kind.Fx ? false : Raw == 0;
+        protected override bool Dimmed => !_zg.Connected || !_zg.Device || (What != Kind.Out && What != Kind.Mic && What != Kind.Fx && Raw == 0);
         protected override float MeterBarWidth => 6f;
 
-        private string Title => Named560(What == Kind.Mic ? "ZG01 MIC" : What == Kind.Voice ? "VOICE" : What == Kind.Game ? "GAME" : _zg.Speaker ? "LAUTSPR." : "KOPFHÖRER");   // 5.6: eigener Name
-        private string ParamName => What == Kind.Mic ? "mon_level" : What == Kind.Voice ? "mon_vic_lvl" : What == Kind.Game ? "mon_gam_lvl" : _zg.Speaker ? "mon_sp_vol" : "mon_hp_vol";
-        /// <summary>Wert am ZG01 (0..127) oder −1, solange nichts bekannt ist.</summary>
-        private int Raw => What == Kind.Mic ? _zg.Self : What == Kind.Voice ? _zg.Voice : What == Kind.Game ? _zg.Game : _zg.Speaker ? _zg.Sp : _zg.Hp;
+        private string Title => Named560(What == Kind.Mic ? "ZG01 MIC" : What == Kind.Voice ? "VOICE" : What == Kind.Game ? "GAME" : What == Kind.Fx ? "ZG01 FX" : _zg.Speaker ? "LAUTSPR." : "KOPFHÖRER");   // 5.6: eigener Name
+        private string ParamName => What == Kind.Mic ? "mon_level" : What == Kind.Voice ? "mon_vic_lvl" : What == Kind.Game ? "mon_gam_lvl" : What == Kind.Fx ? "vic_rev_wet" : _zg.Speaker ? "mon_sp_vol" : "mon_hp_vol";
+        /// <summary>Wert am ZG01 (0..127) oder −1, solange nichts bekannt ist. 5.7: beim FX-Zug der Hall-Anteil.</summary>
+        private int Raw => What == Kind.Mic ? _zg.Self : What == Kind.Voice ? _zg.Voice : What == Kind.Game ? _zg.Game : What == Kind.Fx ? _zg.RevWet : _zg.Speaker ? _zg.Sp : _zg.Hp;
 
         protected override float FaderPos
         {
@@ -80,6 +81,7 @@ namespace Mischpult.UI
 
         protected override string FaderTipSuffix =>
             What == Kind.Mic ? "  ·  Fader = dich selbst im Kopfhörer hören (Mic-Monitor)" :
+            What == Kind.Fx ? "  ·  Fader = Hall-Anteil deiner Stimme (schaltet HALL ein)" :
             What == Kind.Out ? "  ·  Lautstärke am ZG01" : "  ·  Anteil im Kopfhörer – der Balance-Regler am ZG01 kann ihn ändern";
 
         protected override void OnFaderMoved(float pos, bool final)
@@ -88,6 +90,12 @@ namespace Mischpult.UI
             _localUntil = DateTime.UtcNow.AddMilliseconds(1500);
             _dimFrom = -1;   // 5.5: von Hand bewegt = DIM vorbei
             int v = (int)Math.Round(Math.Max(0f, Math.Min(1f, pos)) * 127f);
+            if (What == Kind.Fx)
+            {
+                v = Math.Max(1, v);   // vic_rev_wet geht von 1 bis 127
+                if (!_zg.RevOn && !_revAsked) { _revAsked = true; _zg.SetSwitch("vic_rev_on", true); }
+                if (final) _revAsked = false;
+            }
             if (v != _lastSent || final) { _lastSent = v; _zg.Set(ParamName, v); }
             Invalidate();
         }
@@ -101,6 +109,7 @@ namespace Mischpult.UI
             {
                 case Kind.Mic: _zg.ToggleMute(); break;
                 case Kind.Out: _zg.SetOutput(!_zg.Speaker); break;
+                case Kind.Fx: PressFxState570(); break;
                 default:
                 {
                     int r = Raw;
@@ -119,6 +128,7 @@ namespace Mischpult.UI
             float[] db;
             switch (What)
             {
+                case Kind.Fx: { float mo = _zg.MicOutDb; db = new[] { mo, mo }; break; }   // 5.7: Mikro nach den Effekten
                 case Kind.Mic: db = _zg.SelfDb; break;
                 case Kind.Voice: db = _zg.VoiceDb; break;
                 case Kind.Game: db = _zg.GameDb; break;
@@ -182,6 +192,7 @@ namespace Mischpult.UI
 
         protected override void LayoutTop(float w)
         {
+            if (What == Kind.Fx) { LayoutFx570(w); return; }   // 5.7
             float x = Theme.F(8), iw = w - Theme.F(17);
             _nameRect = new RectangleF(x, Theme.F(12), iw, Theme.F(24));
             _infoRect = new RectangleF(x, Theme.F(42), iw, Theme.F(44));
@@ -213,9 +224,9 @@ namespace Mischpult.UI
                 if (!_zg.Device) return "ZG01 anschließen";
                 switch (What)
                 {
-                    case Kind.Mic: return "dich selbst hören";
-                    case Kind.Voice: return "Chat im Kopfhörer";
-                    case Kind.Game: return "Spiel im Kopfhörer";
+                    case Kind.Mic: return _zg.StrmMicMute ? "dich selbst hören\nNICHT IM STREAM" : "dich selbst hören";   // 5.7: Stream-Stumm
+                    case Kind.Voice: return _zg.StrmVoiceMute ? "Chat im Kopfhörer\nNICHT IM STREAM" : "Chat im Kopfhörer";
+                    case Kind.Game: return _zg.StrmGameMute ? "Spiel im Kopfhörer\nNICHT IM STREAM" : "Spiel im Kopfhörer";
                     default: return Narrow ? "KH " + Pct(_zg.Hp) + "\nLS " + Pct(_zg.Sp) : "KH " + Pct(_zg.Hp) + " · LS " + Pct(_zg.Sp);
                 }
             }
@@ -225,6 +236,7 @@ namespace Mischpult.UI
 
         protected override void DrawTop(Graphics g)
         {
+            if (What == Kind.Fx) { DrawFx570(g); return; }   // 5.7
             Color col = AccentColor;
             float left = PanelRect.X + Theme.F(6), right = PanelRect.Right - Theme.F(6);
             Theme.DrawColorEdge(g, PanelRect, col);
@@ -268,7 +280,7 @@ namespace Mischpult.UI
             Theme.Label(g, What == Kind.Out ? "LAUTSTÄRKE" : "FADER", new RectangleF(_hintRect.X, Theme.F(121), _hintRect.Width, Theme.F(14)), Theme.Center, Theme.TextFaint, 8.5f);
             Theme.DrawWell(g, _hintRect, false);
             string hint = HintText;
-            using (var b = new SolidBrush(live ? Theme.Text : Theme.WarnText))
+            using (var b = new SolidBrush(!live || hint.EndsWith("NICHT IM STREAM", StringComparison.Ordinal) ? Theme.WarnText : Theme.Text))
             using (var sf = new StringFormat(Theme.Center) { Trimming = StringTrimming.EllipsisWord })
                 Theme.Str(g, hint, hint.Contains("\n") ? Theme.Ui(8f) : Theme.Fit(g, hint, _hintRect.Width - Theme.F(6), 9.5f, 7.5f), b, RectangleF.Inflate(_hintRect, -Theme.F(3), -Theme.F(1)), sf);
 
@@ -300,6 +312,7 @@ namespace Mischpult.UI
         {
             if (e.Button == MouseButtons.Right) { Mixer.ShowZgMenu540(this, PointToScreen(e.Location)); return false; }
             if (e.Button != MouseButtons.Left) return false;
+            if (What == Kind.Fx) return FxMouseDown570(zone, e);   // 5.7
             switch (zone)
             {
                 case "name":
@@ -315,6 +328,7 @@ namespace Mischpult.UI
 
         protected override string GetTooltip(string zone)
         {
+            if (What == Kind.Fx) return FxTooltip570(zone);   // 5.7
             switch (zone)
             {
                 case "name": return "ZG01 über ZGDeck" + (Parent is StripHost h && h.CanMove(this) ? " · Ziehen: verschieben" : "") + " · Klick oder Rechtsklick: Menü";

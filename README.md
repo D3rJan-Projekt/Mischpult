@@ -25,6 +25,18 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.7 – Mehr Yamaha ZG01 im Pult
+
+- **Zug „ZG01 FX“** (Effekte & Szenen) gleich hinter dem Mikro – für alle mit Yamaha ZG01 und ZGDeck (ab 0.19.1):
+  - **Effekt wählen** aus der Bibliothek von ZGDeck (Stimme, Spaß & Gaming, Funk & Technik, Raum) und mit einem Klick an und aus.
+  - **Szenen laden**: 4 Tasten, „SZENE A ▸“ wechselt die Bank (A–D = Szene 1–16). Leere Szenen sind abgedunkelt, die geladene leuchtet.
+  - **VC / FX / HALL**: Stimm-Verwandler, Radio/Tremolo und Hall des ZG01 einzeln schalten.
+  - **Fader = Hall-Anteil** deiner Stimme, **Pegel = Mikro nach den Effekten**. **FX AUS** schaltet alles ab.
+- **Im Stream stumm**: Rechtsklick auf ZG01 MIC, VOICE oder GAME – nimmt die Quelle nur aus dem Stream-Mix, im Kopfhörer bleibt sie. Der Zug zeigt rot „NICHT IM STREAM“.
+- Einschalten: OPTIONEN → Fenster & Verbindungen → „ZG01: Effekte & Szenen“ (wie immer zuerst aus).
+
+![ZG01 FX](bilder/zg01-fx.png)
+
 ## Neu in 5.6 – Züge selbst gestalten, Fenster „Alle Züge“ und flüssigere Fader
 
 - **Zug bearbeiten**: Name, Farbe, Icon und Beschreibung für jeden Zug in einem Fenster – für Kanäle, Gruppen, Mikro, Ausgänge, MASTER, Stream und die ZG01-Züge. Die Vorschau oben zeigt sofort, wie es aussieht. Öffnen: in der Liste rechts auf den Stift ✎ oder doppelt auf den Zug, im Fenster „Alle Züge“ oder per Rechtsklick auf einen Zug → „Bearbeiten …“.

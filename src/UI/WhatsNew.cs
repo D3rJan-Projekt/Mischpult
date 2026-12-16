@@ -8,6 +8,19 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.7: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections57 =
+        {
+            new[] { "Mehr Yamaha ZG01 im Pult",
+                "ZG01: Effekte & Szenen", "Ein neuer Zug „ZG01 FX“ gleich hinter dem Mikro: Effekt aus ZGDeck wählen (Stimme, Spaß & Gaming, Funk & Technik, Raum) und mit einem Klick an und aus, die Szenen aus ZGDeck laden (4 Tasten, „SZENE A ▸“ wechselt zwischen A bis D = Szene 1 bis 16), Stimm-Verwandler (VC), Radio/Tremolo (FX) und Hall einzeln schalten. Der Fader regelt den Hall-Anteil, der Pegel zeigt das Mikro nach den Effekten. Braucht ZGDeck ab 0.19.1. OPTIONEN → Fenster & Verbindungen.",
+                "Im Stream stumm", "Rechtsklick auf ZG01 MIC, VOICE oder GAME → „… im Stream stumm“: nimmt die Quelle nur aus dem Stream-Mix des ZG01, im Kopfhörer bleibt sie. Der Zug zeigt dann rot „NICHT IM STREAM“." },
+        };
+
+        internal static int Count57
+        {
+            get { int n = 0; foreach (var s in Sections57) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.6: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections56 =
         {
@@ -462,13 +475,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -6; part < 5; part++)
+                    for (int part = -7; part < 5; part++)
                     {
-                    // 5.6 oben, darunter 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -6) y += Theme.F(22);
-                    Theme.Str(g, part == -6 ? "Neu in Mischpult " + Program.Version : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -6 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -6 ? 38 : 32);
-                    string sub = part == -6
+                    // 5.7 oben, darunter 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -7) y += Theme.F(22);
+                    Theme.Str(g, part == -7 ? "Neu in Mischpult " + Program.Version : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -7 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -7 ? 38 : 32);
+                    string sub = part == -7
+                        ? "Mehr vom Yamaha ZG01 direkt im Pult: ein eigener Zug für Effekte und Szenen aus ZGDeck – Effekt wählen und an/aus, Szenen laden, Verwandler, Radio und Hall einzeln, der Fader regelt den Hall. Dazu „Im Stream stumm“ für Mikro, Voice und Game." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
+                        : part == -6
                         ? "Jeden Zug selbst gestalten: Name, Farbe, Icon und Beschreibung in einem Fenster – aus der Liste rechts, aus dem neuen großen Fenster „Alle Züge“ oder per Rechtsklick. Die Liste klappt auf und zu, und das Pult läuft beim Fader-Ziehen deutlich flüssiger." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
                         : part == -5
@@ -501,7 +517,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

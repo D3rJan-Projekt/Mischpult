@@ -549,6 +549,7 @@ namespace Mischpult.UI
                 case "zg:voice": return "Fader = Chat im Kopfhörer";
                 case "zg:game": return "Fader = Spiel im Kopfhörer";
                 case "zg:out": return "Kopfhörer oder Lautsprecher am ZG01";
+                case "zg:fx": return "Effekte & Szenen · Fader = Hall";   // 5.7
             }
             if (key.StartsWith("ch:"))
             {

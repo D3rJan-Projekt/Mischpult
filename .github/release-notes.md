@@ -1,6 +1,13 @@
-**Mischpult 5.6** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.7** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.7 – Mehr Yamaha ZG01 im Pult
+- **Zug „ZG01 FX“** (Effekte & Szenen, braucht ZGDeck ab 0.19.1): Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 laden (Bank A–D), Stimm-Verwandler / Radio / Hall einzeln, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten.
+- **Im Stream stumm** für ZG01 MIC, VOICE und GAME (Rechtsklick) – nur im Stream-Mix, der Kopfhörer bleibt.
+- Einschalten: OPTIONEN → Fenster & Verbindungen → „ZG01: Effekte & Szenen“.
+
+![ZG01 FX](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/zg01-fx.png)
 
 ### Neu in 5.6 – Züge selbst gestalten, Fenster „Alle Züge“ und flüssigere Fader
 - **Zug bearbeiten**: Name, Farbe, Icon und Beschreibung für jeden Zug – Kanäle, Gruppen, Mikro, Ausgänge, MASTER, Stream, ZG01. Öffnen über ✎ oder Doppelklick in der Liste, im Fenster „Alle Züge“ oder per Rechtsklick → „Bearbeiten …“.

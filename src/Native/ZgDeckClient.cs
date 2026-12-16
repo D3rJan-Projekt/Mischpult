@@ -27,6 +27,27 @@ namespace Mischpult.Native
         /// <summary>Pegel in dB (L/R) – Selbst-Hoeren, Voice, Game, Mikrofon-Eingang.</summary>
         public readonly float[] SelfDb = { -127f, -127f }, VoiceDb = { -127f, -127f }, GameDb = { -127f, -127f };
         public volatile float MicInDb = -127f;
+        /// <summary>5.7: Mikro nach Gate/Kompressor/Effekten (was rausgeht).</summary>
+        public volatile float MicOutDb = -127f;
+
+        // ---- 5.7: Szenen, Effekte und Stream-Mix
+        /// <summary>Belegte Szenen-Plaetze in ZGDeck ("1".."16"), aktive Szene ("" = keine), Bank in ZGDeck (0..3 = A..D).</summary>
+        public volatile string[] Scenes = new string[0];
+        public volatile string ActiveScene = "";
+        public volatile int SceneBank = -1;
+        /// <summary>Aktiver Effekt aus der ZGDeck-Bibliothek ("" = keiner).</summary>
+        public volatile string Fx = "";
+        /// <summary>Stimm-Effekte direkt im ZG01: Verwandler, Radio/Tremolo, Hall – und Hall-Anteil 1..127 (−1 = unbekannt).</summary>
+        public volatile bool VcOn, VfxOn, RevOn;
+        public volatile int RevWet = -1;
+        public volatile bool HasVoiceFx;   // ZGDeck kennt voiceFx (ab 0.19.1)
+        /// <summary>Im Stream stumm (Mikro, Voice, Game) und Stream-Anteile 0..127.</summary>
+        public volatile bool StrmMicMute, StrmVoiceMute, StrmGameMute;
+        public volatile int StrmMic = -1, StrmVoice = -1, StrmGame = -1;
+        /// <summary>Effekt-Bibliothek: Kategorie → Namen.</summary>
+        public volatile List<KeyValuePair<string, string[]>> FxLibrary = new List<KeyValuePair<string, string[]>>();
+        /// <summary>Zaehlt bei jeder Zustands-Nachricht hoch (fuer „neu zeichnen?“).</summary>
+        public int StateSerial;
         public DateTime MetersAt = DateTime.MinValue;
         /// <summary>Zustand hat sich geaendert – aus einem Hintergrund-Thread.</summary>
         public event Action Changed;
@@ -137,6 +158,41 @@ namespace Mischpult.Native
                         Hp = (int)Num(mon, "hp", -1); Sp = (int)Num(mon, "sp", -1); Self = (int)Num(mon, "mic", -1);
                         Voice = (int)Num(mon, "voice", -1); Game = (int)Num(mon, "game", -1);
                     }
+                    // 5.7: Szenen, Effekte, Stimm-Effekte, Stream
+                    if (o.TryGetValue("scenes", out var sc) && sc is List<object> sl)
+                    {
+                        var list = new List<string>();
+                        foreach (var e in sl) { if (e is string t) list.Add(t); else if (e is double d) list.Add(((int)d).ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+                        Scenes = list.ToArray();
+                    }
+                    ActiveScene = o.TryGetValue("activeScene", out var asv) ? (asv is string ast ? ast : asv is double asd ? ((int)asd).ToString(System.Globalization.CultureInfo.InvariantCulture) : "") : "";
+                    if (o.ContainsKey("sceneBank")) SceneBank = Math.Max(0, Math.Min(3, (int)Num(o, "sceneBank", 0)));
+                    Fx = MiniJson.S(o, "fx") ?? "";
+                    var vf = MiniJson.Obj(o.TryGetValue("voiceFx", out var vfx) ? vfx : null);
+                    if (vf != null)
+                    {
+                        HasVoiceFx = true;
+                        VcOn = MiniJson.B(vf, "changer"); VfxOn = MiniJson.B(vf, "fx"); RevOn = MiniJson.B(vf, "reverb");
+                        RevWet = (int)Num(vf, "wet", -1);
+                    }
+                    var mu = MiniJson.Obj(o.TryGetValue("mutes", out var mux) ? mux : null);
+                    if (mu != null) { StrmMicMute = MiniJson.B(mu, "mic"); StrmVoiceMute = MiniJson.B(mu, "voice"); StrmGameMute = MiniJson.B(mu, "game"); }
+                    var st = MiniJson.Obj(lv != null && lv.TryGetValue("stream", out var stx) ? stx : null);
+                    if (st != null) { StrmMic = (int)Num(st, "mic", -1); StrmVoice = (int)Num(st, "voice", -1); StrmGame = (int)Num(st, "game", -1); }
+                    var lib = MiniJson.Obj(o.TryGetValue("library", out var lb) ? lb : null);
+                    if (lib != null && lib.TryGetValue("fx", out var fxl) && fxl is List<object> cats)
+                    {
+                        var res = new List<KeyValuePair<string, string[]>>();
+                        foreach (var c in cats)
+                        {
+                            if (!(c is List<object> pair) || pair.Count < 2 || !(pair[0] is string cat) || !(pair[1] is List<object> items)) continue;
+                            var names = new List<string>();
+                            foreach (var it in items) if (it is string nm && nm.Length > 0) names.Add(nm);
+                            if (names.Count > 0) res.Add(new KeyValuePair<string, string[]>(cat, names.ToArray()));
+                        }
+                        FxLibrary = res;
+                    }
+                    Interlocked.Increment(ref StateSerial);
                     Status = Device ? "verbunden" + (string.IsNullOrEmpty(DeviceName) ? "" : " · " + DeviceName) : "verbunden – ZG01 nicht angeschlossen";
                     try { Changed?.Invoke(); } catch { }
                     break;
@@ -144,6 +200,7 @@ namespace Mischpult.Native
                 case "meters":
                 {
                     MicInDb = (float)Num(o, "micIn", -127);
+                    MicOutDb = (float)Num(o, "micOut", -127);
                     var mon = MiniJson.Obj(o.TryGetValue("mon", out var x) ? x : null);
                     if (mon != null) { Pair(mon, "self", SelfDb); Pair(mon, "voice", VoiceDb); Pair(mon, "game", GameDb); }
                     else { SelfDb[0] = SelfDb[1] = (float)Num(o, "micOut", -127); }
@@ -158,6 +215,14 @@ namespace Mischpult.Native
         public void Set(string name, int value) => SendJson(new Dictionary<string, object> { ["type"] = "set", ["name"] = name, ["value"] = Math.Max(0, Math.Min(127, value)) });
         public void ToggleMute() => SendJson(new Dictionary<string, object> { ["type"] = "mute" });
         public void SetOutput(bool speaker) => SendJson(new Dictionary<string, object> { ["type"] = "output", ["value"] = speaker ? "speaker" : "headphone" });
+        /// <summary>5.7: Szene 1..16 aus ZGDeck laden.</summary>
+        public void Scene(string slot) => SendJson(new Dictionary<string, object> { ["type"] = "scene", ["slot"] = slot });
+        /// <summary>5.7: Effekt aus der ZGDeck-Bibliothek laden ("Aus" = alle Stimm-Effekte aus).</summary>
+        public void ApplyFx(string name) => SendJson(new Dictionary<string, object> { ["type"] = "fx", ["name"] = name });
+        /// <summary>5.7: Schalter (0/1) umschalten, z. B. vic_rev_on oder strm_mic_mute.</summary>
+        public void Toggle(string name) => SendJson(new Dictionary<string, object> { ["type"] = "toggle", ["name"] = name });
+        /// <summary>5.7: Schalter direkt setzen.</summary>
+        public void SetSwitch(string name, bool on) => SendJson(new Dictionary<string, object> { ["type"] = "set", ["name"] = name, ["value"] = on ? 1 : 0 });
 
         private async void SendJson(object o)
         {
