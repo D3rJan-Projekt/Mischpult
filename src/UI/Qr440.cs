@@ -293,7 +293,7 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
             g.FillRectangle(Brushes.White, x0, y0, side, side);
-            using (var b = new SolidBrush(Color.FromArgb(0x10, 0x12, 0x16)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x10, 0x12, 0x16)))
                 for (int y = 0; y < n; y++)
                     for (int x = 0; x < n; x++)
                         if (mod[y, x]) g.FillRectangle(b, x0 + (x + 4) * m, y0 + (y + 4) * m, m, m);

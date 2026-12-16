@@ -232,6 +232,7 @@ namespace Mischpult.UI
             RebuildAppMap();
             Init550();   // 5.5: Ausgaenge verschiebbar, Zeile fuer Beschreibungen
             Init560();   // 5.6: Zuege bearbeiten, fluessiges Ziehen
+            Init580();   // 5.8: Optimierungen
             BuildChannelStrips();
             PushPolicy();
 
@@ -1019,6 +1020,7 @@ namespace Mischpult.UI
 
         private void TickCore()
         {
+            Theme.Sweep580();   // 5.8: ausgemusterte Pinsel/Formen freigeben (hier zeichnet gerade niemand)
             double now = _clock.Elapsed.TotalSeconds;
             float dt = (float)(now - _lastTick);
             _lastTick = now;
@@ -1054,7 +1056,7 @@ namespace Mischpult.UI
 
             // Kanalpegel = Maximum der direkt laufenden Apps + Pegel des EQ-Wegs.
             // [0..1] hoerbar (nach Fader/Stumm), [2..3] was eigentlich laeuft (davor)
-            var peaks = new Dictionary<ChannelConfig, float[]>();
+            var peaks = Peaks580();   // 5.8: wiederverwendet (Werte auf 0) statt jeden Takt neu
             _eqPathNow.Clear(); _directNow.Clear();
             foreach (var a in snap.Apps)
             {
@@ -1080,7 +1082,8 @@ namespace Mischpult.UI
                 }
                 HoldAcrossPathSwitch(c, now, ref l, ref r, ref pl, ref pr);   // 3.4.2
                 _channelLevelDb[c.Id] = MeterBallistics.ToDb(Math.Max(l, r));
-                _channelPeak[c.Id] = new[] { l, r, pl, pr };
+                if (Theme.Pool580 && _channelPeak.TryGetValue(c.Id, out var keep) && keep != null && keep.Length == 4) { keep[0] = l; keep[1] = r; keep[2] = pl; keep[3] = pr; }
+                else _channelPeak[c.Id] = new[] { l, r, pl, pr };
             }
             if (meters)
             {
@@ -1092,11 +1095,12 @@ namespace Mischpult.UI
                 }
                 foreach (var gs in _groupStrips)
                 {
-                    var g4 = GroupPeak(gs.Config);
-                    var members = new List<KeyValuePair<string, Color>>();
+                    var g4 = Theme.Pool580 ? GroupPeak580(gs.Config) : GroupPeak(gs.Config);
+                    var members = Theme.Pool580 ? _members580 : new List<KeyValuePair<string, Color>>();
+                    members.Clear();
                     foreach (var c in _settings.Channels)
                         if (gs.Config.Members.Contains(c.Id)) members.Add(new KeyValuePair<string, Color>(c.Name, Color.FromArgb(c.Color)));
-                    gs.SetMembers(members);
+                    gs.SetMembers(members);   // 5.8: uebernimmt bei Aenderung eine Kopie
                     gs.UpdateMeter(g4[0], g4[1], g4[2], g4[3], dt);
                 }
             }
@@ -1122,6 +1126,7 @@ namespace Mischpult.UI
             TickFeatures346(now);       // 3.4.6
             TickFeatures350(now);       // 3.5
             TickFeatures400(now);       // 4.0
+            Tick580(now);               // 5.8: Messwerte, Stille, Speicher freigeben
             if (!meters) return;
 
             if (_settings.StreamOn)
@@ -1138,7 +1143,7 @@ namespace Mischpult.UI
 
             _mic.SetMic(snap.Mic, snap.MicLive, HotkeyManager.Format(HotkeyKeys("mic.mute")));
             _mic.SetPtt(_settings.PttMode, PttDialog.KeyName(_settings.PttKeys), _pttHeld, _micHardMute);
-            var m4 = MicPeak();
+            var m4 = Theme.Pool580 ? MicPeak580() : MicPeak();
             _mic.UpdateMeter(m4[0], m4[1], m4[2], m4[3], dt);
 
             if (MultiOutput)
@@ -1148,7 +1153,7 @@ namespace Mischpult.UI
                     if (_outputStrips.TryGetValue(d.Id, out var os))
                     {
                         os.SetDevice(d, null, false);
-                        var d4 = DevicePeak(d);
+                        var d4 = Theme.Pool580 ? DevicePeak580(d) : DevicePeak(d);
                         os.UpdateMeter(d4[0], d4[1], d4[2], d4[3], dt);
                     }
                 }
@@ -1157,7 +1162,7 @@ namespace Mischpult.UI
             {
                 var def = DefaultDevice;
                 _master.SetDevice(def, null, false);
-                var d4 = DevicePeak(def);
+                var d4 = Theme.Pool580 ? DevicePeak580(def) : DevicePeak(def);
                 _master.UpdateMeter(d4[0], d4[1], d4[2], d4[3], dt);
             }
             if (visible && _bridge.Visible) _bridge.Tick();
@@ -2340,7 +2345,7 @@ namespace Mischpult.UI
             {
                 Theme.Setup(g);
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;   // durchsichtiger Grund: kein ClearType
-                using (var b = new SolidBrush(Theme.AccentText))
+                using (var b = Theme.Solid580(Theme.AccentText))
                     g.DrawString(ch, Theme.Ui(12f), b, new RectangleF(0, 0, s, s), Theme.Center);
             }
             return bmp;
@@ -2445,8 +2450,8 @@ namespace Mischpult.UI
                 var g = e.Graphics;
                 Theme.FillBody(g, ClientRectangle, Theme.FormOrigin(this), BodyColor);
                 float x = Width / 2f;
-                using (var dark = new Pen(Theme.DivDark, Theme.F(2)))
-                using (var light = new Pen(Theme.DivLight, Theme.F(1)))
+                using (var dark = Theme.Pen580(Theme.DivDark, Theme.F(2)))
+                using (var light = Theme.Pen580(Theme.DivLight, Theme.F(1)))
                 {
                     g.DrawLine(dark, x, Theme.F(10), x, Height - Theme.F(10));
                     g.DrawLine(light, x + Theme.F(1.5f), Theme.F(10), x + Theme.F(1.5f), Height - Theme.F(10));

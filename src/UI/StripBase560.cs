@@ -89,6 +89,7 @@ namespace Mischpult.UI
         {
             if (!_dragLive560) { InvalidateChrome(); return; }
             Invalidate(FaderBounds);
+            if (PartialChrome && !ReadoutRect.IsEmpty) { InvalidateChromeArea(ReadoutRect); return; }   // 5.8: Wert bei jeder Bewegung, nur das Feld
             _dragChromeDue560 = true;
             FlushDragChrome560();
         }

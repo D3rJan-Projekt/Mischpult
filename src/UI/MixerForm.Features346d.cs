@@ -290,7 +290,7 @@ namespace Mischpult.UI
                 var box = new RectangleF(0.5f * s, 0.5f * s, px - 1f * s, px - 1f * s);
                 using (var path = Theme.Round(box, 3f * s))
                 {
-                    using (var b = new SolidBrush(mute ? Color.FromArgb(0xb0, 0x22, 0x1a) : Color.FromArgb(0x1d, 0x20, 0x25))) g.FillPath(b, path);
+                    using (var b = Theme.Solid580(mute ? Color.FromArgb(0xb0, 0x22, 0x1a) : Color.FromArgb(0x1d, 0x20, 0x25))) g.FillPath(b, path);
                     if (!mute)
                     {
                         var st = g.Save();
@@ -298,7 +298,7 @@ namespace Mischpult.UI
                         if (mode == 1)
                         {
                             float h = box.Height * Math.Max(0f, Math.Min(1f, vol));
-                            using (var b = new SolidBrush(Color.FromArgb(0x2f, 0x8f, 0xff))) g.FillRectangle(b, box.X, box.Bottom - h, box.Width, h);
+                            using (var b = Theme.Solid580(Color.FromArgb(0x2f, 0x8f, 0xff))) g.FillRectangle(b, box.X, box.Bottom - h, box.Width, h);
                         }
                         else
                         {
@@ -337,11 +337,11 @@ namespace Mischpult.UI
 
         private static void DrawTrayBar(Graphics g, RectangleF r, float v)
         {
-            using (var b = new SolidBrush(Color.FromArgb(0x0b, 0x0c, 0x0e))) g.FillRectangle(b, r);
+            using (var b = Theme.Solid580(Color.FromArgb(0x0b, 0x0c, 0x0e))) g.FillRectangle(b, r);
             float h = r.Height * Math.Max(0f, Math.Min(1f, v));
             if (h <= 0.5f) return;
             var col = v > 0.92f ? Color.FromArgb(0xff, 0x45, 0x3a) : v > 0.75f ? Color.FromArgb(0xff, 0xc4, 0x2e) : Color.FromArgb(0x3c, 0xd2, 0x5a);
-            using (var b = new SolidBrush(col)) g.FillRectangle(b, r.X, r.Bottom - h, r.Width, h);
+            using (var b = Theme.Solid580(col)) g.FillRectangle(b, r.X, r.Bottom - h, r.Width, h);
         }
 
         // ================================================================ 126 Taskleiste
@@ -472,7 +472,7 @@ namespace Mischpult.UI
         {
             var bmp = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(bmp))
-            using (var b = new SolidBrush(Color.White))
+            using (var b = Theme.Solid580(Color.White))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);

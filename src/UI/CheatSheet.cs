@@ -49,9 +49,9 @@ namespace Mischpult.UI
             Theme.Setup(g);
             g.Clear(Theme.MenuBg);
             Theme.StrokeRound(g, Theme.MenuBorder, Theme.F(1), new RectangleF(0, 0, Width - 1, Height - 1), Theme.F(12));
-            using (var b = new SolidBrush(Theme.Text))
+            using (var b = Theme.Solid580(Theme.Text))
                 Theme.Str(g, "Spickzettel", Theme.Ui(15f, FontStyle.Bold), b, new RectangleF(Theme.F(18), Theme.F(10), Width - Theme.F(36), Theme.F(26)), Theme.Left);
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Taste oder Klick schließt", Theme.Ui(9.5f), b, new RectangleF(Theme.F(18), Theme.F(14), Width - Theme.F(36), Theme.F(20)), Theme.Right);
             float y = Theme.F(44), keyW = Theme.F(230);
             foreach (var block in _blocks)
@@ -62,9 +62,9 @@ namespace Mischpult.UI
                 {
                     int bar = line.IndexOf('|');
                     string k = bar >= 0 ? line.Substring(0, bar) : line, v = bar >= 0 ? line.Substring(bar + 1) : "";
-                    using (var b = new SolidBrush(Theme.Text))
+                    using (var b = Theme.Solid580(Theme.Text))
                         Theme.Str(g, k, Theme.Ui(10.5f, FontStyle.Bold), b, new RectangleF(Theme.F(26), y, keyW, Theme.F(18)), Theme.Left);
-                    using (var b = new SolidBrush(Theme.TextDim))
+                    using (var b = Theme.Solid580(Theme.TextDim))
                         Theme.Str(g, v, Theme.Ui(10.5f), b, new RectangleF(Theme.F(26) + keyW, y, Width - keyW - Theme.F(44), Theme.F(18)), Theme.Left);
                     y += Theme.F(19);
                     if (y > Height - Theme.F(20)) return;

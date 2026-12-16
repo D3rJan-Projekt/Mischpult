@@ -51,7 +51,7 @@ namespace Mischpult.UI
             Width = Theme.Px(118);
         }
 
-        protected override void Dispose(bool disposing) { if (disposing) _tip.Dispose(); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { _tip.Dispose(); _base580.Dispose(); } base.Dispose(disposing); }
 
         private static readonly Color LblBlue = Color.FromArgb(0x9a, 0xa8, 0xc2), EdgeBlue = Color.FromArgb(0x2d, 0x3e, 0x61);
 
@@ -60,20 +60,20 @@ namespace Mischpult.UI
         private Color Lbl => DesignColors ? Theme.TextDim : LblBlue;
         private Color EdgeC => DesignColors ? Theme.PanelEdge : EdgeBlue;
 
-        protected override void OnPaint(PaintEventArgs e)
+        /// <summary>Alles zeichnen; withList = false: die Liste nur als leeren Kasten (5.8: ihre Zeilen kommen live darueber).</summary>
+        private void PaintAll(Graphics g, List<Item> items, bool withList)
         {
-            var g = e.Graphics;
             Theme.Setup(g);
-            using (var b = new SolidBrush(Parent?.BackColor ?? Theme.Body)) g.FillRectangle(b, ClientRectangle);
+            using (var b = Theme.Solid580(Parent?.BackColor ?? Theme.Body)) g.FillRectangle(b, ClientRectangle);
             var r = new RectangleF(Theme.F(4), Theme.F(6), Width - Theme.F(10), Height - Theme.F(12));
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2),
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2),
                 DesignColors ? Theme.PanelTop : Color.FromArgb(0x20, 0x30, 0x4d), DesignColors ? Theme.PanelBottom : Color.FromArgb(0x14, 0x1d, 0x33), LinearGradientMode.Vertical))
                 Theme.FillRound(g, b, r, Theme.F(8));
             Theme.StrokeRound(g, EdgeC, 1f, r, Theme.F(8));
             if (DesignColors)   // obere Lichtkante wie bei den Kanalzuegen
-                using (var p = new Pen(Theme.Alpha(Theme.PanelHighlight, 140), 1f)) g.DrawLine(p, r.X + Theme.F(8), r.Y + 1f, r.Right - Theme.F(8), r.Y + 1f);
+                using (var p = Theme.Pen580(Theme.Alpha(Theme.PanelHighlight, 140), 1f)) g.DrawLine(p, r.X + Theme.F(8), r.Y + 1f, r.Right - Theme.F(8), r.Y + 1f);
             _hits.Clear();
-            var items = Items?.Invoke() ?? new List<Item>();
+            _listRect = RectangleF.Empty;
             float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
             // Hoehen: alles ausser der Luecke (5.5: die Liste hat eine Mindesthoehe und bekommt den Rest)
             float listH = Theme.F(124) * Big;
@@ -89,7 +89,6 @@ namespace Mischpult.UI
             }
             float Total() { float t = 0; foreach (var it in items) t += H(it) + gap; return t; }
             bool hasList = items.Any(i => i.Kind == 6);
-            _listRect = RectangleF.Empty;
             float fixedH = Total();
             float avail = r.Height - pad * 2;
             // 5.5: zu wenig Platz – zuerst wird die Liste kuerzer (bis etwa drei Zeilen), dann alles etwas flacher
@@ -159,7 +158,7 @@ namespace Mischpult.UI
                 switch (it.Kind)
                 {
                     case 2:
-                        using (var b = new SolidBrush(Lbl)) Theme.DrawSpaced(g, it.Text, Theme.UiSemi(7.5f), Lbl, ir.X + Theme.F(1), ir.Y + Theme.F(2), Theme.F(1.3f));
+                        using (var b = Theme.Solid580(Lbl)) Theme.DrawSpaced(g, it.Text, Theme.UiSemi(7.5f), Lbl, ir.X + Theme.F(1), ir.Y + Theme.F(2), Theme.F(1.3f));
                         break;
                     case 4: Display(g, ir, it); if (it.Id != null) _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
                     case 5:
@@ -178,7 +177,7 @@ namespace Mischpult.UI
                         break;
                     case 0:
                     case 1: Key(g, ir, it); _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
-                    case 6: ListBox(g, ir, it); break;
+                    case 6: if (withList) ListBox(g, ir, it); else ListFrame(g, ir); break;
                 }
             }
         }
@@ -186,12 +185,12 @@ namespace Mischpult.UI
         private void Display(Graphics g, RectangleF r, Item it)
         {
             bool hv = it.Id != null && _hover == it.Id;
-            using (var b = new SolidBrush(DesignColors ? Theme.LcdBg : Color.FromArgb(0x04, 0x07, 0x0a))) Theme.FillRound(g, b, r, Theme.F(5));
+            using (var b = Theme.Solid580(DesignColors ? Theme.LcdBg : Color.FromArgb(0x04, 0x07, 0x0a))) Theme.FillRound(g, b, r, Theme.F(5));
             Theme.StrokeRound(g, DesignColors ? (hv ? Theme.DispEdgeHover : Theme.DispEdge) : hv ? Color.FromArgb(0x3a, 0x4a, 0x5a) : Color.FromArgb(0x16, 0x18, 0x1b), 1f, r, Theme.F(5));
             var dc = it.Warn ? Theme.SoloAmber : DesignColors ? Theme.LcdText : Theme.DigitalCyan;
-            using (var b = new SolidBrush(Color.FromArgb(150, dc)))
+            using (var b = Theme.Solid580(Color.FromArgb(150, dc)))
                 Theme.Str(g, it.Small ?? "", Theme.UiSemi(7.5f), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(4), r.Width - Theme.F(12), Theme.F(14)), Theme.Left);
-            using (var b = new SolidBrush(dc))
+            using (var b = Theme.Solid580(dc))
                 Theme.Str(g, it.Text ?? "", Theme.Ui(9.5f, FontStyle.Bold), b, new RectangleF(r.X + Theme.F(6), r.Y + Theme.F(18), r.Width - Theme.F(12), Theme.F(22)), Theme.Left);
         }
 
@@ -208,15 +207,15 @@ namespace Mischpult.UI
             else { top = Theme.DigitalBlueTop; bot = Theme.DigitalBlueBottom; }
             if (hov) { top = Theme.Lighten(top, 0.12f); bot = Theme.Lighten(bot, 0.1f); }
             if (down) { var t = top; top = bot; bot = t; }
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), top, bot, LinearGradientMode.Vertical)) Theme.FillRound(g, b, r, Theme.F(5));
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), top, bot, LinearGradientMode.Vertical)) Theme.FillRound(g, b, r, Theme.F(5));
             Theme.StrokeRound(g, Color.FromArgb(0x0b, 0x11, 0x20), 1f, r, Theme.F(5));
-            using (var p = new Pen(Color.FromArgb(56, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
+            using (var p = Theme.Pen580(Color.FromArgb(56, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
             int a = it.Off ? 110 : 255;
             if (it.Icon != null) { Glyph(g, r, it.Icon, Color.FromArgb(a, fg)); return; }
             bool two = !string.IsNullOrEmpty(it.Small);
             float th = (it.Kind == 1 ? Theme.F(18) : Theme.F(16)) * Big;
             var tr = two ? new RectangleF(r.X + Theme.F(3), r.Y + (r.Height - th - Theme.F(13)) / 2f, r.Width - Theme.F(6), th) : new RectangleF(r.X + Theme.F(3), r.Y, r.Width - Theme.F(6), r.Height);
-            using (var b = new SolidBrush(Color.FromArgb(a, fg)))
+            using (var b = Theme.Solid580(Color.FromArgb(a, fg)))
             {
                 var lines = it.Text.Split('\n');
                 if (lines.Length == 2 && !two)
@@ -226,7 +225,7 @@ namespace Mischpult.UI
                 }
                 else Theme.Str(g, it.Text, Fit(g, it.Text, (it.Kind == 1 ? 10f : 9f) * Big, tr.Width), b, tr, Theme.Center);
                 if (two)
-                    using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
+                    using (var sb = Theme.Solid580(Color.FromArgb(it.Off ? 90 : 215, fg)))
                         Theme.Str(g, it.Small, Theme.Ui(7.5f * Big), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14) * Big), Theme.Center);
             }
         }
@@ -255,10 +254,10 @@ namespace Mischpult.UI
                 edge = Theme.Darken(lit, 0.5f);
             }
             if (down) { var t = top; top = bot; bot = t; }
-            using (var b = new SolidBrush(Color.FromArgb(110, 0, 0, 0))) Theme.FillRound(g, b, new RectangleF(r.X, r.Y + Theme.F(1.2f), r.Width, r.Height), Theme.F(5));   // Schatten
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), top, bot, LinearGradientMode.Vertical)) Theme.FillRound(g, b, r, Theme.F(5));
+            using (var b = Theme.Solid580(Color.FromArgb(110, 0, 0, 0))) Theme.FillRound(g, b, new RectangleF(r.X, r.Y + Theme.F(1.2f), r.Width, r.Height), Theme.F(5));   // Schatten
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), top, bot, LinearGradientMode.Vertical)) Theme.FillRound(g, b, r, Theme.F(5));
             Theme.StrokeRound(g, edge, 1f, r, Theme.F(5));
-            using (var p = new Pen(Color.FromArgb(lit.IsEmpty ? 34 : 70, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
+            using (var p = Theme.Pen580(Color.FromArgb(lit.IsEmpty ? 34 : 70, 255, 255, 255), 1f)) g.DrawLine(p, r.X + Theme.F(4), r.Y + 1.5f, r.Right - Theme.F(4), r.Y + 1.5f);
             if (!lit.IsEmpty && !it.Act)   // Glimmen um leuchtende Tasten
                 Theme.StrokeRound(g, Theme.Alpha(lit, 70), Theme.F(1.4f), RectangleF.Inflate(r, Theme.F(1.2f), Theme.F(1.2f)), Theme.F(6));
             KeyText(g, r, it, fg);
@@ -272,7 +271,7 @@ namespace Mischpult.UI
             bool two = !string.IsNullOrEmpty(it.Small);
             float th = (it.Kind == 1 ? Theme.F(18) : Theme.F(16)) * Big;
             var tr = two ? new RectangleF(r.X + Theme.F(3), r.Y + (r.Height - th - Theme.F(13)) / 2f, r.Width - Theme.F(6), th) : new RectangleF(r.X + Theme.F(3), r.Y, r.Width - Theme.F(6), r.Height);
-            using (var b = new SolidBrush(Color.FromArgb(a, fg)))
+            using (var b = Theme.Solid580(Color.FromArgb(a, fg)))
             {
                 var lines = (it.Text ?? "").Split('\n');
                 if (lines.Length == 2 && !two)
@@ -282,7 +281,7 @@ namespace Mischpult.UI
                 }
                 else Theme.Str(g, it.Text ?? "", Fit(g, it.Text ?? "", (it.Kind == 1 ? 10f : 9f) * Big, tr.Width), b, tr, Theme.Center);
                 if (two)
-                    using (var sb = new SolidBrush(Color.FromArgb(it.Off ? 90 : 215, fg)))
+                    using (var sb = Theme.Solid580(Color.FromArgb(it.Off ? 90 : 215, fg)))
                         Theme.Str(g, it.Small, Theme.Ui(7.5f * Big), sb, new RectangleF(r.X + Theme.F(3), tr.Bottom, r.Width - Theme.F(6), Theme.F(14) * Big), Theme.Center);
             }
         }
@@ -301,7 +300,7 @@ namespace Mischpult.UI
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(1);
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 PointF[] Tri(float x, float dir) => new[] { new PointF(x, cy - 5 * s), new PointF(x + dir * 7 * s, cy), new PointF(x, cy + 5 * s) };
                 switch (icon)
@@ -336,7 +335,7 @@ namespace Mischpult.UI
             base.OnMouseMove(e);
             if (ListDragMove550(e)) return;   // 5.5: Zug in der Liste ziehen
             string h = HitAt(e.Location);
-            if (h != _hover) { _hover = h; Cursor = h != null ? Cursors.Hand : Cursors.Default; Invalidate(); }
+            if (h != _hover) { string was = _hover; _hover = h; Cursor = h != null ? Cursors.Hand : Cursors.Default; InvalidateFor580(was, h); }   // 5.8: in der Liste nur die Liste
             string tip = h == null ? null : Tip?.Invoke(h);
             if (tip != _tipFor) { _tipFor = tip; _tip.SetToolTip(this, tip ?? ""); }
         }
@@ -350,7 +349,7 @@ namespace Mischpult.UI
             base.OnMouseDown(e);
             _down = HitAt(e.Location);
             ListDragStart550(e);   // 5.5
-            Invalidate();
+            InvalidateFor580(null, _down);
             if (_down != null && e.Button == MouseButtons.Right) { Clicked?.Invoke(_down, true); _down = null; }
             else if (_down == null && e.Button == MouseButtons.Right) Clicked?.Invoke("side", true);   // 5.3: freie Stelle = Leiste anpassen
         }
@@ -360,9 +359,10 @@ namespace Mischpult.UI
             base.OnMouseUp(e);
             if (ListDragEnd550(e)) { _down = null; Invalidate(); return; }   // 5.5: abgelegt
             string h = HitAt(e.Location);
+            string was = _down;
             if (e.Button == MouseButtons.Left && h != null && h == _down) Clicked?.Invoke(h, false);
             _down = null;
-            Invalidate();
+            InvalidateFor580(was, null);
         }
     }
 }

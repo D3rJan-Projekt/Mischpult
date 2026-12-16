@@ -50,9 +50,22 @@ namespace Mischpult.UI
 
         public string ActionFor(int id) => _ids.TryGetValue(id, out var a) ? a : null;
 
+        private static readonly Dictionary<int, string> _fmt580 = new Dictionary<int, string>();
+
         public static string Format(int keyData)
         {
             if (keyData == 0) return "";
+            if (!Theme.Pool580) return FormatNew(keyData);
+            lock (_fmt580)   // 5.8: wird jeden Takt gefragt – Text nur einmal bauen
+            {
+                if (_fmt580.TryGetValue(keyData, out var s)) return s;
+                if (_fmt580.Count > 256) _fmt580.Clear();
+                return _fmt580[keyData] = FormatNew(keyData);
+            }
+        }
+
+        private static string FormatNew(int keyData)
+        {
             var k = (Keys)keyData;
             var parts = new List<string>();
             if ((k & Keys.Control) != 0) parts.Add("Strg");

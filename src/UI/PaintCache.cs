@@ -222,6 +222,12 @@ namespace Mischpult.UI
             Width = Height = 0;
         }
 
+        /// <summary>5.8: Speicher freigeben, bleibt benutzbar (Ensure legt beim naechsten Mal neu an).</summary>
+        public void Release()
+        {
+            if (!_disposed) Free();
+        }
+
         public void Dispose()
         {
             _disposed = true;

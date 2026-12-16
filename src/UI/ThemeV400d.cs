@@ -32,7 +32,7 @@ namespace Mischpult.UI
             float r = s * 0.26f;
             var ctr = new PointF(c.X, c.Y - s * 0.02f);
             // Faden nach oben
-            using (var p = new Pen(Color.FromArgb(160, 0xb0, 0xb4, 0xba), Math.Max(1f, F(0.8f)))) g.DrawLine(p, ctr.X, ctr.Y - r, ctr.X, c.Y - s * 0.5f);
+            using (var p = Theme.Pen580(Color.FromArgb(160, 0xb0, 0xb4, 0xba), Math.Max(1f, F(0.8f)))) g.DrawLine(p, ctr.X, ctr.Y - r, ctr.X, c.Y - s * 0.5f);
             // Lichtpunkte im Takt: kreisen langsam, blitzen auf dem Schlag
             float beat = Math.Max(DekoBeat, DekoBass * 0.8f);
             int spots = 14;
@@ -48,7 +48,7 @@ namespace Mischpult.UI
             }
             // Kugel aus Spiegelplaettchen (drehen sich)
             var rect = new RectangleF(ctr.X - r, ctr.Y - r, r * 2, r * 2);
-            using (var b = new SolidBrush(Color.FromArgb(0x5a, 0x60, 0x68))) g.FillEllipse(b, rect);
+            using (var b = Theme.Solid580(Color.FromArgb(0x5a, 0x60, 0x68))) g.FillEllipse(b, rect);
             var st = g.Save();
             using (var clip = new GraphicsPath()) { clip.AddEllipse(rect); g.SetClip(clip, CombineMode.Intersect); }
             int rows = 7, cols = 10;
@@ -66,13 +66,13 @@ namespace Mischpult.UI
                     float bright = (float)(0.45 + 0.55 * Math.Abs(Math.Sin(lon * 3 + rr)));
                     if (((cc + rr * 3 + (int)(t * 4)) % 9) == 0) bright = 1f;
                     int v = (int)(90 + 160 * bright);
-                    using (var b = new SolidBrush(Color.FromArgb(Math.Min(255, v), Math.Min(255, v), Math.Min(255, v + 10))))
+                    using (var b = Theme.Solid580(Color.FromArgb(Math.Min(255, v), Math.Min(255, v), Math.Min(255, v + 10))))
                         g.FillRectangle(b, Math.Min(x0, x1) + 0.5f, y0 + 0.5f, Math.Abs(x1 - x0) - 0.6f, y1 - y0 - 0.6f);
                 }
             }
             g.Restore(st);
-            using (var p = new Pen(Color.FromArgb(160, 0x20, 0x22, 0x26), Math.Max(1f, F(0.8f)))) g.DrawEllipse(p, rect);
-            using (var b = new SolidBrush(Color.FromArgb(130, 255, 255, 255))) g.FillEllipse(b, ctr.X - r * 0.5f, ctr.Y - r * 0.6f, r * 0.45f, r * 0.3f);
+            using (var p = Theme.Pen580(Color.FromArgb(160, 0x20, 0x22, 0x26), Math.Max(1f, F(0.8f)))) g.DrawEllipse(p, rect);
+            using (var b = Theme.Solid580(Color.FromArgb(130, 255, 255, 255))) g.FillEllipse(b, ctr.X - r * 0.5f, ctr.Y - r * 0.6f, r * 0.45f, r * 0.3f);
         }
 
         private static void DrawLavaLamp(Graphics g, PointF c, float s)
@@ -81,16 +81,16 @@ namespace Mischpult.UI
             float wTop = s * 0.12f, wBot = s * 0.26f;
             // Fuss und Kappe (Metall)
             var foot = new PointF[] { new PointF(c.X - wBot * 0.75f, c.Y + h * 0.36f), new PointF(c.X + wBot * 0.75f, c.Y + h * 0.36f), new PointF(c.X + wBot * 0.95f, c.Y + h * 0.5f), new PointF(c.X - wBot * 0.95f, c.Y + h * 0.5f) };
-            using (var b = new LinearGradientBrush(new RectangleF(c.X - wBot, c.Y + h * 0.3f, wBot * 2, h * 0.25f), Color.FromArgb(0xd8, 0xdc, 0xe0), Color.FromArgb(0x5a, 0x5e, 0x64), LinearGradientMode.Horizontal)) g.FillPolygon(b, foot);
+            using (var b = Theme.Grad580(new RectangleF(c.X - wBot, c.Y + h * 0.3f, wBot * 2, h * 0.25f), Color.FromArgb(0xd8, 0xdc, 0xe0), Color.FromArgb(0x5a, 0x5e, 0x64), LinearGradientMode.Horizontal)) g.FillPolygon(b, foot);
             var cap = new PointF[] { new PointF(c.X - wTop * 0.8f, top), new PointF(c.X + wTop * 0.8f, top), new PointF(c.X + wTop * 1.05f, top + h * 0.1f), new PointF(c.X - wTop * 1.05f, top + h * 0.1f) };
-            using (var b = new LinearGradientBrush(new RectangleF(c.X - wTop, top, wTop * 2, h * 0.12f), Color.FromArgb(0xd8, 0xdc, 0xe0), Color.FromArgb(0x5a, 0x5e, 0x64), LinearGradientMode.Horizontal)) g.FillPolygon(b, cap);
+            using (var b = Theme.Grad580(new RectangleF(c.X - wTop, top, wTop * 2, h * 0.12f), Color.FromArgb(0xd8, 0xdc, 0xe0), Color.FromArgb(0x5a, 0x5e, 0x64), LinearGradientMode.Horizontal)) g.FillPolygon(b, cap);
             // Glas mit Fluessigkeit
             var glass = new PointF[] { new PointF(c.X - wTop * 1.05f, top + h * 0.1f), new PointF(c.X + wTop * 1.05f, top + h * 0.1f), new PointF(c.X + wBot * 0.75f, c.Y + h * 0.36f), new PointF(c.X - wBot * 0.75f, c.Y + h * 0.36f) };
             Color liq = Color.FromArgb(0x2a, 0x10, 0x48), wax = Color.FromArgb(0xff, 0x5a, 0x2c);
             using (var path = new GraphicsPath())
             {
                 path.AddPolygon(glass);
-                using (var b = new LinearGradientBrush(path.GetBounds(), Lighten(liq, 0.15f), liq, LinearGradientMode.Vertical)) g.FillPath(b, path);
+                using (var b = Theme.Grad580(path.GetBounds(), Lighten(liq, 0.15f), liq, LinearGradientMode.Vertical)) g.FillPath(b, path);
                 var st = g.Save();
                 g.SetClip(path, CombineMode.Intersect);
                 float gy0 = top + h * 0.1f, gy1 = c.Y + h * 0.36f, gh = gy1 - gy0;
@@ -101,12 +101,12 @@ namespace Mischpult.UI
                     float u = (float)(0.5 - 0.5 * Math.Cos(ph * 2 * Math.PI));   // unten → oben → unten
                     float by = gy1 - gh * (0.1f + 0.8f * u), bw = s * (0.07f + 0.025f * (i % 2)), bh = bw * (1.2f + 0.4f * (float)Math.Sin(ph * 6.28 * 2));
                     float bx = c.X + (float)Math.Sin(ph * 6.28 + i) * s * 0.04f;
-                    using (var b = new SolidBrush(Color.FromArgb(235, wax))) g.FillEllipse(b, bx - bw, by - bh, bw * 2, bh * 2);
+                    using (var b = Theme.Solid580(Color.FromArgb(235, wax))) g.FillEllipse(b, bx - bw, by - bh, bw * 2, bh * 2);
                 }
-                using (var b = new SolidBrush(Color.FromArgb(235, wax))) g.FillEllipse(b, c.X - wBot * 0.75f, gy1 - s * 0.06f, wBot * 1.5f, s * 0.12f);
+                using (var b = Theme.Solid580(Color.FromArgb(235, wax))) g.FillEllipse(b, c.X - wBot * 0.75f, gy1 - s * 0.06f, wBot * 1.5f, s * 0.12f);
                 g.Restore(st);
                 using (var glow = new PathGradientBrush(path) { CenterColor = Color.FromArgb(40, wax), SurroundColors = new[] { Color.FromArgb(0, wax) } }) g.FillPath(glow, path);
-                using (var p = new Pen(Color.FromArgb(120, 255, 255, 255), Math.Max(1f, F(0.8f)))) g.DrawLine(p, c.X - wTop * 0.6f, top + h * 0.14f, c.X - wBot * 0.45f, c.Y + h * 0.32f);
+                using (var p = Theme.Pen580(Color.FromArgb(120, 255, 255, 255), Math.Max(1f, F(0.8f)))) g.DrawLine(p, c.X - wTop * 0.6f, top + h * 0.14f, c.X - wBot * 0.45f, c.Y + h * 0.32f);
             }
             // Schein auf dem Pult
             using (var path = new GraphicsPath())
@@ -126,7 +126,7 @@ namespace Mischpult.UI
                 g.DrawArc(p, c.X - s * 0.4f, c.Y - s * 0.02f, s * 0.75f, s * 0.38f, 10, 150);
             // Koerper (eingerollt)
             var body = new RectangleF(c.X - s * 0.36f, c.Y - s * 0.12f * breathe, s * 0.62f, s * 0.36f * breathe);
-            using (var b = new LinearGradientBrush(body, furLight, fur, LinearGradientMode.Vertical)) g.FillEllipse(b, body);
+            using (var b = Theme.Grad580(body, furLight, fur, LinearGradientMode.Vertical)) g.FillEllipse(b, body);
             // Kopf links vorne
             var head = new RectangleF(c.X - s * 0.42f, c.Y - s * 0.02f, s * 0.26f, s * 0.22f);
             // Ohren zucken bei Bass
@@ -137,13 +137,13 @@ namespace Mischpult.UI
                 float rot = (k == 0 ? -0.35f : 0.25f) + (k == 0 ? tw : -tw);
                 var tip = new PointF(ex + (float)Math.Sin(rot) * s * 0.09f, ey - (float)Math.Cos(rot) * s * 0.09f);
                 var pts = new[] { new PointF(ex - s * 0.045f, ey + s * 0.02f), tip, new PointF(ex + s * 0.045f, ey + s * 0.02f) };
-                using (var b = new SolidBrush(fur)) g.FillPolygon(b, pts);
+                using (var b = Theme.Solid580(fur)) g.FillPolygon(b, pts);
                 var ip = new[] { new PointF(ex - s * 0.022f, ey + s * 0.01f), new PointF(tip.X * 0.6f + ex * 0.4f, tip.Y * 0.6f + ey * 0.4f), new PointF(ex + s * 0.022f, ey + s * 0.01f) };
-                using (var b = new SolidBrush(pink)) g.FillPolygon(b, ip);
+                using (var b = Theme.Solid580(pink)) g.FillPolygon(b, ip);
             }
-            using (var b = new LinearGradientBrush(head, furLight, fur, LinearGradientMode.Vertical)) g.FillEllipse(b, head);
+            using (var b = Theme.Grad580(head, furLight, fur, LinearGradientMode.Vertical)) g.FillEllipse(b, head);
             // geschlossene Augen
-            using (var p = new Pen(Color.FromArgb(0x18, 0x14, 0x12), Math.Max(1f, F(0.9f))))
+            using (var p = Theme.Pen580(Color.FromArgb(0x18, 0x14, 0x12), Math.Max(1f, F(0.9f))))
             {
                 g.DrawArc(p, head.X + head.Width * 0.2f, head.Y + head.Height * 0.38f, head.Width * 0.2f, head.Height * 0.16f, 0, 180);
                 g.DrawArc(p, head.X + head.Width * 0.58f, head.Y + head.Height * 0.38f, head.Width * 0.2f, head.Height * 0.16f, 0, 180);
@@ -156,7 +156,7 @@ namespace Mischpult.UI
                 int a = (int)(170 * Math.Sin(ph * Math.PI));
                 if (a < 8) continue;
                 float zx = head.Right + s * (0.02f + 0.12f * (float)ph), zy = head.Y - s * (0.05f + 0.35f * (float)ph);
-                using (var b = new SolidBrush(Color.FromArgb(a, TextDim))) Str(g, "z", Ui(Math.Max(7f, 8f + 5f * (float)ph), FontStyle.Bold), b, zx, zy, StringFormat.GenericTypographic);
+                using (var b = Theme.Solid580(Color.FromArgb(a, TextDim))) Str(g, "z", Ui(Math.Max(7f, 8f + 5f * (float)ph), FontStyle.Bold), b, zx, zy, StringFormat.GenericTypographic);
             }
         }
 
@@ -185,7 +185,7 @@ namespace Mischpult.UI
                     ConeBands(g, sx, sy, q1, q2, Lighten(sp.Color, 0.5f), 60 * intensity);
                 }
             if (flash > 0.01f)
-                using (var b = new SolidBrush(Color.FromArgb((int)(55 * flash), 255, 255, 255))) g.FillRectangle(b, area);
+                using (var b = Theme.Solid580(Color.FromArgb((int)(55 * flash), 255, 255, 255))) g.FillRectangle(b, area);
             g.SmoothingMode = sm;
         }
 
@@ -202,7 +202,7 @@ namespace Mischpult.UI
                     new PointF(sx + (p1.X - sx) * t0, sy + (p1.Y - sy) * t0), new PointF(sx + (p2.X - sx) * t0, sy + (p2.Y - sy) * t0),
                     new PointF(sx + (p2.X - sx) * t1, sy + (p2.Y - sy) * t1), new PointF(sx + (p1.X - sx) * t1, sy + (p1.Y - sy) * t1),
                 };
-                using (var b = new SolidBrush(Color.FromArgb(Math.Min(255, a), c))) g.FillPolygon(b, pts);
+                using (var b = Theme.Solid580(Color.FromArgb(Math.Min(255, a), c))) g.FillPolygon(b, pts);
             }
         }
 
@@ -215,11 +215,11 @@ namespace Mischpult.UI
             var st = g.Save();
             g.TranslateTransform(sp.Src.X, sp.Src.Y);
             g.RotateTransform(-sp.Angle);
-            using (var p = new Pen(Color.FromArgb(0x30, 0x32, 0x36), F(2))) g.DrawLine(p, 0, -r * 1.6f, 0, -r * 0.6f);   // Buegel
+            using (var p = Theme.Pen580(Color.FromArgb(0x30, 0x32, 0x36), F(2))) g.DrawLine(p, 0, -r * 1.6f, 0, -r * 0.6f);   // Buegel
             var can = new RectangleF(-r * 0.8f, -r * 0.9f, r * 1.6f, r * 1.4f);
-            using (var b = new LinearGradientBrush(can, Color.FromArgb(0x48, 0x4b, 0x52), Color.FromArgb(0x12, 0x13, 0x16), LinearGradientMode.Horizontal)) FillRound(g, b, can, F(2));
+            using (var b = Theme.Grad580(can, Color.FromArgb(0x48, 0x4b, 0x52), Color.FromArgb(0x12, 0x13, 0x16), LinearGradientMode.Horizontal)) FillRound(g, b, can, F(2));
             var lens = new RectangleF(-r * 0.7f, r * 0.35f, r * 1.4f, r * 0.5f);
-            using (var b = new SolidBrush(Color.FromArgb(80 + (int)(175 * intensity), Lighten(sp.Color, 0.4f)))) g.FillEllipse(b, lens);
+            using (var b = Theme.Solid580(Color.FromArgb(80 + (int)(175 * intensity), Lighten(sp.Color, 0.4f)))) g.FillEllipse(b, lens);
             g.Restore(st);
             g.SmoothingMode = sm;
         }

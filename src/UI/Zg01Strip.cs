@@ -36,7 +36,7 @@ namespace Mischpult.UI
         protected override bool Narrow => Mixer.Narrow;
         protected override Color AccentColor => Colored560(What == Kind.Mic ? MicColor : What == Kind.Voice ? VoiceColor : What == Kind.Game ? GameColor : What == Kind.Fx ? FxColor : OutColor);   // 5.6: eigene Farbe
         public override string DisplayName => Title;
-        public override string BridgeKey => "zg:" + What.ToString().ToLowerInvariant();
+        public override string BridgeKey => What == Kind.Mic ? "zg:mic" : What == Kind.Voice ? "zg:voice" : What == Kind.Game ? "zg:game" : What == Kind.Fx ? "zg:fx" : "zg:out";   // 5.8: ohne Text-Umwandlung
         protected override RectangleF MuteKey => _keyRect;
         protected override bool MuteLit => What == Kind.Mic ? _zg.Muted : What == Kind.Out || What == Kind.Fx ? false : Raw == 0;
         protected override bool Dimmed => !_zg.Connected || !_zg.Device || (What != Kind.Out && What != Kind.Mic && What != Kind.Fx && Raw == 0);
@@ -46,6 +46,42 @@ namespace Mischpult.UI
         private string ParamName => What == Kind.Mic ? "mon_level" : What == Kind.Voice ? "mon_vic_lvl" : What == Kind.Game ? "mon_gam_lvl" : What == Kind.Fx ? "vic_rev_wet" : _zg.Speaker ? "mon_sp_vol" : "mon_hp_vol";
         /// <summary>Wert am ZG01 (0..127) oder −1, solange nichts bekannt ist. 5.7: beim FX-Zug der Hall-Anteil.</summary>
         private int Raw => What == Kind.Mic ? _zg.Self : What == Kind.Voice ? _zg.Voice : What == Kind.Game ? _zg.Game : What == Kind.Fx ? _zg.RevWet : _zg.Speaker ? _zg.Sp : _zg.Hp;
+
+        // 5.8: nur neu zeichnen, wenn sich an diesem Zug etwas aendert (vorher: alle vier bei jeder Aenderung am ZG01)
+        private long _viewSig580 = long.MinValue;
+
+        /// <summary>Was dieser Zug zeigt, als Zahl.</summary>
+        internal long ViewSig580()
+        {
+            var z = _zg;
+            long s = (z.Connected ? 1 : 0) | (z.Device ? 2 : 0);
+            switch (What)
+            {
+                case Kind.Mic: s = (s * 16 + (z.Muted ? 1 : 0) + (z.MuteKey ? 2 : 0) + (z.FaderDown ? 4 : 0) + (z.StrmMicMute ? 8 : 0)) * 131 + z.Self; break;
+                case Kind.Voice: s = (s * 2 + (z.StrmVoiceMute ? 1 : 0)) * 131 + z.Voice; break;
+                case Kind.Game: s = (s * 2 + (z.StrmGameMute ? 1 : 0)) * 131 + z.Game; break;
+                case Kind.Fx:   // 5.7-Zug: Effekt, Schalter, Szenen, Bank, Hall
+                {
+                    s = (s * 16 + (z.VcOn ? 1 : 0) + (z.VfxOn ? 2 : 0) + (z.RevOn ? 4 : 0) + (z.HasVoiceFx ? 8 : 0)) * 131 + z.RevWet;
+                    s = (s * 7 + z.SceneBank) * 31 + (z.Fx?.GetHashCode() ?? 0);
+                    s = s * 31 + (z.ActiveScene?.GetHashCode() ?? 0);
+                    var sc = z.Scenes;
+                    if (sc != null) foreach (var x in sc) s = s * 31 + (x?.GetHashCode() ?? 0);
+                    break;
+                }
+                default: s = ((s * 2 + (z.Speaker ? 1 : 0)) * 131 + z.Hp) * 131 + z.Sp; break;
+            }
+            return s * 31 + (z.DeviceName?.GetHashCode() ?? 0);
+        }
+
+        /// <summary>Aus dem Takt (nur wenn sich am ZG01 etwas getan hat).</summary>
+        internal void Refresh580(bool force)
+        {
+            long v = ViewSig580();
+            if (!force && v == _viewSig580 && PartialChrome) return;   // „Nur Geaendertes neu zeichnen“ aus = wie 5.7: alle ZG01-Zuege neu
+            _viewSig580 = v;
+            InvalidateChrome();
+        }
 
         protected override float FaderPos
         {
@@ -245,7 +281,7 @@ namespace Mischpult.UI
             Color bg = Dimmed ? Theme.Darken(col, 0.45f) : col;
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, Title, Theme.FitPlate(g, Title, NameFitWidth(nr), 12.5f, 7.5f), b, NameTextRect(nr), Theme.Center);
 
             // Geraet (wie bei den Ausgaengen): ZG01 und der Zustand von ZGDeck
@@ -253,10 +289,10 @@ namespace Mischpult.UI
             bool hoverDev = HoverZone == "device" || HoverZone == "name";
             Theme.DrawWell(g, ir, hoverDev);
             string devName = _zg.Connected && _zg.Device && !string.IsNullOrEmpty(_zg.DeviceName) ? _zg.DeviceName : "ZG01";
-            using (var b = new SolidBrush(_zg.Connected && _zg.Device ? Theme.Text : Theme.TextDim))
+            using (var b = Theme.Solid580(_zg.Connected && _zg.Device ? Theme.Text : Theme.TextDim))
                 Theme.Str(g, devName, Theme.Fit(g, devName, ir.Width - Theme.F(8), 11.5f, 8.5f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), ir.Width - Theme.F(6), Theme.F(18)), Theme.Center);
             string sub = !_zg.Connected ? "ZGDeck aus" : !_zg.Device ? "nicht angeschlossen" : "über ZGDeck";
-            using (var b = new SolidBrush(!_zg.Connected || !_zg.Device ? Theme.WarnText : Theme.TextDim))
+            using (var b = Theme.Solid580(!_zg.Connected || !_zg.Device ? Theme.WarnText : Theme.TextDim))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
 
@@ -280,7 +316,7 @@ namespace Mischpult.UI
             Theme.Label(g, What == Kind.Out ? "LAUTSTÄRKE" : "FADER", new RectangleF(_hintRect.X, Theme.F(121), _hintRect.Width, Theme.F(14)), Theme.Center, Theme.TextFaint, 8.5f);
             Theme.DrawWell(g, _hintRect, false);
             string hint = HintText;
-            using (var b = new SolidBrush(!live || hint.EndsWith("NICHT IM STREAM", StringComparison.Ordinal) ? Theme.WarnText : Theme.Text))
+            using (var b = Theme.Solid580(!live || hint.EndsWith("NICHT IM STREAM", StringComparison.Ordinal) ? Theme.WarnText : Theme.Text))
             using (var sf = new StringFormat(Theme.Center) { Trimming = StringTrimming.EllipsisWord })
                 Theme.Str(g, hint, hint.Contains("\n") ? Theme.Ui(8f) : Theme.Fit(g, hint, _hintRect.Width - Theme.F(6), 9.5f, 7.5f), b, RectangleF.Inflate(_hintRect, -Theme.F(3), -Theme.F(1)), sf);
 

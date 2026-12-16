@@ -68,7 +68,7 @@ namespace Mischpult.UI
 
                 // ---- Heute
                 var today = d.Get(now, false) ?? new ListeningDiary.Day();
-                using (var b = new SolidBrush(white))
+                using (var b = Theme.Solid580(white))
                     Theme.Str(g, "Heute", Theme.Ui(15f, FontStyle.Bold), b, new RectangleF(pad, pad - Theme.F(4), Theme.F(200), Theme.F(24)), Theme.Left);
                 float y = pad + Theme.F(24);
                 DrawStat(g, new RectangleF(pad, y, Theme.F(150), Theme.F(44)), "GEHÖRT", ListeningDiary.Duration(today.ListenSec), white);
@@ -81,14 +81,14 @@ namespace Mischpult.UI
                 // ---- 14 Tage
                 float chartTop = y + Theme.F(66), chartH = Math.Max(Theme.F(80), Height - chartTop - Theme.F(150));
                 float chartW = Width - 2 * pad;
-                using (var b = new SolidBrush(white))
+                using (var b = Theme.Solid580(white))
                     Theme.Str(g, "Letzte 14 Tage", Theme.Ui(11f, FontStyle.Bold), b, new RectangleF(pad, chartTop - Theme.F(20), Theme.F(200), Theme.F(16)), Theme.Left);
                 double maxSec = 3600;
                 for (int i = 0; i < 14; i++) { var dd = d.Get(now.AddDays(-i), false); if (dd != null) maxSec = Math.Max(maxSec, dd.ListenSec); }
                 maxSec = Math.Ceiling(maxSec / 3600.0) * 3600.0;
                 var plot = new RectangleF(pad + Theme.F(34), chartTop, chartW - Theme.F(34), chartH);
-                using (var pen = new Pen(Color.FromArgb(0x24, 0x27, 0x2d), 1f))
-                using (var lb = new SolidBrush(faint))
+                using (var pen = Theme.Pen580(Color.FromArgb(0x24, 0x27, 0x2d), 1f))
+                using (var lb = Theme.Solid580(faint))
                     for (int h = 0; h <= (int)(maxSec / 3600); h += Math.Max(1, (int)(maxSec / 3600) / 4))
                     {
                         float yy = (float)Math.Round(plot.Bottom - plot.Height * (h * 3600 / maxSec)) + 0.5f;
@@ -107,16 +107,16 @@ namespace Mischpult.UI
                         Theme.FillRound(g, Color.FromArgb(0x3d, 0xa8, 0x6a), new RectangleF(x, plot.Bottom - hAll, bw, hAll), Theme.F(3));
                         if (hLoud > 1f) Theme.FillRound(g, Color.FromArgb(0xe8, 0x4a, 0x3d), new RectangleF(x, plot.Bottom - hLoud, bw, hLoud), Theme.F(3));
                     }
-                    using (var b = new SolidBrush(i == 13 ? white : faint))
+                    using (var b = Theme.Solid580(i == 13 ? white : faint))
                         Theme.Str(g, i == 13 ? "heute" : date.ToString("ddd", De).TrimEnd('.'), Theme.Ui(8f, i == 13 ? FontStyle.Bold : FontStyle.Regular), b,
                             new RectangleF(plot.X + slot * i - Theme.F(4), plot.Bottom + Theme.F(4), slot + Theme.F(8), Theme.F(12)), Theme.Center);
                 }
                 // Legende
                 float ly = plot.Bottom + Theme.F(22);
                 Theme.FillRound(g, Color.FromArgb(0x3d, 0xa8, 0x6a), new RectangleF(pad, ly + Theme.F(2), Theme.F(10), Theme.F(10)), Theme.F(2));
-                using (var b = new SolidBrush(dim)) Theme.Str(g, "gehört", Theme.Ui(8.5f), b, new RectangleF(pad + Theme.F(14), ly, Theme.F(60), Theme.F(14)), Theme.Left);
+                using (var b = Theme.Solid580(dim)) Theme.Str(g, "gehört", Theme.Ui(8.5f), b, new RectangleF(pad + Theme.F(14), ly, Theme.F(60), Theme.F(14)), Theme.Left);
                 Theme.FillRound(g, Color.FromArgb(0xe8, 0x4a, 0x3d), new RectangleF(pad + Theme.F(76), ly + Theme.F(2), Theme.F(10), Theme.F(10)), Theme.F(2));
-                using (var b = new SolidBrush(dim))
+                using (var b = Theme.Solid580(dim))
                     Theme.Str(g, "laut (ab " + _w._loudFrom().ToString("0", De).Replace("-", "−") + " dB · Richtwert aus Lautheit und Windows-Lautstärke)", Theme.Ui(8.5f), b,
                         new RectangleF(pad + Theme.F(90), ly, Width - pad - Theme.F(100), Theme.F(14)), Theme.Left);
 
@@ -128,18 +128,18 @@ namespace Mischpult.UI
 
             private static void DrawStat(Graphics g, RectangleF r, string label, string value, Color c)
             {
-                using (var b = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+                using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
                     Theme.Str(g, label, Theme.Ui(8f, FontStyle.Bold), b, new RectangleF(r.X, r.Y, r.Width, Theme.F(12)), Theme.Left);
-                using (var b = new SolidBrush(c))
+                using (var b = Theme.Solid580(c))
                     Theme.Str(g, value, Theme.Ui(16f, FontStyle.Bold), b, new RectangleF(r.X, r.Y + Theme.F(13), r.Width, Theme.F(28)), Theme.Left);
             }
 
             private static void DrawApps(Graphics g, RectangleF r, string title, System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, double>> apps, Color white, Color dim)
             {
-                using (var b = new SolidBrush(white)) Theme.Str(g, title, Theme.Ui(11f, FontStyle.Bold), b, new RectangleF(r.X, r.Y, r.Width, Theme.F(16)), Theme.Left);
+                using (var b = Theme.Solid580(white)) Theme.Str(g, title, Theme.Ui(11f, FontStyle.Bold), b, new RectangleF(r.X, r.Y, r.Width, Theme.F(16)), Theme.Left);
                 if (apps.Count == 0)
                 {
-                    using (var b = new SolidBrush(dim)) Theme.Str(g, "Noch nichts aufgezeichnet.", Theme.Ui(9f), b, new RectangleF(r.X, r.Y + Theme.F(20), r.Width, Theme.F(14)), Theme.Left);
+                    using (var b = Theme.Solid580(dim)) Theme.Str(g, "Noch nichts aufgezeichnet.", Theme.Ui(9f), b, new RectangleF(r.X, r.Y + Theme.F(20), r.Width, Theme.F(14)), Theme.Left);
                     return;
                 }
                 double max = Math.Max(1, apps[0].Value);
@@ -148,9 +148,9 @@ namespace Mischpult.UI
                 {
                     if (y + rowH > r.Bottom) break;
                     float bw = (float)((r.Width - Theme.F(170)) * kv.Value / max);
-                    using (var b = new SolidBrush(dim)) Theme.Str(g, kv.Key, Theme.Ui(9f), b, new RectangleF(r.X, y, Theme.F(90), rowH), Theme.Left);
+                    using (var b = Theme.Solid580(dim)) Theme.Str(g, kv.Key, Theme.Ui(9f), b, new RectangleF(r.X, y, Theme.F(90), rowH), Theme.Left);
                     Theme.FillRound(g, Color.FromArgb(0x4c, 0x7d, 0xd6), new RectangleF(r.X + Theme.F(92), y + Theme.F(4), Math.Max(Theme.F(2), bw), rowH - Theme.F(8)), Theme.F(2));
-                    using (var b = new SolidBrush(white))
+                    using (var b = Theme.Solid580(white))
                         Theme.Str(g, ListeningDiary.Duration(kv.Value), Theme.Ui(9f), b, new RectangleF(r.X + Theme.F(96) + bw, y, Theme.F(80), rowH), Theme.Left);
                     y += rowH;
                 }

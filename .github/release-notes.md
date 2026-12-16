@@ -1,6 +1,16 @@
-**Mischpult 5.7** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.8** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.8 – Sparsamer zeichnen und Leistungsanzeige
+- **Nur Geändertes neu zeichnen**: Maus über Tasten/Fader und dB-Wert beim Ziehen zeichnen nur noch diese Stelle neu – rund dreimal schneller, sieht gleich aus.
+- **Studio-Leiste als fertiges Bild** – etwa fünfmal schneller.
+- **Weniger Speicher-Müll** pro Bild (Pinsel, Stifte, Formen, Verläufe, Schriften, Puffer werden wiederverwendet) – seltener Aufräumen, weniger Ruckler.
+- **Leistungsanzeige**: Die Bild-Statistik zeigt, wo die Zeit hingeht (Züge, Meterbridge, Leisten, langsamster Zug, Speicher, Müll pro Sekunde, Aufräumen, Startzeit) – mit Kopier-Knopf.
+- **Extras zum Sparen** (zuerst aus): bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben, wenn versteckt.
+- Alles abschaltbar: OPTIONEN → Allgemein → „Sparsamer zeichnen“.
+
+![Sparsamer zeichnen](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/sparsamer-zeichnen.png)
 
 ### Neu in 5.7 – Mehr Yamaha ZG01 im Pult
 - **Zug „ZG01 FX“** (Effekte & Szenen, braucht ZGDeck ab 0.19.1): Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 laden (Bank A–D), Stimm-Verwandler / Radio / Hall einzeln, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten.

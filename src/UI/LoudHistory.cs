@@ -93,7 +93,7 @@ namespace Mischpult.UI
             // Ueberschrift (2.16.1 mit Geraet): passend verkleinern, notfalls mit "…" kuerzen
             string cap = string.IsNullOrEmpty(caption) ? "LAUTHEIT · " + minutes + " MIN" : caption;
             var capRect = new RectangleF(r.X + Theme.F(8), r.Y + Theme.F(4), r.Width - Theme.F(66), Theme.F(14));
-            using (var b = new SolidBrush(Color.FromArgb(0xb8, 0xbe, 0xc7)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xb8, 0xbe, 0xc7)))
             using (var sf = new StringFormat(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
             {
                 var capFont = Theme.Fit(g, cap, capRect.Width, 9f, 7f, FontStyle.Bold);
@@ -120,7 +120,7 @@ namespace Mischpult.UI
                 bool target = db == -14f;
                 using (var pen = new Pen(target ? Color.FromArgb(0x3c, 0x5a, 0x48) : Color.FromArgb(0x1e, 0x21, 0x27), 1f) { DashStyle = target ? DashStyle.Dash : DashStyle.Solid })
                     g.DrawLine(pen, _plot.X, y, _plot.Right, y);
-                using (var b = new SolidBrush(target ? Color.FromArgb(0x6c, 0xb0, 0x84) : Color.FromArgb(0x5a, 0x62, 0x6e)))
+                using (var b = Theme.Solid580(target ? Color.FromArgb(0x6c, 0xb0, 0x84) : Color.FromArgb(0x5a, 0x62, 0x6e)))
                     Theme.Str(g, db.ToString("0").Replace("-", "−"), font, b, new RectangleF(r.X + Theme.F(2), y - Theme.F(5.5f), Theme.F(20), Theme.F(11)), Theme.Right);
             }
             g.SmoothingMode = sm;
@@ -174,7 +174,7 @@ namespace Mischpult.UI
             float last = h.Last;
             string t = float.IsNaN(last) ? "–" : last.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")).Replace("-", "−");
             Color c = float.IsNaN(last) ? Color.FromArgb(0x5a, 0x62, 0x6e) : last > -9f ? Theme.MeterRed : last > -16f ? Theme.MeterYellow : Theme.MeterGreen;
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 Theme.Str(g, t, Theme.Mono(9.5f), b, _value, Theme.Right);
             g.SmoothingMode = sm;
         }

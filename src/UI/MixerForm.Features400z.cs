@@ -411,7 +411,7 @@ namespace Mischpult.UI
             g.DrawImage(frame, dest);
             g.InterpolationMode = im;
             int dim = Math.Max(0, Math.Min(95, _settings.BgDim ?? 55));
-            using (var b = new SolidBrush(Color.FromArgb(dim * 255 / 100, 0, 0, 0))) g.FillRectangle(b, h.ClientRectangle);
+            using (var b = Theme.Solid580(Color.FromArgb(dim * 255 / 100, 0, 0, 0))) g.FillRectangle(b, h.ClientRectangle);
         }
 
         // ================================================================ Einstellungen (Aussehen)

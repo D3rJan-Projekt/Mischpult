@@ -215,7 +215,7 @@ namespace Mischpult.UI
                         Color fill = i < lit ? c
                                    : i < pre && Pct > 0 ? Theme.Mix(Theme.GhostColor(Pct), c, 0.14f)
                                    : Theme.Mix(Theme.SegOff, c, 0.13f);
-                        using (var b = new SolidBrush(fill)) g.FillRectangle(b, i * seg + 1, y, seg - 2, h);
+                        using (var b = Theme.Solid580(fill)) g.FillRectangle(b, i * seg + 1, y, seg - 2, h);
                     }
                 }
             }
@@ -356,7 +356,7 @@ namespace Mischpult.UI
                 if (Gate)
                 {
                     float tx = r.X + r.Width * frac(ThresholdDb);
-                    using (var pen = new Pen(Theme.IsLight ? Theme.Text : Color.White, Theme.F(2))) g.DrawLine(pen, tx, 0, tx, Height);
+                    using (var pen = Theme.Pen580(Theme.IsLight ? Theme.Text : Color.White, Theme.F(2))) g.DrawLine(pen, tx, 0, tx, Height);
                 }
             }
         }

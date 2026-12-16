@@ -118,8 +118,8 @@ namespace Mischpult.UI
             Theme.FillRound(g, Theme.Deep, RectangleF.Inflate(gr, Theme.F(4), Theme.F(4)), Theme.F(6));
 
             // Raster
-            using (var pen = new Pen(Theme.Grid, Theme.F(1)))
-            using (var lb = new SolidBrush(Theme.TextFaint))
+            using (var pen = Theme.Pen580(Theme.Grid, Theme.F(1)))
+            using (var lb = Theme.Solid580(Theme.TextFaint))
             {
                 foreach (var f in new[] { 50, 100, 200, 500, 1000, 2000, 5000, 10000 })
                 {
@@ -130,7 +130,7 @@ namespace Mischpult.UI
                 for (int db = -12; db <= 12; db += 6)
                 {
                     float y = DbToY(gr, db);
-                    using (var p2 = new Pen(db == 0 ? Theme.GridZero : Theme.Grid, Theme.F(1)))
+                    using (var p2 = Theme.Pen580(db == 0 ? Theme.GridZero : Theme.Grid, Theme.F(1)))
                         g.DrawLine(p2, gr.X, y, gr.Right, y);
                     Theme.Str(g, (db > 0 ? "+" : "") + db, Theme.Ui(9f), lb, new RectangleF(gr.X - Theme.F(44), y - Theme.F(7), Theme.F(38), Theme.F(14)), Theme.Right);
                 }
@@ -153,14 +153,14 @@ namespace Mischpult.UI
                 path.CloseFigure();
                 var old = g.Clip;
                 g.SetClip(gr);
-                using (var b = new LinearGradientBrush(gr, Theme.Alpha(Theme.Accent, 110), Theme.Alpha(Theme.Accent, 20), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(gr, Theme.Alpha(Theme.Accent, 110), Theme.Alpha(Theme.Accent, 20), LinearGradientMode.Vertical))
                     g.FillPath(b, path);
                 g.Clip = old;
             }
             if (!_hasSpec)
             {
                 string hint = IsOutput ? "" : !_c.EqOn ? "Spektrum erscheint, sobald der EQ an ist" : "Spektrum erscheint, sobald der Kanal Ton ausgibt";
-                using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, hint, Theme.Ui(11f), b, gr, Theme.Center);
+                using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, hint, Theme.Ui(11f), b, gr, Theme.Center);
             }
 
             // Gesamtkurve: LO/MID/HI + 10 Baender
@@ -207,12 +207,12 @@ namespace Mischpult.UI
             var track = new RectangleF(cx - Theme.F(3), r.Y + Theme.F(18), Theme.F(6), r.Height - Theme.F(40));
             Theme.FillRound(g, Theme.Deep, track, Theme.F(3));
             float zeroY = track.Y + track.Height / 2;
-            using (var p = new Pen(Theme.GridZero, Theme.F(1))) g.DrawLine(p, cx - Theme.F(10), zeroY, cx + Theme.F(10), zeroY);
+            using (var p = Theme.Pen580(Theme.GridZero, Theme.F(1))) g.DrawLine(p, cx - Theme.F(10), zeroY, cx + Theme.F(10), zeroY);
             float v = Band(i);
             float y = zeroY - v / RangeDb * (track.Height / 2);
             Color col = _c.EqOn ? Color.FromArgb(_c.Color) : Theme.TextDim;
             if (Math.Abs(v) > 0.05f)
-                using (var b = new SolidBrush(Theme.Alpha(col, 160)))
+                using (var b = Theme.Solid580(Theme.Alpha(col, 160)))
                     g.FillRectangle(b, cx - Theme.F(1.5f), Math.Min(y, zeroY), Theme.F(3), Math.Abs(y - zeroY));
             var cap = new RectangleF(cx - Theme.F(13), y - Theme.F(7), Theme.F(26), Theme.F(14));
             Theme.DrawFaderCap(g, cap, false, _hover == i || _drag == i, col);

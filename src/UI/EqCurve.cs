@@ -60,7 +60,7 @@ namespace Mischpult.UI
                 fill.AddLines(pts);
                 fill.AddLine(pts[pts.Length - 1].X, pts[pts.Length - 1].Y, r.Right, mid);
                 fill.CloseFigure();
-                using (var b = new SolidBrush(Color.FromArgb(on ? 55 : 25, c))) g.FillPath(b, fill);
+                using (var b = Theme.Solid580(Color.FromArgb(on ? 55 : 25, c))) g.FillPath(b, fill);
             }
             using (var pen = new Pen(c, Math.Max(1f, Theme.F(1.3f))) { LineJoin = LineJoin.Round })
                 g.DrawLines(pen, pts);

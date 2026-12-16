@@ -36,7 +36,7 @@ namespace Mischpult.UI
         {
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var pen = new Pen(Color.FromArgb(dimmed ? 12 : 22, 255, 255, 255), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(dimmed ? 12 : 22, 255, 255, 255), 1f))
             {
                 for (int k = 0; k < Rows3D; k += 3)
                 {
@@ -85,15 +85,15 @@ namespace Mischpult.UI
                 pts[0] = new PointF(x0, baseY);
                 pts[_bars + 1] = new PointF(x0 + w, baseY);
                 float fade = 1f - k / (float)Rows3D;
-                using (var b = new SolidBrush(Color.FromArgb(235, 0x0b, 0x0c, 0x0f))) g.FillPolygon(b, pts);
+                using (var b = Theme.Solid580(Color.FromArgb(235, 0x0b, 0x0c, 0x0f))) g.FillPolygon(b, pts);
                 float peak = 0f; for (int i = 0; i < _bars; i++) peak = Math.Max(peak, row[i]);
                 var col = SegColor(Math.Max(0.25f, peak), 0.5f);
-                using (var b = new LinearGradientBrush(new RectangleF(x0, baseY - h - 1, w, h + 2), Color.FromArgb((int)(70 * fade), SegColor(1f, 0.5f)), Color.FromArgb(0, col), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(x0, baseY - h - 1, w, h + 2), Color.FromArgb((int)(70 * fade), SegColor(1f, 0.5f)), Color.FromArgb(0, col), LinearGradientMode.Vertical))
                     g.FillPolygon(b, pts);
                 if (Palette == 1)
                 {
                     for (int i = 0; i < _bars - 1; i++)
-                        using (var pen = new Pen(Color.FromArgb((int)(255 * fade), SegColor(0.8f, BarFrac(i))), Math.Max(1f, Theme.F(k == 0 ? 1.6f : 1.1f))))
+                        using (var pen = Theme.Pen580(Color.FromArgb((int)(255 * fade), SegColor(0.8f, BarFrac(i))), Math.Max(1f, Theme.F(k == 0 ? 1.6f : 1.1f))))
                             g.DrawLine(pen, line[i], line[i + 1]);
                 }
                 else
@@ -126,14 +126,14 @@ namespace Mischpult.UI
             {
                 var r = OrganLamp(i);
                 // Reflektor: Chromring, dahinter die Lampe (aus)
-                using (var b = new LinearGradientBrush(RectangleF.Inflate(r, 1, 1), Color.FromArgb(0x9a, 0x9e, 0xa6), Color.FromArgb(0x2a, 0x2c, 0x30), LinearGradientMode.ForwardDiagonal))
+                using (var b = Theme.Grad580(RectangleF.Inflate(r, 1, 1), Color.FromArgb(0x9a, 0x9e, 0xa6), Color.FromArgb(0x2a, 0x2c, 0x30), LinearGradientMode.ForwardDiagonal))
                     g.FillEllipse(b, r);
                 var inner = RectangleF.Inflate(r, -Theme.F(3), -Theme.F(3));
-                using (var b = new SolidBrush(Theme.Mix(Color.FromArgb(0x10, 0x11, 0x14), OrganColors[i], dimmed ? 0.1f : 0.18f))) g.FillEllipse(b, inner);
-                using (var pen = new Pen(Color.FromArgb(30, 0, 0, 0), 1f))
+                using (var b = Theme.Solid580(Theme.Mix(Color.FromArgb(0x10, 0x11, 0x14), OrganColors[i], dimmed ? 0.1f : 0.18f))) g.FillEllipse(b, inner);
+                using (var pen = Theme.Pen580(Color.FromArgb(30, 0, 0, 0), 1f))
                     for (float k = inner.Width * 0.15f; k < inner.Width / 2f; k += Math.Max(2f, Theme.F(3)))
                         g.DrawEllipse(pen, inner.X + inner.Width / 2f - k, inner.Y + inner.Height / 2f - k, k * 2, k * 2);   // Riffelglas
-                using (var b = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+                using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
                     Theme.Str(g, OrganNames[i], font, b, new RectangleF(r.X - Theme.F(10), _area.Bottom + Theme.F(3), r.Width + Theme.F(20), Theme.F(11)), Theme.Center);
             }
             g.SmoothingMode = sm;

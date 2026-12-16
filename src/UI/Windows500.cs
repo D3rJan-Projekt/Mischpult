@@ -75,7 +75,7 @@ namespace Mischpult.UI
             Label(g, "Neueste oben · Strg+Z / Strg+Y · Klick auf einen Eintrag = zurück zu diesem Stand", new RectangleF(r.X, y, r.Width, Theme.F(18)), Theme.TextDim, 8.5f);
             y += Theme.F(24);
             _listR = new RectangleF(r.X, y, r.Width, r.Bottom - y);
-            using (var b = new SolidBrush(Theme.Alpha(Theme.Well, 160))) Theme.FillRound(g, b, _listR, Theme.F(6));
+            using (var b = Theme.Solid580(Theme.Alpha(Theme.Well, 160))) Theme.FillRound(g, b, _listR, Theme.F(6));
             if (hist.Count == 0)
             {
                 Label(g, "Noch keine Änderungen.", new RectangleF(_listR.X, _listR.Y + Theme.F(30), _listR.Width, Theme.F(22)), Theme.Text, 11f, true, Theme.Center);
@@ -94,7 +94,7 @@ namespace Mischpult.UI
                 bool now = i == pos - 1, undone = i >= pos, hov = Hover == "go:" + i;
                 if (now) Theme.FillRound(g, Theme.Alpha(Theme.Accent, 46), rr, Theme.F(6));
                 else if (hov) Theme.FillRound(g, Theme.Alpha(Theme.Text, 22), rr, Theme.F(6));
-                if (now) using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, rr.X, rr.Y + Theme.F(6), Theme.F(3), rr.Height - Theme.F(12));
+                if (now) using (var b = Theme.Solid580(Theme.Accent)) g.FillRectangle(b, rr.X, rr.Y + Theme.F(6), Theme.F(3), rr.Height - Theme.F(12));
                 int a = undone ? 110 : 255;
                 if (i < 0)
                 {
@@ -112,7 +112,7 @@ namespace Mischpult.UI
                     var cr = new RectangleF(rr.X + Theme.F(10), rr.Y + Theme.F(24), cw, Theme.F(17));
                     Theme.FillRound(g, Theme.Alpha(col, undone ? 40 : 70), cr, Theme.F(8.5f));
                     Label(g, chip.ToUpperInvariant(), cr, Theme.Alpha(Theme.Lighten(col, 0.35f), a), 7f, true, Theme.Center);
-                    using (var b = new SolidBrush(Theme.Alpha(Theme.Text, a)))
+                    using (var b = Theme.Solid580(Theme.Alpha(Theme.Text, a)))
                         Theme.Str(g, e.Text, Theme.Ui(10f), b, new RectangleF(rr.X + Theme.F(104), rr.Y + Theme.F(6), rr.Width - Theme.F(230), rr.Height - Theme.F(8)), Theme.Wrap);
                 }
                 var gr = new RectangleF(rr.Right - Theme.F(118), rr.Y + (rr.Height - Theme.F(26)) / 2f, Theme.F(110), Theme.F(26));
@@ -232,7 +232,7 @@ namespace Mischpult.UI
             Label(g, "Klick auf WENN oder DANN zum Ändern · ▶ einmal ausprobieren · Schalter links: Regel an/aus", new RectangleF(add.Right + Theme.F(14), y, r.Right - add.Right - Theme.F(14), Theme.F(30)), Theme.TextDim, 8.5f);
             y += Theme.F(40);
             _listR = new RectangleF(r.X, y, r.Width, r.Bottom - y);
-            using (var b = new SolidBrush(Theme.Alpha(Theme.Well, 160))) Theme.FillRound(g, b, _listR, Theme.F(6));
+            using (var b = Theme.Solid580(Theme.Alpha(Theme.Well, 160))) Theme.FillRound(g, b, _listR, Theme.F(6));
             if (rules.Count == 0)
             {
                 Label(g, "Noch keine Regeln.", new RectangleF(_listR.X, _listR.Y + Theme.F(34), _listR.Width, Theme.F(22)), Theme.Text, 11f, true, Theme.Center);
@@ -405,10 +405,10 @@ namespace Mischpult.UI
             float x = art.Right + Theme.F(26), w = r.Right - x - Theme.F(8), y = r.Y + Theme.F(16);
             Label(g, (_i + 1) + " / " + _pages.Count, new RectangleF(x, y, w, Theme.F(16)), Theme.TextFaint, 8.5f, true);
             y += Theme.F(20);
-            using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, pg.Title, Theme.Ui(17f, FontStyle.Bold), b, new RectangleF(x, y, w, Theme.F(56)), Theme.Wrap);
+            using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, pg.Title, Theme.Ui(17f, FontStyle.Bold), b, new RectangleF(x, y, w, Theme.F(56)), Theme.Wrap);
             y += g.MeasureString(pg.Title, Theme.Ui(17f, FontStyle.Bold), (int)w).Height + Theme.F(6);
             float th = g.MeasureString(pg.Text, Theme.Ui(10.5f), (int)w).Height;
-            using (var b = new SolidBrush(Theme.TextDim)) Theme.Str(g, pg.Text, Theme.Ui(10.5f), b, new RectangleF(x, y, w, th + 4), Theme.Wrap);
+            using (var b = Theme.Solid580(Theme.TextDim)) Theme.Str(g, pg.Text, Theme.Ui(10.5f), b, new RectangleF(x, y, w, th + 4), Theme.Wrap);
             y += th + Theme.F(16);
             if (pg.Toggle != null && pg.Get != null)
             {
@@ -426,7 +426,7 @@ namespace Mischpult.UI
             for (int k = 0; k < _pages.Count; k++)
             {
                 var dr = new RectangleF(r.X + Theme.F(12) + k * Theme.F(18), by + Theme.F(11), Theme.F(10), Theme.F(10));
-                using (var b = new SolidBrush(k == _i ? Theme.Accent : Theme.Alpha(Theme.Text, 60))) g.FillEllipse(b, dr);
+                using (var b = Theme.Solid580(k == _i ? Theme.Accent : Theme.Alpha(Theme.Text, 60))) g.FillEllipse(b, dr);
                 _zones.Add(new KeyValuePair<RectangleF, string>(RectangleF.Inflate(dr, Theme.F(4), Theme.F(6)), "dot" + k));
             }
             bool last = _i == _pages.Count - 1;
@@ -442,9 +442,9 @@ namespace Mischpult.UI
             var white = Color.FromArgb(235, 240, 246);
             var org = Theme.DigitalOrange;
             using (var pen = new Pen(white, 6 * s) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round, LineJoin = System.Drawing.Drawing2D.LineJoin.Round })
-            using (var wb = new SolidBrush(white))
-            using (var ob = new SolidBrush(org))
-            using (var cb = new SolidBrush(Theme.DigitalCyan))
+            using (var wb = Theme.Solid580(white))
+            using (var ob = Theme.Solid580(org))
+            using (var cb = Theme.Solid580(Theme.DigitalCyan))
             {
                 switch (kind)
                 {
@@ -452,7 +452,7 @@ namespace Mischpult.UI
                         for (int k = 0; k < 4; k++)
                         {
                             float x = a.X + 22 * s + k * 26 * s;
-                            using (var tb = new SolidBrush(Color.FromArgb(40, 255, 255, 255))) g.FillRectangle(tb, x, a.Y + 40 * s, 18 * s, 170 * s);
+                            using (var tb = Theme.Solid580(Color.FromArgb(40, 255, 255, 255))) g.FillRectangle(tb, x, a.Y + 40 * s, 18 * s, 170 * s);
                             g.FillRectangle(wb, x - 2 * s, a.Y + (80 + (k * 37) % 90) * s, 22 * s, 12 * s);
                             g.FillRectangle(new SolidBrush(k == 1 ? Color.FromArgb(0xff, 0x5a, 0x4f) : k == 2 ? Color.FromArgb(0x3d, 0xdc, 0x84) : Color.FromArgb(0x4a, 0xa3, 0xff)), x, a.Y + 34 * s, 18 * s, 4 * s);
                         }
@@ -468,7 +468,7 @@ namespace Mischpult.UI
                         for (int k = 1; k <= 3; k++)
                         {
                             float rr = 22 * s + k * 20 * s;
-                            using (var p2 = new Pen(Color.FromArgb(255 - k * 50, white), 5 * s)) { g.DrawArc(p2, cx - rr, cy - rr, rr * 2, rr * 2, -50, 100); g.DrawArc(p2, cx - rr, cy - rr, rr * 2, rr * 2, 130, 100); }
+                            using (var p2 = Theme.Pen580(Color.FromArgb(255 - k * 50, white), 5 * s)) { g.DrawArc(p2, cx - rr, cy - rr, rr * 2, rr * 2, -50, 100); g.DrawArc(p2, cx - rr, cy - rr, rr * 2, rr * 2, 130, 100); }
                         }
                         break;
                     case "api":
@@ -499,8 +499,8 @@ namespace Mischpult.UI
                     default:   // Willkommen: drei Fader
                         foreach (var f in new[] { new { X = -46f, Y = 20f, C = Color.FromArgb(0xff, 0x5a, 0x4f) }, new { X = 0f, Y = -30f, C = Color.FromArgb(0x3d, 0xdc, 0x84) }, new { X = 46f, Y = 34f, C = org } })
                         {
-                            using (var tb = new SolidBrush(Color.FromArgb(60, 255, 255, 255))) g.FillRectangle(tb, cx + f.X * s - 4 * s, cy - 80 * s, 8 * s, 160 * s);
-                            using (var fb = new SolidBrush(f.C)) g.FillRectangle(fb, cx + f.X * s - 4 * s, cy + f.Y * s, 8 * s, (80 - f.Y) * s);
+                            using (var tb = Theme.Solid580(Color.FromArgb(60, 255, 255, 255))) g.FillRectangle(tb, cx + f.X * s - 4 * s, cy - 80 * s, 8 * s, 160 * s);
+                            using (var fb = Theme.Solid580(f.C)) g.FillRectangle(fb, cx + f.X * s - 4 * s, cy + f.Y * s, 8 * s, (80 - f.Y) * s);
                             Theme.FillRound(g, white, new RectangleF(cx + f.X * s - 18 * s, cy + f.Y * s - 12 * s, 36 * s, 24 * s), 5 * s);
                         }
                         Theme.Str(g, "5.0", Theme.Ui(22f, FontStyle.Bold), cb, new RectangleF(a.X, a.Bottom - 40 * s, a.Width, 30 * s), Theme.Center);

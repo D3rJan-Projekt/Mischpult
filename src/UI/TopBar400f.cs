@@ -27,8 +27,8 @@ namespace Mischpult.UI
         {
             if (SongFrac < 0f || _npRect.IsEmpty) return;
             var r = SongBarRect;
-            using (var b = new SolidBrush(Theme.Alpha(c, 50))) g.FillRectangle(b, r);
-            using (var b = new SolidBrush(c)) g.FillRectangle(b, r.X, r.Y, r.Width * Math.Max(0f, Math.Min(1f, SongFrac)), r.Height);
+            using (var b = Theme.Solid580(Theme.Alpha(c, 50))) g.FillRectangle(b, r);
+            using (var b = Theme.Solid580(c)) g.FillRectangle(b, r.X, r.Y, r.Width * Math.Max(0f, Math.Min(1f, SongFrac)), r.Height);
         }
 
         /// <summary>Neuer Stand (nur neu zeichnen, wenn sich etwas sichtbar aendert).</summary>

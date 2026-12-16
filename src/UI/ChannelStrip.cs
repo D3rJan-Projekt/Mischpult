@@ -109,7 +109,8 @@ namespace Mischpult.UI
         /// <summary>Farbe, in der der Kanal gerade gezeigt wird.</summary>
         public Color ChannelColor => AccentColor;
         public override string DisplayName => Config.Name;
-        public override string BridgeKey => "ch:" + Config.Id;
+        public override string BridgeKey { get { string id = Config.Id; if (!ReferenceEquals(id, _bkId)) { _bkId = id; _bk = "ch:" + id; } return _bk; } }   // 5.8: nicht bei jedem Aufruf neu
+        private string _bk, _bkId;
         protected override bool HasGr => true;
 
         protected override float GrTarget
@@ -238,7 +239,7 @@ namespace Mischpult.UI
         {
             var r = new RectangleF(x, FaderArea.Y + Theme.F(1), w, Theme.F(11));
             Theme.FillRound(g, c, r, Theme.F(3));
-            using (var b = new SolidBrush(Theme.Darken(c, 0.88f)))
+            using (var b = Theme.Solid580(Theme.Darken(c, 0.88f)))
                 Theme.Str(g, text, Theme.Ui(8f, FontStyle.Bold), b, r, Theme.Center);
             return r.Right + Theme.F(3);
         }
@@ -408,7 +409,7 @@ namespace Mischpult.UI
             var ntr = NameTextRect(nr);
             float nfw = NameFitWidth(nr);
             DrawSymbol330(g, nr, bg, ref ntr, ref nfw);   // 3.3: Symbol im Namensschild
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, Config.Name, Theme.FitPlate(g, Config.Name, nfw, 12.5f, 8.5f), b, ntr, Theme.Center);
             DrawNote330(g);   // 3.3: Notizzettel
 
@@ -482,7 +483,7 @@ namespace Mischpult.UI
                 {
                     Theme.Label(g, "PAN", new RectangleF(Theme.F(6), _knobCenter.Y - Theme.F(18), Theme.F(30), Theme.F(12)), Theme.Center, Theme.TextFaint, 8.5f);
                     string pv = PanText(Config.Pan);
-                    using (var b = new SolidBrush(Math.Abs(Config.Pan) < 0.005f ? Theme.TextDim : Theme.ValueText))
+                    using (var b = Theme.Solid580(Math.Abs(Config.Pan) < 0.005f ? Theme.TextDim : Theme.ValueText))
                         Theme.Str(g, pv, Theme.Mono(10.5f), b, new RectangleF(PanelRect.Right - Theme.F(34), _knobCenter.Y - Theme.F(19), Theme.F(30), Theme.F(14)), Theme.Center);
                 }
                 Theme.DrawKnob(g, _knobCenter, Theme.F(Narrow ? 9f : 11f), ShownPan, knobCol, true, HoverZone == "pan");
@@ -641,7 +642,7 @@ namespace Mischpult.UI
             {
                 if (cover != null) return;   // das Bild ist der Inhalt
                 string t = Config.IsCatchAll ? "keine weiteren\nApps aktiv" : "+ Apps\nhinzufügen";
-                using (var b = new SolidBrush(hover ? Theme.TextDim : Theme.TextFaint))
+                using (var b = Theme.Solid580(hover ? Theme.TextDim : Theme.TextFaint))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                     Theme.Str(g, t, Theme.Ui(9.5f), b, r, sf);
                 return;
@@ -675,8 +676,8 @@ namespace Mischpult.UI
                 if (ap < 0.9995f)
                 {
                     var bar = new RectangleF(x, y + size - Theme.F(3), size, Theme.F(3));
-                    using (var b = new SolidBrush(Color.FromArgb(220, 0x05, 0x06, 0x07))) g.FillRectangle(b, bar);
-                    using (var b = new SolidBrush(ap <= FaderLaw.MinPos ? Theme.MuteRed : Theme.LcdText))
+                    using (var b = Theme.Solid580(Color.FromArgb(220, 0x05, 0x06, 0x07))) g.FillRectangle(b, bar);
+                    using (var b = Theme.Solid580(ap <= FaderLaw.MinPos ? Theme.MuteRed : Theme.LcdText))
                         g.FillRectangle(b, bar.X, bar.Y + Theme.F(0.5f), ap <= FaderLaw.MinPos ? bar.Width : Math.Max(Theme.F(2), bar.Width * ap), bar.Height - Theme.F(1));
                 }
                 if (a.Active) Theme.DrawLed(g, x + size - Theme.F(1), y + size - Theme.F(1), Theme.F(2.2f), Theme.LedGreen, true);

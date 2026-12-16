@@ -55,7 +55,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Theme.FillRound(g, Color.FromArgb(0x0b, 0x0c, 0x0f), r, Theme.F(5));
             Theme.StrokeRound(g, Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(1), r, Theme.F(5));
-            using (var b = new SolidBrush(Color.FromArgb(0xb8, 0xbe, 0xc7)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xb8, 0xbe, 0xc7)))
             {
                 var tr = new RectangleF(r.X + Theme.F(8), r.Y + Theme.F(4), r.Width - Theme.F(16), Theme.F(14));
                 string cap = Caption ?? "STEREO";
@@ -65,7 +65,7 @@ namespace Mischpult.UI
             }
             var p = _plot;
             float cx = p.X + p.Width / 2f, cy = p.Y + p.Height / 2f, rad = p.Width / 2f;
-            using (var pen = new Pen(Color.FromArgb(0x26, 0x2a, 0x31), Math.Max(1f, Theme.F(0.8f))))
+            using (var pen = Theme.Pen580(Color.FromArgb(0x26, 0x2a, 0x31), Math.Max(1f, Theme.F(0.8f))))
             {
                 g.DrawEllipse(pen, p);
                 g.DrawLine(pen, cx, p.Y, cx, p.Bottom);                     // M (Mitte)
@@ -75,7 +75,7 @@ namespace Mischpult.UI
                 g.DrawLine(pen, cx + d, cy - d, cx - d, cy + d);            // R
             }
             var font = Theme.Ui(7.5f, FontStyle.Bold);
-            using (var b = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
             {
                 float d = rad * 0.7071f;
                 Theme.Str(g, "L", font, b, new RectangleF(cx - d - Theme.F(10), cy - d - Theme.F(10), Theme.F(10), Theme.F(10)), Theme.Center);
@@ -85,9 +85,9 @@ namespace Mischpult.UI
             // Korrelation: Spur von −1 bis +1
             var cr = _corrRect;
             Theme.FillRound(g, Color.FromArgb(0x16, 0x18, 0x1c), cr, cr.Height / 2f);
-            using (var pen = new Pen(Color.FromArgb(0x3a, 0x3f, 0x47), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(0x3a, 0x3f, 0x47), 1f))
                 g.DrawLine(pen, cr.X + cr.Width / 2f, cr.Y - Theme.F(1.5f), cr.X + cr.Width / 2f, cr.Bottom + Theme.F(1.5f));
-            using (var b = new SolidBrush(Color.FromArgb(0x5a, 0x62, 0x6e)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x5a, 0x62, 0x6e)))
             {
                 var f2 = Theme.Ui(7f, FontStyle.Bold);
                 Theme.Str(g, "−", f2, b, new RectangleF(cr.X - Theme.F(9), cr.Y - Theme.F(4), Theme.F(8), Theme.F(12)), Theme.Center);

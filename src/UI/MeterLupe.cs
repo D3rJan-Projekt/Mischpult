@@ -71,19 +71,19 @@ namespace Mischpult.UI
             var col = _strip?.LupeColor ?? Theme.Accent;
             // Kopf: Name und Spitze der letzten 3 s
             var head = new RectangleF(Theme.F(8), Theme.F(6), w - Theme.F(16), Theme.F(22));
-            using (var b = new SolidBrush(col)) Theme.Str(g, _strip?.DisplayName ?? "", Theme.Ui(10f, FontStyle.Bold), b, head, Theme.Center);
+            using (var b = Theme.Solid580(col)) Theme.Str(g, _strip?.DisplayName ?? "", Theme.Ui(10f, FontStyle.Bold), b, head, Theme.Center);
             float md = Db(_max);
             var lcd = new RectangleF(Theme.F(12), Theme.F(30), w - Theme.F(24), Theme.F(24));
             Theme.DrawLcd(g, lcd, "", null);
             Theme.LcdColors(out var bg, out var fg);
-            using (var b = new SolidBrush(md > -0.1f ? Theme.MeterRed : fg))
+            using (var b = Theme.Solid580(md > -0.1f ? Theme.MeterRed : fg))
                 Theme.Str(g, float.IsNegativeInfinity(md) ? "– dB" : md.ToString("0.0", CultureInfo.InvariantCulture) + " dB", Theme.Mono(11f), b, lcd, Theme.Center);
             // Skala und zwei Balken
             float top = Theme.F(64), bottom = h - Theme.F(14);
             float barW = Math.Max(Theme.F(14), (w - Theme.F(90)) / 2f);
             float x0 = w / 2f - barW - Theme.F(4), x1 = w / 2f + Theme.F(4);
-            using (var tick = new Pen(Theme.ScaleTick, 1f))
-            using (var lb = new SolidBrush(Theme.ScaleLabel))
+            using (var tick = Theme.Pen580(Theme.ScaleTick, 1f))
+            using (var lb = Theme.Solid580(Theme.ScaleLabel))
                 for (int db = 0; db >= (int)MinDb; db--)
                 {
                     float y = bottom - Frac(db) * (bottom - top);
@@ -98,7 +98,7 @@ namespace Mischpult.UI
 
         private static void DrawBar(Graphics g, RectangleF r, float v, float hold)
         {
-            using (var b = new SolidBrush(Color.FromArgb(0x0a, 0x0b, 0x0d))) g.FillRectangle(b, r);
+            using (var b = Theme.Solid580(Color.FromArgb(0x0a, 0x0b, 0x0d))) g.FillRectangle(b, r);
             float f = Frac(Db(v));
             if (f > 0f)
             {
@@ -112,7 +112,7 @@ namespace Mischpult.UI
             }
             float hf = Frac(Db(hold));
             if (hf > 0f)
-                using (var p = new Pen(Color.White, Theme.F(2))) g.DrawLine(p, r.X, r.Bottom - hf * r.Height, r.Right, r.Bottom - hf * r.Height);
+                using (var p = Theme.Pen580(Color.White, Theme.F(2))) g.DrawLine(p, r.X, r.Bottom - hf * r.Height, r.Right, r.Bottom - hf * r.Height);
         }
     }
 }

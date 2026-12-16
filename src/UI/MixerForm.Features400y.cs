@@ -108,7 +108,7 @@ namespace Mischpult.UI
                 var st = g.Save();
                 g.TranslateTransform(c[0], c[1]);
                 g.RotateTransform(c[5]);
-                using (var b = new SolidBrush(Theme.SpotColor((int)c[4], 0))) g.FillRectangle(b, -Theme.F(3), -Theme.F(1.5f), Theme.F(6), Theme.F(3));
+                using (var b = Theme.Solid580(Theme.SpotColor((int)c[4], 0))) g.FillRectangle(b, -Theme.F(3), -Theme.F(1.5f), Theme.F(6), Theme.F(3));
                 g.Restore(st);
             }
         }

@@ -43,7 +43,7 @@ namespace Mischpult.UI
             if (r.Width < 60 || r.Height < 40) return;
             Theme.FillRound(g, Color.FromArgb(0x0b, 0x0c, 0x0f), r, Theme.F(5));
             Theme.StrokeRound(g, Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(1), r, Theme.F(5));
-            using (var b = new SolidBrush(Color.FromArgb(0xb8, 0xbe, 0xc7)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xb8, 0xbe, 0xc7)))
                 Theme.Str(g, "PC-AUSLASTUNG", Theme.Fit(g, "PC-AUSLASTUNG", r.Width - Theme.F(16), 9f, 7f), b, new RectangleF(r.X + Theme.F(8), r.Y + Theme.F(3), r.Width - Theme.F(16), Theme.F(14)), Theme.Left);
             Theme.DrawLoadGauge(g, _cpu, "CPU", 0f, true);
             Theme.DrawLoadGauge(g, _gpu, "GPU", 0f, true);

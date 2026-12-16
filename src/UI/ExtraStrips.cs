@@ -23,7 +23,8 @@ namespace Mischpult.UI
         protected override void OnMiddleClick() { Config.Mute = !Config.Mute; Mixer.OnGroupChanged(Config); }
         protected override Color AccentColor => Color.FromArgb(Config.Color);
         public override string DisplayName => Config.Name;
-        public override string BridgeKey => "grp:" + Config.Id;
+        public override string BridgeKey { get { string id = Config.Id; if (!ReferenceEquals(id, _bkId)) { _bkId = id; _bk = "grp:" + id; } return _bk; } }   // 5.8
+        private string _bk, _bkId;
         protected override RectangleF MuteKey => _muteBtn;
         protected override bool MuteLit => Config.Mute;
         protected override float DefaultFaderPos => 1f;
@@ -62,7 +63,7 @@ namespace Mischpult.UI
             bool same = members.Count == _members.Count;
             for (int i = 0; same && i < members.Count; i++) same = members[i].Key == _members[i].Key && members[i].Value == _members[i].Value;
             if (same) return;
-            _members = members;
+            _members = new List<KeyValuePair<string, Color>>(members);   // 5.8: Kopie – der Aufrufer darf seine Liste wiederverwenden
             InvalidateChrome();
         }
 
@@ -98,7 +99,7 @@ namespace Mischpult.UI
             Color bg = Dimmed ? Theme.Darken(col, 0.45f) : col;
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
             {
                 var font = Theme.FitPlate(g, Config.Name, NameFitWidth(nr), 12.5f, 7.5f);
                 bool fits = Theme.TextWidth(g, Config.Name, font) <= NameFitWidth(nr) + Theme.F(2);
@@ -114,7 +115,7 @@ namespace Mischpult.UI
             Theme.Label(g, "GRUPPE", new RectangleF(r.X, r.Y + Theme.F(4), r.Width, Theme.F(12)), Theme.Center, Theme.TextFaint, 8f);
             if (_members.Count == 0)
             {
-                using (var b = new SolidBrush(hover ? Theme.TextDim : Theme.TextFaint))
+                using (var b = Theme.Solid580(hover ? Theme.TextDim : Theme.TextFaint))
                     Theme.Str(g, "+ Kanäle\nwählen", Theme.Ui(9.5f), b, r, Theme.Center);
             }
             else
@@ -127,11 +128,11 @@ namespace Mischpult.UI
                     for (int i = 0; i < shown; i++, y += lh)
                     {
                         Theme.FillEllipse(g, _members[i].Value, r.X + Theme.F(9), y + lh / 2, Theme.F(3.5f));
-                        using (var b = new SolidBrush(Theme.Text))
+                        using (var b = Theme.Solid580(Theme.Text))
                             Theme.Str(g, _members[i].Key, Theme.Ui(9.5f), b, new RectangleF(r.X + Theme.F(16), y, r.Width - Theme.F(19), lh), sf);
                     }
                     if (_members.Count > shown)
-                        using (var b = new SolidBrush(Theme.TextDim))
+                        using (var b = Theme.Solid580(Theme.TextDim))
                             Theme.Str(g, "+" + (_members.Count - shown) + " weitere", Theme.Ui(9f), b, new RectangleF(r.X + Theme.F(16), y, r.Width - Theme.F(19), lh), sf);
                 }
             }
@@ -254,7 +255,7 @@ namespace Mischpult.UI
             Color bg = Dimmed ? Theme.Darken(col, 0.45f) : col;
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, DisplayName, Theme.FitPlate(g, DisplayName, NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
 
             var ir = _infoRect;
@@ -262,16 +263,16 @@ namespace Mischpult.UI
             Theme.DrawWell(g, ir, hoverDev);
             if (_device != null)
             {
-                using (var b = new SolidBrush(_missing ? Theme.MuteRed : Theme.Text))
+                using (var b = Theme.Solid580(_missing ? Theme.MuteRed : Theme.Text))
                     Theme.Str(g, _device, Theme.Fit(g, _device, ir.Width - Theme.F(8), 11.5f, 8.5f), b,
                         new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), ir.Width - Theme.F(6), Theme.F(18)), Theme.Center);
-                using (var b = new SolidBrush(Theme.TextDim))
+                using (var b = Theme.Solid580(Theme.TextDim))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, _missing ? "nicht angeschlossen" : _deviceSub ?? "", Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
             }
             else
             {
-                using (var b = new SolidBrush(Theme.WarnText))
+                using (var b = Theme.Solid580(Theme.WarnText))
                     Theme.Str(g, "Gerät wählen\n(z. B. CABLE Input)", Theme.Ui(9.5f), b, ir, Theme.Center);
             }
             Theme.DrawDisplayButton(g, _devBtn, "GERÄT WÄHLEN", hoverDev, Theme.Text);
@@ -281,7 +282,7 @@ namespace Mischpult.UI
             var r = _listRect;
             Theme.DrawWell(g, r, false);
             if (_channels.Count == 0)
-                using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, "kein Kanal", Theme.Ui(9.5f), b, r, Theme.Center);
+                using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, "kein Kanal", Theme.Ui(9.5f), b, r, Theme.Center);
             float lh = Theme.F(14.5f), y = r.Y + Theme.F(4);
             int maxLines = Math.Max(1, (int)((r.Height - Theme.F(6)) / lh));
             using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
@@ -289,7 +290,7 @@ namespace Mischpult.UI
                 {
                     bool last = i == maxLines - 1 && _channels.Count > maxLines;
                     if (!last) Theme.FillEllipse(g, _channels[i].Value, r.X + Theme.F(9), y + lh / 2, Theme.F(3.5f));
-                    using (var b = new SolidBrush(last ? Theme.TextDim : Theme.Text))
+                    using (var b = Theme.Solid580(last ? Theme.TextDim : Theme.Text))
                         Theme.Str(g, last ? "+" + (_channels.Count - i) + " weitere" : _channels[i].Key, Theme.Ui(9f), b, new RectangleF(r.X + Theme.F(16), y, r.Width - Theme.F(19), lh), sf);
                 }
 

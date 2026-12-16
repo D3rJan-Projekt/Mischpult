@@ -91,10 +91,8 @@ namespace Mischpult.UI
             _nextSide500 = now + 0.15;
             var items = SideItems500();
             _side500.DesignColors = !_settings.StudioSideBlue;   // 5.3.1
-            string sig = Theme.Design + "|" + _settings.StudioSideBlue + "|" + Theme.Accent.ToArgb() + "|" + _side500.Width + "|" + string.Join(";", items.Select(i => i.Id + "," + i.Text + "," + i.Small + "," + i.On + "," + i.Act + "," + i.Off
-                + (i.Row != null ? "," + string.Join("/", i.Row.Select(k => k.Id + k.Icon + k.On + k.Text)) : "")
-                + (i.Entries != null ? "," + string.Join("/", i.Entries.Select(k => k.Id + k.Text + k.On + k.Off + k.Color.ToArgb())) : "")));   // 5.5: Zug-Liste
-            if (sig != _sideSig500) { _sideSig500 = sig; _side500.Invalidate(); }
+            string sig = SideSig580(items);   // 5.8: als Zahl statt langer Text
+            if (sig != _sideSig500) { _sideSig500 = sig; _side500.Current = items; _side500.Invalidate(); }
         }
 
         private List<StudioSide500.Item> SideItems500()
@@ -192,7 +190,7 @@ namespace Mischpult.UI
             _side500.Big = _settings.StudioUiTouch ? 1.35f : 1f;
             _side500.Width = Theme.Px(_settings.StudioUiTouch ? 158 : 118);
             _sideSig500 = null;
-            _side500.Invalidate();
+            _side500.Changed();   // 5.8: alles neu
         }
 
         /// <summary>5.1: EDIT – grosse EQ-Kurve fuer einen Kanal (wie EDIT in der Studio-Ansicht am Tablet).</summary>

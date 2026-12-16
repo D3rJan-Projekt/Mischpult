@@ -36,7 +36,7 @@ namespace Mischpult.UI
             float w = Theme.TextWidth(g, t, font) + Theme.F(6), h = Theme.F(11);
             var r = new RectangleF(_appsRect.Right - w - Theme.F(2), _appsRect.Y + Theme.F(2), w, h);
             Theme.FillRound(g, Color.FromArgb(200, 0x12, 0x14, 0x18), r, Theme.F(3));
-            using (var b = new SolidBrush(_latencyMs > 60 ? Theme.SoloAmber : Color.FromArgb(0x9c, 0xc8, 0xff)))
+            using (var b = Theme.Solid580(_latencyMs > 60 ? Theme.SoloAmber : Color.FromArgb(0x9c, 0xc8, 0xff)))
                 Theme.Str(g, t, font, b, r, Theme.Center);
         }
 

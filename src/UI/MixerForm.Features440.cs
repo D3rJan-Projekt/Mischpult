@@ -125,8 +125,8 @@ namespace Mischpult.UI
                         for (int i = 0; i < 3; i++)
                         {
                             int x = 64 + i * 64;
-                            using (var b = new SolidBrush(Color.FromArgb(0x6c, 0x74, 0x80))) g.FillRectangle(b, x - 5, 40, 10, 176);
-                            using (var b = new SolidBrush(caps[i])) g.FillRectangle(b, x - 22, ys[i], 44, 26);
+                            using (var b = Theme.Solid580(Color.FromArgb(0x6c, 0x74, 0x80))) g.FillRectangle(b, x - 5, 40, 10, 176);
+                            using (var b = Theme.Solid580(caps[i])) g.FillRectangle(b, x - 22, ys[i], 44, 26);
                         }
                         bmp.Save(ms, ImageFormat.Png);
                         _remoteAppIcon = ms.ToArray();
@@ -576,14 +576,14 @@ namespace Mischpult.UI
                 Label(g, steps[i], new RectangleF(x + Theme.F(26), y - Theme.F(1), w - Theme.F(26), Theme.F(36)), Theme.TextDim, 10.5f, false, Theme.Wrap);
                 y += Theme.F(38);
             }
-            using (var b = new SolidBrush(Theme.Accent)) Theme.Str(g, url ?? "–", Theme.Mono(13.5f), b, new RectangleF(x + Theme.F(26), y - Theme.F(6), w, Theme.F(24)), Theme.Left);
+            using (var b = Theme.Solid580(Theme.Accent)) Theme.Str(g, url ?? "–", Theme.Mono(13.5f), b, new RectangleF(x + Theme.F(26), y - Theme.F(6), w, Theme.F(24)), Theme.Left);
             y += Theme.F(30);
             Theme.FillEllipse(g, Theme.Accent, x + Theme.F(9), y + Theme.F(9), Theme.F(9));
             Label(g, "3", new RectangleF(x, y, Theme.F(18), Theme.F(18)), Color.FromArgb(0x1a, 0x14, 0x0a), 9.5f, true, Theme.Center);
             Label(g, "Zugangscode (nur beim ersten Mal):", new RectangleF(x + Theme.F(26), y - Theme.F(1), w - Theme.F(26), Theme.F(20)), Theme.TextDim, 10.5f, false, Theme.Left);
             y += Theme.F(22);
             string cd = MixerSettings.ValidRemoteCode(code) ? code.Substring(0, 3) + " " + code.Substring(3) : "–";
-            using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, cd, Theme.Mono(22f), b, new RectangleF(x + Theme.F(26), y, w, Theme.F(34)), Theme.Left);
+            using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, cd, Theme.Mono(22f), b, new RectangleF(x + Theme.F(26), y, w, Theme.F(34)), Theme.Left);
             y += Theme.F(42);
             string st = On != null && !On() ? "Die Fernbedienung ist aus (OPTIONEN → Fenster & Verbindungen)." : Status?.Invoke() ?? "";
             Label(g, st, new RectangleF(x, y, w, Theme.F(32)), Theme.TextFaint, 9.5f, false, Theme.Wrap);

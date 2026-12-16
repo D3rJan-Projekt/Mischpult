@@ -33,8 +33,7 @@ namespace Mischpult.UI
             _listRect = r;
             _listRows.Clear();
             var entries = it.Entries ?? new List<Item>();
-            using (var b = new SolidBrush(DesignColors ? Theme.LcdBg : Color.FromArgb(0x0b, 0x12, 0x22))) Theme.FillRound(g, b, r, Theme.F(5));
-            Theme.StrokeRound(g, DesignColors ? Theme.DispEdge : Color.FromArgb(0x16, 0x20, 0x33), 1f, r, Theme.F(5));
+            ListFrame(g, r);
             float pad = Theme.F(3), total = pad * 2;
             foreach (var e in entries) total += e.Kind == 2 ? HeadH : RowH;
             _listMax = Math.Max(0f, total - r.Height);
@@ -71,9 +70,9 @@ namespace Mischpult.UI
                 bool hov = !_listDrag && (_hover == "li:" + e.Id || _hover == "lh:" + e.Id);
                 bool dragged = _listDrag && _dragItem == e;
                 if (hov || dragged)
-                    using (var b = new SolidBrush(Theme.Alpha(DesignColors ? Theme.Accent : Theme.DigitalCyan, dragged ? 70 : 38))) Theme.FillRound(g, b, rr, Theme.F(3));
+                    using (var b = Theme.Solid580(Theme.Alpha(DesignColors ? Theme.Accent : Theme.DigitalCyan, dragged ? 70 : 38))) Theme.FillRound(g, b, rr, Theme.F(3));
                 var bar = new RectangleF(rr.X + Theme.F(3), rr.Y + Theme.F(4), Theme.F(3), rr.Height - Theme.F(8));
-                using (var b = new SolidBrush(e.Off ? Theme.Alpha(e.Color, 90) : e.Color)) g.FillRectangle(b, bar);
+                using (var b = Theme.Solid580(e.Off ? Theme.Alpha(e.Color, 90) : e.Color)) g.FillRectangle(b, bar);
                 var eye = new RectangleF(rr.Right - Theme.F(17), rr.Y, Theme.F(16), rr.Height);
                 bool eyeHov = _hover == "lh:" + e.Id;
                 if (e.Grp != "fix") Eye(g, eye, !e.Off, eyeHov ? txt : Theme.Alpha(txt, e.Off ? 120 : 150));
@@ -89,7 +88,7 @@ namespace Mischpult.UI
                     tx += isz + Theme.F(4);
                 }
                 var tr = new RectangleF(tx, rr.Y, (rowHov ? pen.X : eye.X) - tx - Theme.F(1), rr.Height);
-                using (var b = new SolidBrush(e.Off ? faint : txt))
+                using (var b = Theme.Solid580(e.Off ? faint : txt))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, e.Text ?? "", Theme.Ui(8f * Big, e.On ? FontStyle.Bold : FontStyle.Regular), b, tr, sf);
                 var vis = RectangleF.Intersect(rr, clip);
@@ -104,13 +103,13 @@ namespace Mischpult.UI
             }
             // Einfuegelinie beim Ziehen
             if (_listDrag && _dropY >= 0)
-                using (var p = new Pen(DesignColors ? Theme.Accent : Theme.DigitalOrange, Math.Max(2f, Theme.F(2))))
+                using (var p = Theme.Pen580(DesignColors ? Theme.Accent : Theme.DigitalOrange, Math.Max(2f, Theme.F(2))))
                     g.DrawLine(p, r.X + Theme.F(4), _dropY, r.Right - Theme.F(4) - sbw, _dropY);
             g.Restore(st);
             // 5.6: Liste im grossen Fenster oeffnen (oben rechts)
             var wb = new RectangleF(r.Right - Theme.F(20) - sbw, r.Y + Theme.F(2), Theme.F(17), Theme.F(14));
             bool wh = _hover == "listwin";
-            if (wh) using (var hb = new SolidBrush(Theme.Alpha(txt, 40))) Theme.FillRound(g, hb, wb, Theme.F(3));
+            if (wh) using (var hb = Theme.Solid580(Theme.Alpha(txt, 40))) Theme.FillRound(g, hb, wb, Theme.F(3));
             Expand(g, wb, wh ? txt : Lbl);
             _hits.Insert(0, new KeyValuePair<RectangleF, string>(wb, "listwin"));
             if (_listMax > 0)
@@ -118,8 +117,16 @@ namespace Mischpult.UI
                 // Rollbalken
                 float th = Math.Max(Theme.F(18), r.Height * r.Height / (r.Height + _listMax));
                 float ty = r.Y + Theme.F(2) + (r.Height - Theme.F(4) - th) * (_listScroll / _listMax);
-                using (var b = new SolidBrush(Theme.Alpha(txt, 70))) Theme.FillRound(g, b, new RectangleF(r.Right - Theme.F(5), ty, Theme.F(3), th), Theme.F(1.5f));
+                using (var b = Theme.Solid580(Theme.Alpha(txt, 70))) Theme.FillRound(g, b, new RectangleF(r.Right - Theme.F(5), ty, Theme.F(3), th), Theme.F(1.5f));
             }
+        }
+
+        /// <summary>Kasten der Liste (ohne Zeilen).</summary>
+        private void ListFrame(Graphics g, RectangleF r)
+        {
+            _listRect = r;
+            using (var b = Theme.Solid580(DesignColors ? Theme.LcdBg : Color.FromArgb(0x0b, 0x12, 0x22))) Theme.FillRound(g, b, r, Theme.F(5));
+            Theme.StrokeRound(g, DesignColors ? Theme.DispEdge : Color.FromArgb(0x16, 0x20, 0x33), 1f, r, Theme.F(5));
         }
 
         /// <summary>5.6: Dreieck ▾ (offen) bzw. ▸ (zugeklappt).</summary>
@@ -130,7 +137,7 @@ namespace Mischpult.UI
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(3.2f);
             var pts = closed ? new[] { new PointF(cx - s * 0.6f, cy - s), new PointF(cx + s * 0.8f, cy), new PointF(cx - s * 0.6f, cy + s) }
                              : new[] { new PointF(cx - s, cy - s * 0.6f), new PointF(cx + s, cy - s * 0.6f), new PointF(cx, cy + s * 0.8f) };
-            using (var b = new SolidBrush(c)) g.FillPolygon(b, pts);
+            using (var b = Theme.Solid580(c)) g.FillPolygon(b, pts);
             g.SmoothingMode = sm;
         }
 
@@ -142,7 +149,7 @@ namespace Mischpult.UI
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(4.5f);
             using (var p = new Pen(c, Math.Max(1.2f, Theme.F(2f))) { StartCap = LineCap.Round })
                 g.DrawLine(p, cx + s, cy - s, cx - s * 0.55f, cy + s * 0.55f);
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 g.FillPolygon(b, new[] { new PointF(cx - s * 0.7f, cy + s * 0.25f), new PointF(cx - s * 0.25f, cy + s * 0.7f), new PointF(cx - s * 1.05f, cy + s * 1.05f) });
             g.SmoothingMode = sm;
         }
@@ -168,13 +175,13 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, w = Theme.F(11), h = Theme.F(6.5f);
-            using (var p = new Pen(c, Math.Max(1f, Theme.F(1.2f))))
+            using (var p = Theme.Pen580(c, Math.Max(1f, Theme.F(1.2f))))
             using (var path = new GraphicsPath())
             {
                 path.AddBezier(cx - w / 2, cy, cx - w / 4, cy - h * 0.75f, cx + w / 4, cy - h * 0.75f, cx + w / 2, cy);
                 path.AddBezier(cx + w / 2, cy, cx + w / 4, cy + h * 0.75f, cx - w / 4, cy + h * 0.75f, cx - w / 2, cy);
                 g.DrawPath(p, path);
-                if (open) using (var b = new SolidBrush(c)) g.FillEllipse(b, cx - Theme.F(1.9f), cy - Theme.F(1.9f), Theme.F(3.8f), Theme.F(3.8f));
+                if (open) using (var b = Theme.Solid580(c)) g.FillEllipse(b, cx - Theme.F(1.9f), cy - Theme.F(1.9f), Theme.F(3.8f), Theme.F(3.8f));
                 else g.DrawLine(p, cx - w / 2 + Theme.F(1), cy + h / 2 + Theme.F(0.5f), cx + w / 2 - Theme.F(1), cy - h / 2 - Theme.F(0.5f));
             }
             g.SmoothingMode = sm;
@@ -225,7 +232,7 @@ namespace Mischpult.UI
             }
             if (_dropTarget == null && last != null) { _dropTarget = last.Value.Value; _dropAfter = true; _dropY = last.Value.Key.Bottom; }
             if (_dropTarget == _dragItem) _dropY = -1f;   // bleibt, wo er ist
-            Invalidate();
+            InvalidateList580();   // 5.8: nur die Liste
             return true;
         }
 
@@ -258,17 +265,17 @@ namespace Mischpult.UI
             base.OnMouseWheel(e);
             if (_listMax <= 0 || !_listRect.Contains(e.Location)) return;
             _listScroll = Math.Max(0f, Math.Min(_listMax, _listScroll - e.Delta / 120f * RowH * 2f));
-            Invalidate();
+            InvalidateList580();   // 5.8: nur die Liste
         }
 
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
-            if (_listDrag && !Capture) { _listDrag = false; _dragItem = null; _dropTarget = null; _dropY = -1f; Cursor = Cursors.Default; Invalidate(); }
+            if (_listDrag && !Capture) { _listDrag = false; _dragItem = null; _dropTarget = null; _dropY = -1f; Cursor = Cursors.Default; InvalidateList580(); }
         }
 
         /// <summary>Fuer Tests und die Vorschau: so weit blaettern (Pixel).</summary>
-        internal float ListScroll { get => _listScroll; set { _listScroll = Math.Max(0f, value); Invalidate(); } }
+        internal float ListScroll { get => _listScroll; set { _listScroll = Math.Max(0f, value); InvalidateList580(); } }
         internal RectangleF ListRect => _listRect;
     }
 }

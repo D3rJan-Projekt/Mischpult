@@ -149,7 +149,7 @@ namespace Mischpult.UI
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                using (var b = new LinearGradientBrush(new Rectangle(0, 0, size, size), Color.FromArgb(0x0b, 0x0c, 0x12), Color.FromArgb(0x16, 0x10, 0x1e), 45f)) g.FillRectangle(b, 0, 0, size, size);
+                using (var b = Theme.Grad580(new Rectangle(0, 0, size, size), Color.FromArgb(0x0b, 0x0c, 0x12), Color.FromArgb(0x16, 0x10, 0x1e), 45f)) g.FillRectangle(b, 0, 0, size, size);
                 float cx = size / 2f, cy = size * 0.465f;
                 float r0 = size * 0.095f, rMax = size * 0.355f;
                 int n = Math.Max(1, rings.Count);
@@ -159,7 +159,7 @@ namespace Mischpult.UI
                     var ring = rings[k];
                     float rin = r0 + k * rw + rw * 0.08f, rout = r0 + (k + 1) * rw - rw * 0.08f;
                     // Grundring ganz schwach
-                    using (var p = new Pen(Color.FromArgb(22, ring.Color), rout - rin)) g.DrawEllipse(p, cx - (rin + rout) / 2, cy - (rin + rout) / 2, rin + rout, rin + rout);
+                    using (var p = Theme.Pen580(Color.FromArgb(22, ring.Color), rout - rin)) g.DrawEllipse(p, cx - (rin + rout) / 2, cy - (rin + rout) / 2, rin + rout, rin + rout);
                     for (int i = 0; i < MixerSettings.ArtSlots; i++)
                     {
                         int v = ring.Bins[i];
@@ -168,14 +168,14 @@ namespace Mischpult.UI
                         float a0 = -90f + i * 360f / MixerSettings.ArtSlots, sweep = 360f / MixerSettings.ArtSlots + 0.4f;
                         float grow = (rout - rin) * (0.35f + 0.65f * f);
                         float rm = rin + grow / 2f + (rout - rin - grow) / 2f;
-                        using (var p = new Pen(Color.FromArgb((int)(40 + 215 * f * f), Lighten(ring.Color, 0.25f * f)), grow))
+                        using (var p = Theme.Pen580(Color.FromArgb((int)(40 + 215 * f * f), Lighten(ring.Color, 0.25f * f)), grow))
                             g.DrawArc(p, cx - rm, cy - rm, rm * 2, rm * 2, a0, sweep);
                     }
                 }
                 // Stunden aussen
                 using (var f = new Font("Segoe UI", size / 60f, FontStyle.Bold, GraphicsUnit.Pixel))
-                using (var tb = new SolidBrush(Color.FromArgb(150, 255, 255, 255)))
-                using (var tp = new Pen(Color.FromArgb(70, 255, 255, 255), 1.5f))
+                using (var tb = Theme.Solid580(Color.FromArgb(150, 255, 255, 255)))
+                using (var tp = Theme.Pen580(Color.FromArgb(70, 255, 255, 255), 1.5f))
                 {
                     for (int hr = 0; hr < 24; hr++)
                     {
@@ -194,7 +194,7 @@ namespace Mischpult.UI
                     using (var big = new Font("Segoe UI", size / 38f, FontStyle.Bold, GraphicsUnit.Pixel))
                     {
                         var sz = g.MeasureString(ds, big);
-                        using (var wb = new SolidBrush(Color.FromArgb(230, 255, 255, 255))) g.DrawString(ds, big, wb, cx - sz.Width / 2, cy - sz.Height / 2);
+                        using (var wb = Theme.Solid580(Color.FromArgb(230, 255, 255, 255))) g.DrawString(ds, big, wb, cx - sz.Width / 2, cy - sz.Height / 2);
                     }
                     // Legende unten
                     float ly = size * 0.905f, lx = size * 0.08f;
@@ -202,12 +202,12 @@ namespace Mischpult.UI
                     {
                         float w = g.MeasureString(ring.Name, f).Width + size * 0.045f;
                         if (lx + w > size * 0.92f) { lx = size * 0.08f; ly += size * 0.026f; }
-                        using (var cb = new SolidBrush(ring.Color)) g.FillEllipse(cb, lx, ly + size * 0.004f, size * 0.014f, size * 0.014f);
+                        using (var cb = Theme.Solid580(ring.Color)) g.FillEllipse(cb, lx, ly + size * 0.004f, size * 0.014f, size * 0.014f);
                         g.DrawString(ring.Name, f, tb, lx + size * 0.02f, ly);
                         lx += w;
                     }
                     using (var sf = new Font("Segoe UI", size / 75f, FontStyle.Regular, GraphicsUnit.Pixel))
-                    using (var fb = new SolidBrush(Color.FromArgb(90, 255, 255, 255)))
+                    using (var fb = Theme.Solid580(Color.FromArgb(90, 255, 255, 255)))
                         g.DrawString("Mischpult · Klang-Kunst · made by " + Program.Author, sf, fb, size * 0.08f, size * 0.965f);
                 }
             }
@@ -378,7 +378,7 @@ namespace Mischpult.UI
             Theme.Setup(g);
             double t = T;
             var r = ClientRectangle;
-            using (var b = new LinearGradientBrush(new Rectangle(0, -1, r.Width, r.Height + 2), Theme.Lighten(Theme.Body, 0.05f), Theme.Darken(Theme.Body, 0.2f), LinearGradientMode.Vertical)) g.FillRectangle(b, r);
+            using (var b = Theme.Grad580(new Rectangle(0, -1, r.Width, r.Height + 2), Theme.Lighten(Theme.Body, 0.05f), Theme.Darken(Theme.Body, 0.2f), LinearGradientMode.Vertical)) g.FillRectangle(b, r);
             float cx = r.Width / 2f, cy = r.Height / 2f;
             // Fader fahren hoch (versetzt)
             int n = Math.Min(8, Math.Max(5, _colors.Length));
@@ -395,7 +395,7 @@ namespace Mischpult.UI
                 Theme.FillRound(g, Theme.Darken(Theme.Body, 0.4f), slot, Theme.F(1.5f));
                 var c = _colors[i % _colors.Length];
                 float capY = yb - fh * pos;
-                using (var fb = new SolidBrush(Color.FromArgb(170, c))) g.FillRectangle(fb, slot.X, capY, slot.Width, yb - capY);
+                using (var fb = Theme.Solid580(Color.FromArgb(170, c))) g.FillRectangle(fb, slot.X, capY, slot.Width, yb - capY);
                 var cap = new RectangleF(x, capY - Theme.F(7), fw, Theme.F(14));
                 Theme.DrawFaderCap(g, cap, false, false, c);
                 Theme.DrawCapInsert(g, cap, c);
@@ -412,7 +412,7 @@ namespace Mischpult.UI
                 for (int k = 3; k >= 1; k--)
                     Theme.DrawSpaced(g, logo, f, Color.FromArgb((int)(a * 26), Theme.Accent), lx - k * Theme.F(0.8f), ly - k * Theme.F(0.5f), sp);
                 Theme.DrawSpaced(g, logo, f, Color.FromArgb((int)(a * 255), Theme.Text), lx, ly, sp);
-                using (var sb = new SolidBrush(Color.FromArgb((int)(a * 200), Theme.TextDim)))
+                using (var sb = Theme.Solid580(Color.FromArgb((int)(a * 200), Theme.TextDim)))
                     Theme.Str(g, "made by " + Program.Author + "  ·  " + Program.Version, Theme.Ui(12f), sb, new RectangleF(0, ly + Theme.F(46), r.Width, Theme.F(22)), Theme.Center);
             }
         }

@@ -111,7 +111,7 @@ namespace Mischpult.UI
             {
                 Theme.FillRound(g, Theme.Track, coverRect, Theme.F(6));
                 // Note
-                using (var b = new SolidBrush(Theme.Accent))
+                using (var b = Theme.Solid580(Theme.Accent))
                     Theme.Str(g, "♪", Theme.Ui(26f, FontStyle.Bold), b, coverRect, Theme.Center);
             }
             float tx = coverRect.Right + Theme.F(12), tw = Width - tx - Theme.F(12);
@@ -119,9 +119,9 @@ namespace Mischpult.UI
                 new RectangleF(tx, Theme.F(9), tw, Theme.F(16)), Theme.Left, Theme.TextDim, 9f);
             using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
-                using (var b = new SolidBrush(Theme.Text))
+                using (var b = Theme.Solid580(Theme.Text))
                     Theme.Str(g, _title, Theme.Ui(15f, FontStyle.Bold), b, new RectangleF(tx, Theme.F(25), tw, Theme.F(24)), sf);
-                using (var b = new SolidBrush(Theme.TextDim))
+                using (var b = Theme.Solid580(Theme.TextDim))
                     Theme.Str(g, _artist, Theme.Ui(12f), b, new RectangleF(tx, Theme.F(49), tw, Theme.F(20)), sf);
             }
         }

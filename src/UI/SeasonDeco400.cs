@@ -131,18 +131,18 @@ namespace Mischpult.UI
                     var st = g.Save();
                     g.SetClip(path, CombineMode.Intersect);
                     var stripe = EggColors[(i + 1) % EggColors.Length];
-                    using (var pen = new Pen(Theme.Darken(stripe, 0.1f), Math.Max(1.2f, Theme.F(1.6f))))
+                    using (var pen = Theme.Pen580(Theme.Darken(stripe, 0.1f), Math.Max(1.2f, Theme.F(1.6f))))
                     {
                         float y = er.Y + er.Height * 0.48f, step = er.Width / 5f;
                         var pts = new PointF[7];
                         for (int k = 0; k < 7; k++) pts[k] = new PointF(er.X - step + k * step, y + (k % 2 == 0 ? -Theme.F(1.6f) : Theme.F(1.6f)));
                         g.DrawLines(pen, pts);
                     }
-                    using (var b = new SolidBrush(Color.FromArgb(200, 255, 255, 255)))
+                    using (var b = Theme.Solid580(Color.FromArgb(200, 255, 255, 255)))
                         for (int k = 0; k < 3; k++) g.FillEllipse(b, er.X + er.Width * (0.25f + k * 0.25f) - Theme.F(1), er.Y + er.Height * 0.72f, Theme.F(2), Theme.F(2));
                     g.Restore(st);
                 }
-                using (var pen = new Pen(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, Theme.F(0.8f)))) g.DrawEllipse(pen, er);
+                using (var pen = Theme.Pen580(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, Theme.F(0.8f)))) g.DrawEllipse(pen, er);
             }
             g.SmoothingMode = sm;
         }
@@ -152,8 +152,8 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var rnd = new Random(5);
-            using (var p1 = new Pen(Color.FromArgb(150, 0x5a, 0xb8, 0x4a), Math.Max(1f, Theme.F(1.2f))))
-            using (var p2 = new Pen(Color.FromArgb(120, 0x3e, 0x96, 0x38), Math.Max(1f, Theme.F(1f))))
+            using (var p1 = Theme.Pen580(Color.FromArgb(150, 0x5a, 0xb8, 0x4a), Math.Max(1f, Theme.F(1.2f))))
+            using (var p2 = Theme.Pen580(Color.FromArgb(120, 0x3e, 0x96, 0x38), Math.Max(1f, Theme.F(1f))))
                 for (float x = Theme.F(4); x < width; x += Theme.F(9) + (float)rnd.NextDouble() * Theme.F(14))
                 {
                     float h = Theme.F(4) + (float)rnd.NextDouble() * Theme.F(5);
@@ -177,18 +177,18 @@ namespace Mischpult.UI
             {
                 float sway = (float)Math.Sin(t * 1.6 + i * 1.3) * Theme.F(1.6f);
                 float stemTop = height - Theme.F(9);
-                using (var pen = new Pen(Color.FromArgb(170, 0x5a, 0xa8, 0x4a), Math.Max(1f, Theme.F(1.1f))))
+                using (var pen = Theme.Pen580(Color.FromArgb(170, 0x5a, 0xa8, 0x4a), Math.Max(1f, Theme.F(1.1f))))
                     g.DrawLine(pen, x, height, x + sway, stemTop);
                 float cx = x + sway, cy = stemTop - Theme.F(1);
                 var col = PetalColors[i % PetalColors.Length];
                 float pr = Theme.F(2.1f);
-                using (var b = new SolidBrush(Color.FromArgb(220, col)))
+                using (var b = Theme.Solid580(Color.FromArgb(220, col)))
                     for (int k = 0; k < 5; k++)
                     {
                         double a = k * Math.PI * 2 / 5 + t * 0.2;
                         g.FillEllipse(b, cx + (float)Math.Cos(a) * pr * 1.1f - pr, cy + (float)Math.Sin(a) * pr * 1.1f - pr, pr * 2, pr * 2);
                     }
-                using (var b = new SolidBrush(Color.FromArgb(0xff, 0xd2, 0x3a))) g.FillEllipse(b, cx - pr * 0.7f, cy - pr * 0.7f, pr * 1.4f, pr * 1.4f);
+                using (var b = Theme.Solid580(Color.FromArgb(0xff, 0xd2, 0x3a))) g.FillEllipse(b, cx - pr * 0.7f, cy - pr * 0.7f, pr * 1.4f, pr * 1.4f);
             }
             g.SmoothingMode = sm;
         }
@@ -201,7 +201,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, core = r.Width * 0.27f;
             double rot = Calm ? 0 : Now * 0.35;
-            using (var glow = new SolidBrush(Color.FromArgb(40, 0xff, 0xc8, 0x3a))) g.FillEllipse(glow, cx - core * 1.9f, cy - core * 1.9f, core * 3.8f, core * 3.8f);
+            using (var glow = Theme.Solid580(Color.FromArgb(40, 0xff, 0xc8, 0x3a))) g.FillEllipse(glow, cx - core * 1.9f, cy - core * 1.9f, core * 3.8f, core * 3.8f);
             using (var pen = new Pen(Color.FromArgb(0xff, 0xc4, 0x2e), Math.Max(1.2f, Theme.F(1.6f))) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 for (int k = 0; k < 10; k++)
                 {
@@ -228,22 +228,22 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var body = new RectangleF(r.X + r.Width * 0.08f, r.Y + r.Height * 0.5f, r.Width * 0.84f, r.Height * 0.46f);
             Theme.FillRound(g, Color.FromArgb(0xf3, 0xd9, 0xb1), body, Theme.F(2));
-            using (var b = new SolidBrush(Color.FromArgb(0xff, 0x8a, 0xb8)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xff, 0x8a, 0xb8)))
             {
                 g.FillRectangle(b, body.X, body.Y, body.Width, body.Height * 0.3f);
                 for (int k = 0; k < 4; k++) g.FillEllipse(b, body.X + k * body.Width / 4f, body.Y + body.Height * 0.15f, body.Width / 4f, body.Height * 0.32f);
             }
-            using (var b = new SolidBrush(Color.FromArgb(0xa8, 0x5a, 0x34))) g.FillRectangle(b, body.X, body.Bottom - body.Height * 0.22f, body.Width, body.Height * 0.12f);
+            using (var b = Theme.Solid580(Color.FromArgb(0xa8, 0x5a, 0x34))) g.FillRectangle(b, body.X, body.Bottom - body.Height * 0.22f, body.Width, body.Height * 0.12f);
             // Kerze
             var candle = new RectangleF(r.X + r.Width / 2f - Theme.F(1.4f), r.Y + r.Height * 0.22f, Theme.F(2.8f), r.Height * 0.3f);
-            using (var b = new SolidBrush(Color.FromArgb(0x7a, 0xc8, 0xff))) g.FillRectangle(b, candle);
+            using (var b = Theme.Solid580(Color.FromArgb(0x7a, 0xc8, 0xff))) g.FillRectangle(b, candle);
             double t = Calm ? 0 : Now;
             float fl = 1f + 0.18f * (float)Math.Sin(t * 13) + 0.1f * (float)Math.Sin(t * 29);
             float fw = Theme.F(3.2f), fh = Theme.F(5.5f) * fl;
             var flame = new RectangleF(candle.X + candle.Width / 2f - fw / 2f, candle.Y - fh - Theme.F(0.5f), fw, fh);
-            using (var b = new SolidBrush(Color.FromArgb(70, 0xff, 0xc8, 0x40))) g.FillEllipse(b, RectangleF.Inflate(flame, Theme.F(2.5f), Theme.F(2)));
-            using (var b = new SolidBrush(Color.FromArgb(0xff, 0xb0, 0x30))) g.FillEllipse(b, flame);
-            using (var b = new SolidBrush(Color.FromArgb(0xff, 0xf4, 0xb0))) g.FillEllipse(b, flame.X + fw * 0.25f, flame.Y + fh * 0.35f, fw * 0.5f, fh * 0.55f);
+            using (var b = Theme.Solid580(Color.FromArgb(70, 0xff, 0xc8, 0x40))) g.FillEllipse(b, RectangleF.Inflate(flame, Theme.F(2.5f), Theme.F(2)));
+            using (var b = Theme.Solid580(Color.FromArgb(0xff, 0xb0, 0x30))) g.FillEllipse(b, flame);
+            using (var b = Theme.Solid580(Color.FromArgb(0xff, 0xf4, 0xb0))) g.FillEllipse(b, flame.X + fw * 0.25f, flame.Y + fh * 0.35f, fw * 0.5f, fh * 0.55f);
             g.SmoothingMode = sm;
         }
 
@@ -281,7 +281,7 @@ namespace Mischpult.UI
                 {
                     var c = ConfettiColors[i % ConfettiColors.Length];
                     float w = Theme.F(3.2f), h = Theme.F(1.6f) * (0.4f + 0.6f * (float)Math.Abs(Math.Cos(rot * 1.7)));
-                    using (var b = new SolidBrush(c)) g.FillRectangle(b, -w / 2f, -h / 2f, w, h);
+                    using (var b = Theme.Solid580(c)) g.FillRectangle(b, -w / 2f, -h / 2f, w, h);
                 }
                 else
                 {
@@ -291,9 +291,9 @@ namespace Mischpult.UI
                     {
                         path.AddBezier(-L, 0, -L * 0.3f, -L * 0.55f, L * 0.4f, -L * 0.5f, L, 0);
                         path.AddBezier(L, 0, L * 0.4f, L * 0.5f, -L * 0.3f, L * 0.55f, -L, 0);
-                        using (var b = new SolidBrush(Color.FromArgb(220, c))) g.FillPath(b, path);
+                        using (var b = Theme.Solid580(Color.FromArgb(220, c))) g.FillPath(b, path);
                     }
-                    using (var pen = new Pen(Color.FromArgb(150, Theme.Darken(c, 0.35f)), Math.Max(0.8f, Theme.F(0.7f)))) g.DrawLine(pen, -L, 0, L * 0.9f, 0);
+                    using (var pen = Theme.Pen580(Color.FromArgb(150, Theme.Darken(c, 0.35f)), Math.Max(0.8f, Theme.F(0.7f)))) g.DrawLine(pen, -L, 0, L * 0.9f, 0);
                 }
                 g.Restore(state);
             }

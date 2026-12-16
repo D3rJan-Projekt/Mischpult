@@ -111,10 +111,10 @@ namespace Mischpult.UI
             Theme.StrokeRound(g, Theme.MenuBorder, Theme.F(1), new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), Theme.F(10));
 
             // Kopf
-            using (var b = new LinearGradientBrush(new Rectangle(0, 0, Width, HeadH), Theme.PopupHeadTop, Theme.PopupHeadBottom, LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new Rectangle(0, 0, Width, HeadH), Theme.PopupHeadTop, Theme.PopupHeadBottom, LinearGradientMode.Vertical))
                 g.FillRectangle(b, 1, 1, Width - 2, HeadH - 1);
             Theme.DrawSpaced(g, "MISCHPULT", Theme.Ui(10f, FontStyle.Bold), Theme.Text, Theme.F(12), Theme.F(7), Theme.F(1.4f));
-            using (var b = new SolidBrush(Theme.TextFaint))
+            using (var b = Theme.Solid580(Theme.TextFaint))
                 Theme.Str(g, "made by " + Program.Author, Theme.Ui(9f), b, new RectangleF(Theme.F(104), 0, Theme.F(120), HeadH), Theme.Left);
             DrawHeadButton(g, ExpandRect, "expand");
             DrawHeadButton(g, CloseRect, "close");
@@ -124,14 +124,14 @@ namespace Mischpult.UI
                 var row = _rows[i];
                 var rr = RowRect(i);
                 bool hover = _hoverRow == row.Id || _dragRow == row.Id;
-                if (hover) using (var b = new SolidBrush(Theme.PopupHover)) g.FillRectangle(b, 1, rr.Y, Width - 2, rr.Height);
-                if (i > 0) using (var p = new Pen(Theme.PopupLine)) g.DrawLine(p, Theme.F(10), rr.Y, Width - Theme.F(10), rr.Y);
+                if (hover) using (var b = Theme.Solid580(Theme.PopupHover)) g.FillRectangle(b, 1, rr.Y, Width - 2, rr.Height);
+                if (i > 0) using (var p = Theme.Pen580(Theme.PopupLine)) g.DrawLine(p, Theme.F(10), rr.Y, Width - Theme.F(10), rr.Y);
 
                 // Farbe + Name
                 Color col = row.Mute ? Theme.Darken(row.Color, 0.5f) : row.Color;
                 Theme.FillRound(g, col, new RectangleF(Theme.F(10), rr.Y + Theme.F(7), Theme.F(4), rr.Height - Theme.F(14)), Theme.F(2));
                 var nameRect = new RectangleF(Theme.F(19), rr.Y, Theme.F(74), rr.Height);
-                using (var b = new SolidBrush(row.Mute ? Theme.TextFaint : Theme.Text))
+                using (var b = Theme.Solid580(row.Mute ? Theme.TextFaint : Theme.Text))
                 using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, row.Name, Theme.Fit(g, row.Name, nameRect.Width, 10.5f, 7f), b, nameRect, sf);
 
@@ -142,11 +142,11 @@ namespace Mischpult.UI
                 if (pos > 0)
                     Theme.FillRound(g, Theme.Alpha(col, row.Mute ? 90 : 170), new RectangleF(tr.X, tr.Y, Math.Max(Theme.F(6), tr.Width * pos), tr.Height), Theme.F(5));
                 var mr = new RectangleF(tr.X, tr.Bottom + Theme.F(3), tr.Width, Theme.F(3));
-                using (var b = new SolidBrush(Theme.Deep)) g.FillRectangle(b, mr);
+                using (var b = Theme.Solid580(Theme.Deep)) g.FillRectangle(b, mr);
                 if (Theme.GhostOn && _preMeters.TryGetValue(row.Id, out var pmeter))
                 {
                     float pf = Math.Max(pmeter.FracL, pmeter.FracR);
-                    if (pf > 0) using (var b = new SolidBrush(Theme.MeterGhost)) g.FillRectangle(b, mr.X, mr.Y, mr.Width * pf, mr.Height);
+                    if (pf > 0) using (var b = Theme.Solid580(Theme.MeterGhost)) g.FillRectangle(b, mr.X, mr.Y, mr.Width * pf, mr.Height);
                 }
                 if (_meters.TryGetValue(row.Id, out var m))
                 {
@@ -155,7 +155,7 @@ namespace Mischpult.UI
                     {
                         Color mc = f > 0.92f ? Theme.MeterRed : f > 0.75f ? Theme.MeterYellow : Theme.MeterGreen;
                         if (row.Mute) mc = Theme.Darken(mc, 0.5f);
-                        using (var b = new SolidBrush(mc)) g.FillRectangle(b, mr.X, mr.Y, mr.Width * f, mr.Height);
+                        using (var b = Theme.Solid580(mc)) g.FillRectangle(b, mr.X, mr.Y, mr.Width * f, mr.Height);
                     }
                 }
                 float hx = tr.X + tr.Width * pos;
@@ -164,12 +164,12 @@ namespace Mischpult.UI
 
                 if (hover && row.Value != null)
                 {
-                    using (var b = new SolidBrush(Theme.ValueText))
+                    using (var b = Theme.Solid580(Theme.ValueText))
                         Theme.Str(g, row.Value, Theme.Mono(9f), b, new RectangleF(tr.X, rr.Y - Theme.F(1), tr.Width, Theme.F(10)), Theme.Right);
                 }
                 else if (row.Badge != null)
                 {
-                    using (var b = new SolidBrush(Theme.WarnText))
+                    using (var b = Theme.Solid580(Theme.WarnText))
                         Theme.Str(g, row.Badge, Theme.Ui(7.5f, FontStyle.Bold), b, new RectangleF(tr.X, rr.Y - Theme.F(1), tr.Width, Theme.F(10)), Theme.Right);
                 }
 
@@ -182,7 +182,7 @@ namespace Mischpult.UI
             bool hover = _hoverPart == id;
             if (hover) Theme.FillRound(g, Theme.HoverFill, r, Theme.F(4));
             Color c = hover ? Theme.TextHover : Theme.TextDim;
-            using (var pen = new Pen(c, Theme.F(1.4f)))
+            using (var pen = Theme.Pen580(c, Theme.F(1.4f)))
             {
                 float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, s = Theme.F(4.5f);
                 if (id == "close")

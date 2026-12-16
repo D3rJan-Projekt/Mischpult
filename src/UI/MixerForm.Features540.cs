@@ -70,9 +70,10 @@ namespace Mischpult.UI
             long sig = ((((((long)f * 131 + z.Hp) * 131 + z.Sp) * 131 + z.Self) * 131 + z.Voice) * 131 + z.Game) * 31 + (z.Status?.GetHashCode() ?? 0);
             sig = sig * 1000003 + z.StateSerial;   // 5.7: Szenen, Effekte, Stream-Stumm
             if (!_zgDirty540 && sig == _zgSig540) return;
+            bool force = _zgDirty540;
             _zgDirty540 = false;
             _zgSig540 = sig;
-            foreach (var s in _zgStrips540) s.InvalidateChrome();
+            foreach (var s in _zgStrips540) s.Refresh580(force);   // 5.8: nur der Zug, der sich geaendert hat
         }
 
         private void CleanupZg540()

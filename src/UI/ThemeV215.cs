@@ -245,7 +245,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (st == 3)
             {
-                using (var b = new SolidBrush(Color.FromArgb(0x16, 0x17, 0x1a))) g.FillRectangle(b, r);
+                using (var b = Theme.Solid580(Color.FromArgb(0x16, 0x17, 0x1a))) g.FillRectangle(b, r);
                 EnsureTextures();
                 _carbonBrush.ResetTransform();
                 g.FillRectangle(_carbonBrush, r);
@@ -310,8 +310,8 @@ namespace Mischpult.UI
                 };
                 g.FillEllipse(b, inner);
             }
-            using (var pen = new Pen(Color.FromArgb(160, 0x20, 0x22, 0x26), F(1))) g.DrawEllipse(pen, outer);
-            using (var pen = new Pen(Color.FromArgb(90, 0x30, 0x33, 0x38), F(0.8f))) g.DrawEllipse(pen, inner);
+            using (var pen = Theme.Pen580(Color.FromArgb(160, 0x20, 0x22, 0x26), F(1))) g.DrawEllipse(pen, outer);
+            using (var pen = Theme.Pen580(Color.FromArgb(90, 0x30, 0x33, 0x38), F(0.8f))) g.DrawEllipse(pen, inner);
             using (var pen = new Pen(C(0x15, 0x16, 0x18), F(1.8f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 g.DrawLine(pen, c.X + ca * ir * 0.2f, c.Y + sa * ir * 0.2f, c.X + ca * radius * 0.92f, c.Y + sa * radius * 0.92f);
         }
@@ -325,7 +325,7 @@ namespace Mischpult.UI
                 g.FillEllipse(b, outer);
             // Griffmulden am Rand
             int n = Math.Max(10, Math.Min(20, (int)(radius * 1.4f)));
-            using (var pen = new Pen(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, F(1.1f))))
+            using (var pen = Theme.Pen580(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, F(1.1f))))
                 for (int i = 0; i < n; i++)
                 {
                     double a = i * Math.PI * 2 / n;
@@ -340,7 +340,7 @@ namespace Mischpult.UI
                 using (var pb = new PathGradientBrush(path) { CenterColor = Color.FromArgb(40, 255, 255, 255), SurroundColors = new[] { Color.FromArgb(0, 255, 255, 255) } })
                     g.FillEllipse(pb, gl);
             }
-            using (var pen = new Pen(Color.FromArgb(200, 0x05, 0x05, 0x06), F(1))) g.DrawEllipse(pen, outer);
+            using (var pen = Theme.Pen580(Color.FromArgb(200, 0x05, 0x05, 0x06), F(1))) g.DrawEllipse(pen, outer);
             using (var pen = new Pen(C(0xf0, 0xf1, 0xf2), F(1.8f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 g.DrawLine(pen, c.X + ca * radius * 0.3f, c.Y + sa * radius * 0.3f, c.X + ca * radius * 0.82f, c.Y + sa * radius * 0.82f);
         }
@@ -389,7 +389,7 @@ namespace Mischpult.UI
                 // Maserung
                 var st = g.Save();
                 using (var path = Round(r, rad)) g.SetClip(path, CombineMode.Intersect);
-                using (var pen = new Pen(Color.FromArgb(45, 0x2a, 0x14, 0x06), Math.Max(1f, F(0.8f))))
+                using (var pen = Theme.Pen580(Color.FromArgb(45, 0x2a, 0x14, 0x06), Math.Max(1f, F(0.8f))))
                     for (int i = 0; i < 4; i++)
                     {
                         float y = r.Y + r.Height * (0.18f + i * 0.22f);
@@ -398,8 +398,8 @@ namespace Mischpult.UI
                 g.Restore(st);
             }
             StrokeRound(g, Color.FromArgb(0x0c, 0x0d, 0x0f), F(1), r, rad);
-            using (var dark = new Pen(lineDark, F(1)))
-            using (var light = new Pen(lineLight, F(1)))
+            using (var dark = Theme.Pen580(lineDark, F(1)))
+            using (var light = Theme.Pen580(lineLight, F(1)))
                 for (int i = -CapRidges(r); i <= CapRidges(r); i++)
                 {
                     if (i == 0) continue;
@@ -408,8 +408,8 @@ namespace Mischpult.UI
                     g.DrawLine(light, r.X + F(4), y + F(1), r.Right - F(4), y + F(1));
                 }
             float cy = r.Y + r.Height / 2;
-            using (var pen = new Pen(mid, F(2))) g.DrawLine(pen, r.X + F(2), cy, r.Right - F(2), cy);
-            using (var b = new SolidBrush(accent))
+            using (var pen = Theme.Pen580(mid, F(2))) g.DrawLine(pen, r.X + F(2), cy, r.Right - F(2), cy);
+            using (var b = Theme.Solid580(accent))
             {
                 g.FillRectangle(b, r.X + F(1.5f), cy - F(1), F(3), F(2));
                 g.FillRectangle(b, r.Right - F(4.5f), cy - F(1), F(3), F(2));
@@ -446,7 +446,7 @@ namespace Mischpult.UI
             }
             // Pixelraster
             g.SmoothingMode = SmoothingMode.None;
-            using (var pen = new Pen(Color.FromArgb(40, 0, 0, 0), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(40, 0, 0, 0), 1f))
                 for (float y = r.Y + F(2); y < r.Bottom - F(1.5f); y += Math.Max(2f, F(2)))
                     g.DrawLine(pen, r.X + F(2), y, r.Right - F(2), y);
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -578,7 +578,7 @@ namespace Mischpult.UI
             var bg = BgImage;
             if (bg == null)
             {
-                using (var b = new SolidBrush(body)) g.FillRectangle(b, area);
+                using (var b = Theme.Solid580(body)) g.FillRectangle(b, area);
                 return;
             }
             var src = new RectangleF(area.X + origin.X, area.Y + origin.Y, area.Width, area.Height);
@@ -586,7 +586,7 @@ namespace Mischpult.UI
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             var po = g.PixelOffsetMode;
             g.PixelOffsetMode = PixelOffsetMode.Half;
-            using (var b = new SolidBrush(body)) g.FillRectangle(b, area);   // falls das Bild kleiner ist
+            using (var b = Theme.Solid580(body)) g.FillRectangle(b, area);   // falls das Bild kleiner ist
             g.DrawImage(bg, area, src, GraphicsUnit.Pixel);
             g.InterpolationMode = im;
             g.PixelOffsetMode = po;

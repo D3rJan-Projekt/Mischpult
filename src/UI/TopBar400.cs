@@ -82,12 +82,12 @@ namespace Mischpult.UI
             Theme.DrawBarButton(g, r, hover);
             Color c = k.On ? k.Lit : hover ? Theme.TextHover : Theme.Text;
             if (k.On && k.Icon != 5)
-                using (var b = new SolidBrush(k.Lit)) g.FillRectangle(b, r.X + Theme.F(7), r.Bottom - Theme.F(4.5f), r.Width - Theme.F(14), Theme.F(2));
+                using (var b = Theme.Solid580(k.Lit)) g.FillRectangle(b, r.X + Theme.F(7), r.Bottom - Theme.F(4.5f), r.Width - Theme.F(14), Theme.F(2));
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(4.2f);
             using (var pen = new Pen(c, Math.Max(1.2f, Theme.F(1.5f))) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 switch (k.Icon)
                 {
@@ -129,8 +129,8 @@ namespace Mischpult.UI
                             // Panik: rote Taste mit Ausrufezeichen
                             var rr = RectangleF.Inflate(r, -Theme.F(4), -Theme.F(4));
                             Color red = k.On ? Color.FromArgb(0xff, 0x3a, 0x2a) : Color.FromArgb(0xb0, 0x28, 0x1e);
-                            using (var rb = new SolidBrush(red)) g.FillEllipse(rb, cx - rr.Height / 2f, rr.Y, rr.Height, rr.Height);
-                            if (k.On) using (var glow = new SolidBrush(Color.FromArgb(90, 0xff, 0x40, 0x30))) g.FillEllipse(glow, cx - rr.Height / 2f - Theme.F(3), rr.Y - Theme.F(3), rr.Height + Theme.F(6), rr.Height + Theme.F(6));
+                            using (var rb = Theme.Solid580(red)) g.FillEllipse(rb, cx - rr.Height / 2f, rr.Y, rr.Height, rr.Height);
+                            if (k.On) using (var glow = Theme.Solid580(Color.FromArgb(90, 0xff, 0x40, 0x30))) g.FillEllipse(glow, cx - rr.Height / 2f - Theme.F(3), rr.Y - Theme.F(3), rr.Height + Theme.F(6), rr.Height + Theme.F(6));
                             Theme.Label(g, "!", new RectangleF(r.X, r.Y, r.Width, r.Height), Theme.Center, Color.White, 11f);
                             break;
                         }

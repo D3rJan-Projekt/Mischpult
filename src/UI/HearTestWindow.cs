@@ -164,8 +164,8 @@ namespace Mischpult.UI
             Theme.Setup(g);
             g.Clear(Theme.MenuBg);
             float x = Theme.F(24), w = ClientSize.Width - Theme.F(48);
-            using (var tb = new SolidBrush(Theme.Text))
-            using (var db = new SolidBrush(Theme.TextDim))
+            using (var tb = Theme.Solid580(Theme.Text))
+            using (var db = Theme.Solid580(Theme.TextDim))
             {
                 if (_state == 0)
                 {
@@ -193,7 +193,7 @@ namespace Mischpult.UI
                     Theme.FillRound(g, Theme.Accent, new RectangleF(bar.X, bar.Y, Math.Max(Theme.F(8), bar.Width * done / total), bar.Height), Theme.F(4));
                     bool playing = _toneAt > 0 && Now - _toneAt < 1.0;
                     var lamp = new RectangleF(ClientSize.Width / 2f - Theme.F(14), Theme.F(150), Theme.F(28), Theme.F(28));
-                    using (var lb = new SolidBrush(playing ? Theme.Accent : Theme.Deep)) g.FillEllipse(lb, lamp);
+                    using (var lb = Theme.Solid580(playing ? Theme.Accent : Theme.Deep)) g.FillEllipse(lb, lamp);
                     Theme.Str(g, playing ? "Ton läuft …" : "Hör genau hin …", Theme.Ui(10.5f), db, new RectangleF(x, Theme.F(186), w, Theme.F(20)), Theme.Center);
                     var big = BigBtn;
                     Theme.DrawKey(g, big, "ICH HÖRE IHN", true, Theme.LedGreen, _hover == "heard");
@@ -226,8 +226,8 @@ namespace Mischpult.UI
             var f = HearProfile.Freqs;
             Func<int, float> X = i => c.X + c.Width * i / (f.Length - 1);
             Func<float, float> Y = db => c.Bottom - db / 10f * c.Height;
-            using (var pen = new Pen(Theme.Grid, Theme.F(1)))
-            using (var lb = new SolidBrush(Theme.TextFaint))
+            using (var pen = Theme.Pen580(Theme.Grid, Theme.F(1)))
+            using (var lb = Theme.Solid580(Theme.TextFaint))
             {
                 for (int db = 0; db <= 10; db += 2)
                 {
@@ -246,8 +246,8 @@ namespace Mischpult.UI
                 var gains = HearingEq.Gains(ear == 0 ? p.Left : p.Right, _strength);
                 var pts = gains.Select((v, i) => new PointF(X(i), Y(v))).ToArray();
                 Color col = ear == 0 ? Color.FromArgb(0x4c, 0xa8, 0xff) : Color.FromArgb(0xff, 0x6a, 0x5a);
-                using (var pen = new Pen(col, Theme.F(2.2f))) g.DrawLines(pen, pts);
-                using (var b = new SolidBrush(col)) foreach (var q in pts) g.FillEllipse(b, q.X - Theme.F(3.5f), q.Y - Theme.F(3.5f), Theme.F(7), Theme.F(7));
+                using (var pen = Theme.Pen580(col, Theme.F(2.2f))) g.DrawLines(pen, pts);
+                using (var b = Theme.Solid580(col)) foreach (var q in pts) g.FillEllipse(b, q.X - Theme.F(3.5f), q.Y - Theme.F(3.5f), Theme.F(7), Theme.F(7));
             }
             g.SmoothingMode = sm;
             float maxGain = Math.Max(HearingEq.Gains(p.Left, _strength).Max(), HearingEq.Gains(p.Right, _strength).Max());

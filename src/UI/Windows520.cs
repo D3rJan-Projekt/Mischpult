@@ -107,7 +107,7 @@ namespace Mischpult.UI
             string intro = _pick
                 ? "Such dir aus, wofür du das Pult benutzt – die Vorlage wird ins Ducking-Fenster geladen. Mit OK übernimmst du sie, danach kannst du noch alles anpassen."
                 : "Ducking macht Musik & Co. automatisch leiser, solange jemand spricht. Such dir aus, wofür du das Pult benutzt – Mischpult stellt es für deine Kanäle passend ein. Danach kannst du alles noch anpassen.";
-            using (var b = new SolidBrush(Theme.TextDim)) Theme.Str(g, intro, Theme.Ui(10.5f), b, new RectangleF(r.X + Theme.F(4), r.Y + Theme.F(4), r.Width - Theme.F(8), Theme.F(42)), Theme.Wrap);
+            using (var b = Theme.Solid580(Theme.TextDim)) Theme.Str(g, intro, Theme.Ui(10.5f), b, new RectangleF(r.X + Theme.F(4), r.Y + Theme.F(4), r.Width - Theme.F(8), Theme.F(42)), Theme.Wrap);
 
             var cur = _s.CurrentStarter();
             float gap = Theme.F(10), cw = (r.Width - gap) / 2f, ch = Theme.F(120), y0 = r.Y + Theme.F(52);
@@ -153,7 +153,7 @@ namespace Mischpult.UI
                 Label(g, "✓ AKTIV", br, Theme.OkText, 8.5f, true, Theme.Center);
             }
             Label(g, st.Name, new RectangleF(x, cr.Y + Theme.F(9), w - badge - Theme.F(6), Theme.F(24)), Theme.Text, 12f, true);
-            using (var b = new SolidBrush(Theme.TextDim)) Theme.Str(g, st.Short, Theme.Ui(9.5f), b, new RectangleF(x, cr.Y + Theme.F(32), w, Theme.F(36)), Theme.Wrap);
+            using (var b = Theme.Solid580(Theme.TextDim)) Theme.Str(g, st.Short, Theme.Ui(9.5f), b, new RectangleF(x, cr.Y + Theme.F(32), w, Theme.F(36)), Theme.Wrap);
 
             // bei dir: CHAT → MUSIK, SPIEL
             float cy = cr.Y + Theme.F(65), cx = x;
@@ -184,7 +184,7 @@ namespace Mischpult.UI
             {
                 float bh = Theme.F(5 + k * 3);
                 var bar = new RectangleF(x + k * Theme.F(7), by + Theme.F(20) - bh, Theme.F(5), bh);
-                using (var b = new SolidBrush(k < n ? Theme.Accent : Theme.Alpha(Theme.Text, 40))) g.FillRectangle(b, bar);
+                using (var b = Theme.Solid580(k < n ? Theme.Accent : Theme.Alpha(Theme.Text, 40))) g.FillRectangle(b, bar);
             }
             string info = StrengthWord(st.Amount) + " (" + ((int)Math.Round(st.Amount)).ToString(CultureInfo.InvariantCulture).Replace("-", "−") + " dB)";
             if (plan.Ok && plan.Missing.Count > 0) info += " · ohne " + string.Join(", ", plan.Missing);
@@ -208,7 +208,7 @@ namespace Mischpult.UI
             Glyph(g, ir, "custom", Theme.TextDim);
             float x = cr.X + Theme.F(64), w = cr.Right - x - Theme.F(12);
             Label(g, _pick ? "Lieber selbst einstellen" : "Alles selbst einstellen", new RectangleF(x, cr.Y + Theme.F(9), w, Theme.F(24)), Theme.Text, 12f, true);
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Auslöser, Kanäle, wie viel leiser und wie schnell – alles im Ducking-Fenster. Eigene Einstellungen speicherst du per Rechtsklick auf DUCKING als Vorlage mit Namen.",
                     Theme.Ui(9.5f), b, new RectangleF(x, cr.Y + Theme.F(32), w, Theme.F(52)), Theme.Wrap);
             float bw = Theme.F(112);
@@ -229,7 +229,7 @@ namespace Mischpult.UI
             var r = new RectangleF(x, y, w, Theme.F(18));
             Theme.FillRound(g, Theme.Alpha(c, 55), r, Theme.F(5));
             Theme.StrokeRound(g, Theme.Alpha(c, 150), Theme.F(1), r, Theme.F(5));
-            using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, name, f, b, r, Theme.Center);
+            using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, name, f, b, r, Theme.Center);
             return x + w + Theme.F(5);
         }
 
@@ -240,7 +240,7 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var pen = new Pen(c, 2.4f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 switch (kind)
                 {

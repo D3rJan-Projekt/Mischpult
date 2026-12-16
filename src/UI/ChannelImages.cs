@@ -57,7 +57,7 @@ namespace Mischpult.UI
             float iw = img.Width * k, ih = img.Height * k;
             g.DrawImage(img, new RectangleF(r.X + (r.Width - iw) / 2f, r.Y + (r.Height - ih) / 2f, iw, ih));
             if (darken > 0)
-                using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(darken / 3, 0, 0, 0), Color.FromArgb(darken, 0, 0, 0), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(darken / 3, 0, 0, 0), Color.FromArgb(darken, 0, 0, 0), LinearGradientMode.Vertical))
                     g.FillRectangle(b, r);
             g.Restore(st);
         }

@@ -120,8 +120,8 @@ namespace Mischpult.UI
         {
             if (!WinTitleOn || string.IsNullOrEmpty(_winTitle) || r.Height < Theme.F(30)) return;
             var band = new RectangleF(r.X + Theme.F(1), r.Bottom - Theme.F(14), r.Width - Theme.F(2), Theme.F(13));
-            using (var b = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(b, band);
-            using (var b = new SolidBrush(Color.FromArgb(0xe6, 0xe8, 0xec)))
+            using (var b = Theme.Solid580(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(b, band);
+            using (var b = Theme.Solid580(Color.FromArgb(0xe6, 0xe8, 0xec)))
                 Theme.Str(g, _winTitle, Theme.Ui(7.8f), b, new RectangleF(band.X + Theme.F(3), band.Y, band.Width - Theme.F(6), band.Height), Theme.Left);
         }
 
@@ -144,7 +144,7 @@ namespace Mischpult.UI
             var r = RectangleF.Inflate(PanelRect, -Theme.F(1), -Theme.F(1));
             if (_searchActive && !_searchHit && !drop)
                 using (var path = Theme.Round(r, Theme.PanelRad))
-                using (var b = new SolidBrush(Color.FromArgb(160, Theme.Body))) g.FillPath(b, path);
+                using (var b = Theme.Solid580(Color.FromArgb(160, Theme.Body))) g.FillPath(b, path);
             if (drop || (_searchActive && _searchHit))
             {
                 Color c = drop ? Theme.LedGreen : Theme.Accent;

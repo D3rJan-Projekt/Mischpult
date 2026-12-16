@@ -27,18 +27,18 @@ namespace Mischpult.UI
         {
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var b = new LinearGradientBrush(new RectangleF(_area.X, _area.Y - 1, _area.Width, _area.Height + 2), Color.FromArgb(0x06, 0x0a, 0x1c), Color.FromArgb(0x1a, 0x1c, 0x3a), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(_area.X, _area.Y - 1, _area.Width, _area.Height + 2), Color.FromArgb(0x06, 0x0a, 0x1c), Color.FromArgb(0x1a, 0x1c, 0x3a), LinearGradientMode.Vertical))
                 g.FillRectangle(b, _area);
             // Sterne und Mond
             for (int i = 0; i < Math.Max(8, (int)(_area.Width / Theme.F(9))); i++)
             {
                 float x = _area.X + Hash(i, 1) * _area.Width, y = _area.Y + Hash(i, 2) * _area.Height * 0.55f;
-                using (var b = new SolidBrush(Color.FromArgb(dimmed ? 50 : 60 + (int)(120 * Hash(i, 3)), 0xf0, 0xf2, 0xff))) g.FillEllipse(b, x, y, Theme.F(1.1f), Theme.F(1.1f));
+                using (var b = Theme.Solid580(Color.FromArgb(dimmed ? 50 : 60 + (int)(120 * Hash(i, 3)), 0xf0, 0xf2, 0xff))) g.FillEllipse(b, x, y, Theme.F(1.1f), Theme.F(1.1f));
             }
             float mr = Math.Min(Theme.F(7), _area.Height * 0.12f);
             Theme.DrawMoon(g, new PointF(_area.Right - mr * 2.2f, _area.Y + mr * 1.8f), mr, Theme.MoonPhase(DateTime.UtcNow));
             // ferne Stadt (Silhouette, unbeleuchtet)
-            using (var b = new SolidBrush(Color.FromArgb(0x10, 0x13, 0x24)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x10, 0x13, 0x24)))
             {
                 int n = SkyCount * 2;
                 float w = _area.Width / n;
@@ -67,8 +67,8 @@ namespace Mischpult.UI
                 float h = _area.Height * (0.1f + 0.8f * lv);
                 float top = _area.Bottom - h;
                 Color body = Color.FromArgb(0x1c + (int)(8 * Hash(i, 5)), 0x20 + (int)(8 * Hash(i, 5)), 0x36 + (int)(10 * Hash(i, 6)));
-                using (var b = new SolidBrush(body)) g.FillRectangle(b, x, top, w, h);
-                using (var b = new SolidBrush(Color.FromArgb(40, 0x8a, 0x9c, 0xd8))) g.FillRectangle(b, x, top, Math.Max(1f, Theme.F(1)), h);   // Mondlicht an der Kante
+                using (var b = Theme.Solid580(body)) g.FillRectangle(b, x, top, w, h);
+                using (var b = Theme.Solid580(Color.FromArgb(40, 0x8a, 0x9c, 0xd8))) g.FillRectangle(b, x, top, Math.Max(1f, Theme.F(1)), h);   // Mondlicht an der Kante
                 // Fenster: Raster; je lauter, desto mehr leuchten
                 float fw = Math.Max(1.5f, Theme.F(2.2f)), fh = Math.Max(1.5f, Theme.F(2.6f)), gx = fw * 1.9f, gy = fh * 1.9f;
                 int cols = Math.Max(1, (int)((w - fw) / gx)), rows = Math.Max(0, (int)((h - fh * 2) / gy));
@@ -81,14 +81,14 @@ namespace Mischpult.UI
                         if (!on) continue;
                         bool warm = Hash(i, r * 7 + c) > 0.3f;
                         int a = 150 + (int)(100 * Hash(r, i + c));
-                        using (var b = new SolidBrush(Color.FromArgb(a, warm ? Color.FromArgb(0xff, 0xd6, 0x7a) : Color.FromArgb(0xa8, 0xd8, 0xff))))
+                        using (var b = Theme.Solid580(Color.FromArgb(a, warm ? Color.FromArgb(0xff, 0xd6, 0x7a) : Color.FromArgb(0xa8, 0xd8, 0xff))))
                             g.FillRectangle(b, ox + c * gx, _area.Bottom - h + fh + r * gy, fw, fh);
                     }
                 // Antenne mit Blinklicht auf hohen Haeusern
                 if (Hash(i, 8) > 0.45f && h > _area.Height * 0.3f)
                 {
                     float ax = x + w / 2f, ah = Math.Min(Theme.F(10), _area.Height * 0.12f);
-                    using (var p = new Pen(Color.FromArgb(0x50, 0x58, 0x70), 1f)) g.DrawLine(p, ax, top, ax, top - ah);
+                    using (var p = Theme.Pen580(Color.FromArgb(0x50, 0x58, 0x70), 1f)) g.DrawLine(p, ax, top, ax, top - ah);
                     bool blink = (t * 1.1f + Hash(i, 11)) % 1f < 0.45f;
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     if (blink)
@@ -101,7 +101,7 @@ namespace Mischpult.UI
                 // Spitze: kleines Dachlicht
                 float pk = i < n ? Math.Min(1f, SkyLevel(i, n)) : 0f;
                 if (pk > 0.05f)
-                    using (var b = new SolidBrush(Color.FromArgb(120, Theme.Accent))) g.FillRectangle(b, x, top - Math.Max(1f, Theme.F(1.2f)), w, Math.Max(1f, Theme.F(1.2f)));
+                    using (var b = Theme.Solid580(Color.FromArgb(120, Theme.Accent))) g.FillRectangle(b, x, top - Math.Max(1f, Theme.F(1.2f)), w, Math.Max(1f, Theme.F(1.2f)));
             }
             g.Restore(st);
             g.SmoothingMode = sm;

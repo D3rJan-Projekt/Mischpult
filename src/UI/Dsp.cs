@@ -278,12 +278,17 @@ namespace Mischpult.UI
             if (_count < _t.Length) _count++;
         }
 
+        private float[] _d580, _s580;
+
         public void Evaluate()
         {
             if (_count < 90) { Present = false; Offset = float.NaN; return; }
-            var d = new float[_count];
+            bool reuse = Theme.Pool580;   // 5.8: Puffer wiederverwenden statt zwei neue Felder pro Takt
+            if (!reuse || _d580 == null || _d580.Length != _count) { _d580 = new float[_count]; _s580 = new float[_count]; }
+            var d = _d580;
             for (int i = 0; i < _count; i++) d[i] = _t[i] - _o[i];
-            var sorted = (float[])d.Clone();
+            var sorted = _s580;
+            Array.Copy(d, sorted, _count);
             Array.Sort(sorted);
             float p25 = sorted[_count / 4], p50 = sorted[_count / 2];
 

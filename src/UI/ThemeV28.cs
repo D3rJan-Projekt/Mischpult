@@ -224,19 +224,19 @@ namespace Mischpult.UI
                 using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Lighten(c, 0.38f), c, LinearGradientMode.Vertical))
                     FillRound(g, b, r, rad);
                 // Glanz oben
-                using (var b = new SolidBrush(Color.FromArgb(70, 255, 255, 255)))
+                using (var b = Solid580(Color.FromArgb(70, 255, 255, 255)))
                     FillRound(g, b, new RectangleF(r.X + F(1.5f), r.Y + F(1), r.Width - F(3), r.Height * 0.38f), rad * 0.7f);
             }
             else
             {
                 FillRound(g, Mix(Color.FromArgb(0x0a, 0x0b, 0x0d), c, 0.2f), r, rad);
-                using (var b = new SolidBrush(Color.FromArgb(18, 255, 255, 255)))
+                using (var b = Solid580(Color.FromArgb(18, 255, 255, 255)))
                     FillRound(g, b, new RectangleF(r.X + F(1.5f), r.Y + F(1), r.Width - F(3), r.Height * 0.35f), rad * 0.7f);
             }
             StrokeRound(g, on ? Darken(c, 0.35f) : Color.FromArgb(0x03, 0x03, 0x04), F(1), r, rad);
             g.SmoothingMode = sm;
             Color tc = on ? Color.FromArgb(0x0c, 0x0d, 0x0f) : Mix(Color.FromArgb(0x0a, 0x0b, 0x0d), c, 0.62f);
-            using (var b = new SolidBrush(tc))
+            using (var b = Solid580(tc))
                 Str(g, text, Ui(fontPx, FontStyle.Bold), b, r, Center);
         }
 
@@ -419,7 +419,7 @@ namespace Mischpult.UI
             // Prozent-Skala innen (fein, ohne Zahlen)
             float Rp = R - F(5);
             if (VuKind == 0)
-            using (var pen = new Pen(Alpha(ink, 120), Math.Max(0.8f, F(0.6f))))
+            using (var pen = Theme.Pen580(Alpha(ink, 120), Math.Max(0.8f, F(0.6f))))
             {
                 g.DrawArc(pen, pv.X - Rp, pv.Y - Rp, Rp * 2, Rp * 2, -90 + VuAngle(0f), VuAngle(1f) - VuAngle(0f));
                 for (int i = 0; i <= 10; i++)
@@ -430,17 +430,17 @@ namespace Mischpult.UI
             if (bbc)
             {
                 // 3.3 BBC: ein durchgehender Bogen ohne rotes Band
-                using (var pen = new Pen(ink, thin))
+                using (var pen = Theme.Pen580(ink, thin))
                     g.DrawArc(pen, pv.X - R, pv.Y - R, R * 2, R * 2, -90 + VuAngle(0f), VuAngle(1f) - VuAngle(0f));
             }
             else
             {
-                using (var pen = new Pen(ink, thin))
+                using (var pen = Theme.Pen580(ink, thin))
                     g.DrawArc(pen, pv.X - R, pv.Y - R, R * 2, R * 2, -90 + a0, aZero - a0);
                 float Rr = R + F(1.6f);
-                using (var pen = new Pen(red, F(3.2f)))
+                using (var pen = Theme.Pen580(red, F(3.2f)))
                     g.DrawArc(pen, pv.X - Rr, pv.Y - Rr, Rr * 2, Rr * 2, -90 + aZero, a3 - aZero);
-                using (var pen = new Pen(red, thin))
+                using (var pen = Theme.Pen580(red, thin))
                     g.DrawArc(pen, pv.X - R, pv.Y - R, R * 2, R * 2, -90 + aZero, a3 - aZero);
             }
 
@@ -476,7 +476,7 @@ namespace Mischpult.UI
                 bool big = tickBig[i];
                 var p1 = Polar(pv, R, a);
                 var p2 = Polar(pv, R + F(big ? 6f : 3.8f), a);
-                using (var pen = new Pen(tickRed[i] ? red : ink, Math.Max(1f, F(big ? 1.15f : 0.8f))))
+                using (var pen = Theme.Pen580(tickRed[i] ? red : ink, Math.Max(1f, F(big ? 1.15f : 0.8f))))
                     g.DrawLine(pen, p1, p2);
             }
 
@@ -489,7 +489,7 @@ namespace Mischpult.UI
                 for (int m = 1; m <= 7; m++)
                 {
                     var p = Polar(pv, Rl, VuAngle((m - 1) / 6f));
-                    using (var b = new SolidBrush(ink)) Str(g, m.ToString(), bf, b, new RectangleF(p.X - F(8), p.Y - F(6), F(16), F(12)), Center);
+                    using (var b = Theme.Solid580(ink)) Str(g, m.ToString(), bf, b, new RectangleF(p.X - F(8), p.Y - F(6), F(16), F(12)), Center);
                 }
             }
             else if (dbs)
@@ -498,7 +498,7 @@ namespace Mischpult.UI
                 foreach (float v in VuDbLabels(startDb))
                 {
                     var p = Polar(pv, Rl, VuAngle(VuDbPos(v)));
-                    using (var b = new SolidBrush(v > VuRedDb + 0.01f ? red : ink))
+                    using (var b = Theme.Solid580(v > VuRedDb + 0.01f ? red : ink))
                         Str(g, DbNum(v), font, b, new RectangleF(p.X - F(13), p.Y - F(6), F(26), F(12)), Center);
                 }
             }
@@ -510,19 +510,19 @@ namespace Mischpult.UI
                                            new KeyValuePair<float, string>(3, "3") })
                 {
                     var p = Polar(pv, Rl, VuAngle(VuPos(kv.Key)));
-                    using (var b = new SolidBrush(kv.Key > 0 ? red : ink))
+                    using (var b = Theme.Solid580(kv.Key > 0 ? red : ink))
                         Str(g, kv.Value, font, b, new RectangleF(p.X - F(8), p.Y - F(6), F(16), F(12)), Center);
                 }
                 // Vorzeichen in den oberen Ecken, wie auf echten Skalen
                 var signFont = Ui(10f, FontStyle.Bold);
-                using (var b = new SolidBrush(ink)) Str(g, "–", signFont, b, new RectangleF(r.X + F(3), r.Y + F(1), F(12), F(12)), Center);
-                using (var b = new SolidBrush(red)) Str(g, "+", signFont, b, new RectangleF(r.Right - F(15), r.Y + F(1), F(12), F(12)), Center);
+                using (var b = Theme.Solid580(ink)) Str(g, "–", signFont, b, new RectangleF(r.X + F(3), r.Y + F(1), F(12), F(12)), Center);
+                using (var b = Theme.Solid580(red)) Str(g, "+", signFont, b, new RectangleF(r.Right - F(15), r.Y + F(1), F(12), F(12)), Center);
             }
 
             // "VU" (bzw. "dB") ueber der Abdeckung
             var hood = VuHood(r);
             float vuSize = Math.Min(13f, Math.Max(9f, r.Height / S * 0.21f));
-            using (var b = new SolidBrush(ink))
+            using (var b = Theme.Solid580(ink))
                 Str(g, VuKind == 1 ? "PPM" : VuKind == 2 ? "dB" : VuDbScale ? "dB" : "VU", Ui(vuSize, FontStyle.Bold), b, new RectangleF(r.X, hood.Y - F(vuSize + 4), r.Width, F(vuSize + 3)), Center);
 
             g.Restore(state);
@@ -568,7 +568,7 @@ namespace Mischpult.UI
                 if (led == 2 && !dim)
                 {
                     for (int i = 3; i >= 1; i--)
-                        using (var b = new SolidBrush(Color.FromArgb(34, red))) g.FillEllipse(b, RectangleF.Inflate(lr, F(i * 1.2f), F(i * 1.2f)));
+                        using (var b = Solid580(Color.FromArgb(34, red))) g.FillEllipse(b, RectangleF.Inflate(lr, F(i * 1.2f), F(i * 1.2f)));
                     using (var path = new GraphicsPath())
                     {
                         path.AddEllipse(lr);
@@ -576,9 +576,9 @@ namespace Mischpult.UI
                             g.FillPath(pb, path);
                     }
                 }
-                else using (var b = new SolidBrush(Mix(Color.FromArgb(0x24, 0x10, 0x10), red, 0.22f))) g.FillEllipse(b, lr);
-                using (var pen = new Pen(Color.FromArgb(110, 0, 0, 0), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, lr);
-                using (var b = new SolidBrush(Color.FromArgb(led == 2 ? 170 : 70, 255, 255, 255)))
+                else using (var b = Solid580(Mix(Color.FromArgb(0x24, 0x10, 0x10), red, 0.22f))) g.FillEllipse(b, lr);
+                using (var pen = Theme.Pen580(Color.FromArgb(110, 0, 0, 0), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, lr);
+                using (var b = Solid580(Color.FromArgb(led == 2 ? 170 : 70, 255, 255, 255)))
                     g.FillEllipse(b, lr.X + lr.Width * 0.25f, lr.Y + lr.Height * 0.15f, lr.Width * 0.35f, lr.Height * 0.3f);
             }
 
@@ -606,12 +606,12 @@ namespace Mischpult.UI
             };
             bool darkFace = VuFace == 2 || (VuFace == 0 && (Style == StyleModern || Style == StyleNeon));
             if (Style != StyleNeon || VuFace != 0)
-                using (var b = new SolidBrush(darkFace ? Color.FromArgb(120, 0, 0, 0) : Color.FromArgb(45, 0, 0, 0)))
+                using (var b = Solid580(darkFace ? Color.FromArgb(120, 0, 0, 0) : Color.FromArgb(45, 0, 0, 0)))
                     g.FillPolygon(b, needleShape(F(1.6f), F(1.2f)));
             else
                 using (var pen = new Pen(Alpha(Accent, 100), F(3.4f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                     g.DrawLine(pen, Polar(pv, baseR, a), Polar(pv, tipR, a));
-            using (var b = new SolidBrush(needle)) g.FillPolygon(b, needleShape(0, 0));
+            using (var b = Solid580(needle)) g.FillPolygon(b, needleShape(0, 0));
             g.Restore(state);
         }
 
@@ -637,7 +637,7 @@ namespace Mischpult.UI
                 hp.CloseFigure();
                 using (var b = new LinearGradientBrush(new RectangleF(hood.X, hood.Y - 1, hood.Width, hood.Height + 2), Lighten(hoodCol, 0.16f), hoodCol, LinearGradientMode.Vertical))
                     g.FillPath(b, hp);
-                using (var pen = new Pen(Style == StyleNeon ? Alpha(Accent, 140) : Color.FromArgb(70, 255, 255, 255), Math.Max(1f, F(0.7f))))
+                using (var pen = Theme.Pen580(Style == StyleNeon ? Alpha(Accent, 140) : Color.FromArgb(70, 255, 255, 255), Math.Max(1f, F(0.7f))))
                     g.DrawArc(pen, RectangleF.Inflate(ell, -F(0.7f), -F(0.7f)), 200, 140);
             }
 

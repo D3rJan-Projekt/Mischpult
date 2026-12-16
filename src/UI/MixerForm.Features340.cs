@@ -590,9 +590,9 @@ namespace Mischpult.UI
                 var g = e.Graphics;
                 Theme.Setup(g);
                 var all = new Rectangle(0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
-                using (var b = new LinearGradientBrush(new Rectangle(0, -1, ClientSize.Width, ClientSize.Height + 2), Color.FromArgb(0x22, 0x25, 0x2b), Color.FromArgb(0x14, 0x15, 0x18), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new Rectangle(0, -1, ClientSize.Width, ClientSize.Height + 2), Color.FromArgb(0x22, 0x25, 0x2b), Color.FromArgb(0x14, 0x15, 0x18), LinearGradientMode.Vertical))
                     g.FillRectangle(b, all);
-                using (var pen = new Pen(Theme.Alpha(Theme.Accent, 140))) g.DrawRectangle(pen, all);
+                using (var pen = Theme.Pen580(Theme.Alpha(Theme.Accent, 140))) g.DrawRectangle(pen, all);
                 for (int i = 0; i < _items.Count; i++)
                 {
                     var col = Col(i);
@@ -600,7 +600,7 @@ namespace Mischpult.UI
                     Color cc = c != null ? Color.FromArgb(255, Color.FromArgb(c.Color)) : Color.FromArgb(0xd8, 0xdc, 0xe1);
                     var plate = new RectangleF(col.X + Theme.F(3), col.Y, col.Width - Theme.F(6), HeadH - Theme.F(6));
                     Theme.FillRound(g, c != null ? Theme.Darken(cc, 0.1f) : Color.FromArgb(0x3a, 0x3d, 0x42), plate, Theme.F(3));
-                    using (var b = new SolidBrush(c != null ? Theme.TextOn(cc) : Color.White))
+                    using (var b = Theme.Solid580(c != null ? Theme.TextOn(cc) : Color.White))
                         Theme.Str(g, c?.Name ?? "MASTER", Theme.Fit(g, c?.Name ?? "MASTER", plate.Width - Theme.F(4), 8.5f, 6.5f, FontStyle.Bold), b, plate, Theme.Center);
                     var tr = Track(i);
                     Theme.FillRound(g, Color.FromArgb(0x08, 0x09, 0x0a), tr, Theme.F(3));
@@ -612,7 +612,7 @@ namespace Mischpult.UI
                     if (frac > 0.01f)
                     {
                         var fill = new RectangleF(mr.X, mr.Bottom - mr.Height * frac, mr.Width, mr.Height * frac);
-                        using (var b = new LinearGradientBrush(new RectangleF(mr.X, mr.Y - 1, mr.Width, mr.Height + 2), Theme.MeterRed, Theme.MeterGreen, LinearGradientMode.Vertical))
+                        using (var b = Theme.Grad580(new RectangleF(mr.X, mr.Y - 1, mr.Width, mr.Height + 2), Theme.MeterRed, Theme.MeterGreen, LinearGradientMode.Vertical))
                             g.FillRectangle(b, fill);
                     }
                     // Kappe
@@ -626,7 +626,7 @@ namespace Mischpult.UI
                     string val = c != null ? FaderLaw.FormatDb(c.Fader)
                                : OutputStrip.DbMode && md != null ? (OutputStrip.DbPos(md) <= 0f ? "-∞ dB" : OutputStrip.OutDbText(md.VolumeDb))   // 3.4.3
                                : (int)Math.Round(pos * 100) + " %";
-                    using (var b = new SolidBrush(Color.FromArgb(0xb8, 0xbe, 0xc7)))
+                    using (var b = Theme.Solid580(Color.FromArgb(0xb8, 0xbe, 0xc7)))
                         Theme.Str(g, val, Theme.Ui(7.5f), b, new RectangleF(col.X, tr.Bottom + Theme.F(8), col.Width, Theme.F(12)), Theme.Center);   // unter der Kappe, ueber MUTE
                     Theme.DrawKey(g, MuteRect(i), "MUTE", MuteOf(i), Theme.MuteRed, false);
                 }

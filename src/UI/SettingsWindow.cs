@@ -330,7 +330,7 @@ namespace Mischpult.UI
             Theme.StrokeRound(g, sb.Focused ? Theme.Accent : SettingsView.CardEdge, Theme.F(1), sr, Theme.F(6));
             DrawGlyph(g, "", new RectangleF(sr.X + Theme.F(6), sr.Y, Theme.F(22), sr.Height), Theme.TextDim, '⌕');
             if (!Native.Win32.IsWindows && sb.Text.Length == 0 && !sb.Focused)
-                using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, "Einstellung suchen …", Theme.Ui(12f), b, new RectangleF(sr.X + Theme.F(30), sr.Y, sr.Width - Theme.F(34), sr.Height), Theme.Left);
+                using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, "Einstellung suchen …", Theme.Ui(12f), b, new RectangleF(sr.X + Theme.F(30), sr.Y, sr.Width - Theme.F(34), sr.Height), Theme.Left);
 
             for (int i = 0; i < _win.Pages.Count; i++)
             {
@@ -340,7 +340,7 @@ namespace Mischpult.UI
                 if (sel || hov) Theme.FillRound(g, sel ? SettingsView.NavSel : SettingsView.NavHover, r, Theme.F(6));
                 if (sel) Theme.FillRound(g, Theme.Accent, new RectangleF(r.X, r.Y + Theme.F(9), Theme.F(3), r.Height - Theme.F(18)), Theme.F(1.5f));
                 DrawGlyph(g, p.Glyph, new RectangleF(r.X + Theme.F(10), r.Y, Theme.F(22), r.Height), sel ? Theme.AccentText : Theme.TextDim, '•');
-                using (var b = new SolidBrush(sel ? Theme.Text : Theme.TextDim))
+                using (var b = Theme.Solid580(sel ? Theme.Text : Theme.TextDim))
                     Theme.Str(g, p.Title, sel ? Theme.UiSemi(12.5f) : Theme.Ui(12.5f), b, new RectangleF(r.X + Theme.F(40), r.Y, r.Width - Theme.F(44), r.Height), Theme.Left);
             }
 
@@ -351,18 +351,18 @@ namespace Mischpult.UI
                 bool on = _win.SimpleGet();
                 if (_hover == -2) Theme.FillRound(g, SettingsView.NavHover, sr2, Theme.F(6));
                 SettingsView.DrawToggle(g, new RectangleF(sr2.X + Theme.F(8), sr2.Y + (sr2.Height - Theme.F(20)) / 2f, Theme.F(38), Theme.F(20)), on, true, _hover == -2);
-                using (var b = new SolidBrush(on ? Theme.Text : Theme.TextDim))
+                using (var b = Theme.Solid580(on ? Theme.Text : Theme.TextDim))
                     Theme.Str(g, "Nur das Wichtigste", Theme.Ui(12f), b, new RectangleF(sr2.X + Theme.F(54), sr2.Y, sr2.Width - Theme.F(56), sr2.Height), Theme.Left);
             }
             // unten: Hinweise
             float by = Height - Theme.F(84);
-            using (var b = new SolidBrush(Theme.TextFaint))
+            using (var b = Theme.Solid580(Theme.TextFaint))
             {
                 Theme.Str(g, "Änderungen gelten sofort.\nRechtsklick auf OPTIONEN öffnet das Schnellmenü.", Theme.Ui(10.5f), b,
                     new RectangleF(Theme.F(18), by, Width - Theme.F(30), Theme.F(48)), Theme.Wrap);
                 Theme.Str(g, "Mischpult " + Program.Version + " · made by " + Program.Author, Theme.Ui(10.5f), b, new RectangleF(Theme.F(18), Height - Theme.F(30), Width - Theme.F(30), Theme.F(16)), Theme.Left);
             }
-            using (var pen = new Pen(SettingsView.CardEdge, 1f)) g.DrawLine(pen, Width - 1, 0, Width - 1, Height);
+            using (var pen = Theme.Pen580(SettingsView.CardEdge, 1f)) g.DrawLine(pen, Width - 1, 0, Width - 1, Height);
         }
 
         private static Font _icons;
@@ -381,7 +381,7 @@ namespace Mischpult.UI
                 }
                 catch { }
             }
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 if (_icons != null) Theme.Str(g, glyph, _icons, b, r, Theme.Center);
                 else Theme.Str(g, fallback.ToString(), Theme.Ui(13f, FontStyle.Bold), b, r, Theme.Center);
@@ -647,7 +647,7 @@ namespace Mischpult.UI
                 if (r.Bounds.Bottom - _scroll < 0 || r.Bounds.Y - _scroll > Height) { prev = r; continue; }
                 // Trennlinie zwischen Zeilen derselben Karte
                 if (r.InCard && prev != null && prev.InCard)
-                    using (var pen = new Pen(CardEdge, 1f))
+                    using (var pen = Theme.Pen580(CardEdge, 1f))
                         g.DrawLine(pen, r.Bounds.X + Theme.F(18), r.Bounds.Y, r.Bounds.Right - Theme.F(18), r.Bounds.Y);
                 try { DrawRow(g, r); } catch { }
                 prev = r;
@@ -679,27 +679,27 @@ namespace Mischpult.UI
             switch (r)
             {
                 case SHeader h:
-                    using (var b = new SolidBrush(Theme.Text))
+                    using (var b = Theme.Solid580(Theme.Text))
                         Theme.Str(g, h.Label, Theme.Ui(21f, FontStyle.Bold), b, new RectangleF(h.Bounds.X, h.Bounds.Y, h.Bounds.Width, h.LabelH + Theme.F(4)), Theme.Wrap);
                     if (!string.IsNullOrEmpty(h.Hint))
-                        using (var b = new SolidBrush(Theme.TextDim))
+                        using (var b = Theme.Solid580(Theme.TextDim))
                             Theme.Str(g, h.Hint, Theme.Ui(11.5f), b, new RectangleF(h.Bounds.X, h.Bounds.Y + h.LabelH + Theme.F(2), h.Bounds.Width, h.Bounds.Height), Theme.Wrap);
                     return;
                 case SSection s:
-                    using (var b = new SolidBrush(Theme.TextFaint))
+                    using (var b = Theme.Solid580(Theme.TextFaint))
                         Theme.Str(g, s.Label.ToUpperInvariant(), Theme.UiSemi(10.5f), b, s.Bounds, Theme.Left);
                     return;
             }
 
             // Text links
             var tr = r.TextRect;
-            using (var b = new SolidBrush(text))
+            using (var b = Theme.Solid580(text))
                 Theme.Str(g, r.Label, LabelFont, b, new RectangleF(tr.X, tr.Y, tr.Width, r.LabelH + Theme.F(2)), Theme.Wrap);
             string hs = r.Hint;
             if (!string.IsNullOrEmpty(hs))
             {
                 float hw = r is SSlider || (r is SChoice ch && ch.Below) ? r.Bounds.Width - Theme.F(36) : tr.Width;
-                using (var b = new SolidBrush(hint))
+                using (var b = Theme.Solid580(hint))
                     Theme.Str(g, hs, HintFont, b, new RectangleF(tr.X, tr.Y + r.LabelH + Theme.F(2), hw, r.Bounds.Bottom - tr.Y - r.LabelH), Theme.Wrap);
             }
 
@@ -755,7 +755,7 @@ namespace Mischpult.UI
             Theme.FillRound(g, bg, r, Theme.F(6));
             if (!sel) Theme.StrokeRound(g, CardEdge, Theme.F(1), r, Theme.F(6));
             Color tc = sel ? Theme.TextOn(Theme.Accent) : en ? Theme.Text : Theme.TextFaint;
-            using (var b = new SolidBrush(tc)) Theme.Str(g, text, sel ? Theme.UiSemi(11.5f) : SegFont, b, r, Theme.Center);
+            using (var b = Theme.Solid580(tc)) Theme.Str(g, text, sel ? Theme.UiSemi(11.5f) : SegFont, b, r, Theme.Center);
         }
 
         private static void DrawButton(Graphics g, SButton b, bool en, bool hov)
@@ -763,20 +763,20 @@ namespace Mischpult.UI
             var r = b.Parts[0];
             string v = b.Value?.Invoke();
             if (!string.IsNullOrEmpty(v))
-                using (var br = new SolidBrush(en ? Theme.TextDim : Theme.TextFaint))
+                using (var br = Theme.Solid580(en ? Theme.TextDim : Theme.TextFaint))
                     Theme.Str(g, v, HintFont, br, new RectangleF(r.X - Theme.F(300) - Theme.F(10), r.Y, Theme.F(300), r.Height), Theme.Right);
             Color bg = b.Primary ? (hov ? Theme.PrimaryHover : Theme.Primary) : hov ? Theme.ButtonHover : Theme.Button;
             if (!en) bg = Theme.Mix(bg, CardBg, 0.55f);
             Theme.FillRound(g, bg, r, Theme.F(6));
             Theme.StrokeRound(g, Theme.ButtonEdge, Theme.F(1), r, Theme.F(6));
             Color tc = !en ? Theme.TextFaint : b.Danger ? (Theme.IsLight ? Color.FromArgb(0xc0, 0x22, 0x1a) : Theme.MuteRed) : b.Primary ? Color.White : Theme.ButtonText;
-            using (var br = new SolidBrush(tc)) Theme.Str(g, b.Text, Theme.UiSemi(12f), br, r, Theme.Center);
+            using (var br = Theme.Solid580(tc)) Theme.Str(g, b.Text, Theme.UiSemi(12f), br, r, Theme.Center);
         }
 
         private static void DrawSlider(Graphics g, SSlider s, bool en, bool hov)
         {
             float v = s.Get();
-            using (var b = new SolidBrush(en ? Theme.AccentText : Theme.TextFaint))
+            using (var b = Theme.Solid580(en ? Theme.AccentText : Theme.TextFaint))
                 Theme.Str(g, s.Format(v), Theme.UiSemi(12.5f), b, s.Parts[0], Theme.Right);
             var area = s.Parts[1];
             float frac = s.Max > s.Min ? (v - s.Min) / (s.Max - s.Min) : 0;

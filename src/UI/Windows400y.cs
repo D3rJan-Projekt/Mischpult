@@ -80,11 +80,11 @@ namespace Mischpult.UI
                     Color col = master ? Theme.MuteRed : c.Bars[i].Key;
                     float x = mix.X + Theme.F(4) + i * slot + (slot - bw) / 2f;
                     var track = new RectangleF(x + bw / 2f - Theme.F(0.75f), mix.Y + Theme.F(4), Theme.F(1.5f), mix.Height - Theme.F(8));
-                    using (var b = new SolidBrush(Theme.Alpha(Theme.TextFaint, 90))) g.FillRectangle(b, track);
+                    using (var b = Theme.Solid580(Theme.Alpha(Theme.TextFaint, 90))) g.FillRectangle(b, track);
                     bool mute = pos < 0f;
                     float p = Math.Max(0f, Math.Min(1f, mute ? 0f : pos));
                     float y = track.Bottom - track.Height * p;
-                    using (var b = new SolidBrush(Theme.Alpha(col, mute ? 50 : 150))) g.FillRectangle(b, track.X - Theme.F(0.5f), y, Theme.F(2.5f), track.Bottom - y);
+                    using (var b = Theme.Solid580(Theme.Alpha(col, mute ? 50 : 150))) g.FillRectangle(b, track.X - Theme.F(0.5f), y, Theme.F(2.5f), track.Bottom - y);
                     var cap = new RectangleF(x, y - Theme.F(2.5f), bw, Theme.F(5));
                     Theme.FillRound(g, mute ? Theme.Disabled : col, cap, Theme.F(1.5f));
                 }
@@ -163,7 +163,7 @@ namespace Mischpult.UI
             // Spektrum dahinter
             var sp = Spectrum?.Invoke();
             if (sp != null && sp.Length > 0)
-                using (var b = new SolidBrush(Theme.Alpha(Theme.Accent, 38)))
+                using (var b = Theme.Solid580(Theme.Alpha(Theme.Accent, 38)))
                     for (int i = 0; i < sp.Length; i++)
                     {
                         float x0 = X(gr, Audio.SpectrumAnalyzer.BandFreq(i)), x1 = X(gr, Audio.SpectrumAnalyzer.BandFreq(i + 1));
@@ -171,8 +171,8 @@ namespace Mischpult.UI
                         g.FillRectangle(b, x0, gr.Bottom - gr.Height * v, Math.Max(1f, x1 - x0 - 0.5f), gr.Height * v);
                     }
             // Raster
-            using (var pen = new Pen(Theme.Alpha(Theme.TextFaint, 50), 1f))
-            using (var b = new SolidBrush(Theme.TextFaint))
+            using (var pen = Theme.Pen580(Theme.Alpha(Theme.TextFaint, 50), 1f))
+            using (var b = Theme.Solid580(Theme.TextFaint))
             {
                 foreach (var f in new[] { 50, 100, 200, 500, 1000, 2000, 5000, 10000 })
                 {
@@ -199,7 +199,7 @@ namespace Mischpult.UI
                 string lt = c.Name + (c.Off ? " (EQ aus)" : "");
                 float tw = Theme.TextWidth(g, lt, Theme.Ui(9f)) + Theme.F(22);
                 if (lx + tw > gr.Right) { lx = gr.X; ly += Theme.F(15); }
-                using (var b = new SolidBrush(c == outC ? Theme.Text : c.Color)) g.FillRectangle(b, lx, ly + Theme.F(5), Theme.F(12), Theme.F(3));
+                using (var b = Theme.Solid580(c == outC ? Theme.Text : c.Color)) g.FillRectangle(b, lx, ly + Theme.F(5), Theme.F(12), Theme.F(3));
                 Label(g, lt, new RectangleF(lx + Theme.F(16), ly, tw, Theme.F(14)), c.Off ? Theme.TextFaint : Theme.TextDim, 9f);
                 lx += tw + Theme.F(10);
             }
@@ -212,7 +212,7 @@ namespace Mischpult.UI
                 if (masks.Count == 0) Label(g, "Gerade nichts – oder es spielt zu wenig gleichzeitig.", new RectangleF(r.X, my, r.Width, Theme.F(18)), Theme.TextFaint, 9.5f);
                 foreach (var m in masks.Take(4))
                 {
-                    using (var b = new SolidBrush(m.Color)) g.FillEllipse(b, r.X, my + Theme.F(5), Theme.F(8), Theme.F(8));
+                    using (var b = Theme.Solid580(m.Color)) g.FillEllipse(b, r.X, my + Theme.F(5), Theme.F(8), Theme.F(8));
                     Label(g, m.Text, new RectangleF(r.X + Theme.F(14), my, r.Width - Theme.F(150), Theme.F(20)), Theme.Text, 9.5f);
                     var br = new RectangleF(r.Right - Theme.F(130), my - Theme.F(1), Theme.F(130), Theme.F(22));
                     Theme.DrawKey(g, br, "DELLE SETZEN", false, Theme.Accent, Hover == "m" && br.Contains(PointToClient(Cursor.Position)));
@@ -337,11 +337,11 @@ namespace Mischpult.UI
         {
             var g = e.Graphics;
             Theme.Setup(g);
-            using (var b = new SolidBrush(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
+            using (var b = Theme.Solid580(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
             Theme.StrokeRound(g, Theme.Accent, Theme.F(1.5f), new RectangleF(0.5f, 0.5f, ClientSize.Width - 1.5f, ClientSize.Height - 1.5f), Theme.F(6));
             if (_hits.Count == 0)
             {
-                using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, "Nichts gefunden", Theme.Ui(11f), b, RowRect(0), Theme.Center);
+                using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, "Nichts gefunden", Theme.Ui(11f), b, RowRect(0), Theme.Center);
                 return;
             }
             for (int i = 0; i < Rows && _top + i < _hits.Count; i++)
@@ -349,11 +349,11 @@ namespace Mischpult.UI
                 var c = _hits[_top + i];
                 var rr = RowRect(i);
                 if (_top + i == _sel) Theme.FillRound(g, Theme.MenuHover, rr, Theme.F(4));
-                using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, c.Text, Theme.Ui(11f), b, new RectangleF(rr.X + Theme.F(10), rr.Y, rr.Width - Theme.F(220), rr.Height), Theme.Left);
-                using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, c.Group, Theme.Ui(8.5f), b, new RectangleF(rr.Right - Theme.F(210), rr.Y, Theme.F(200), rr.Height), Theme.Right);
+                using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, c.Text, Theme.Ui(11f), b, new RectangleF(rr.X + Theme.F(10), rr.Y, rr.Width - Theme.F(220), rr.Height), Theme.Left);
+                using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, c.Group, Theme.Ui(8.5f), b, new RectangleF(rr.Right - Theme.F(210), rr.Y, Theme.F(200), rr.Height), Theme.Right);
             }
             if (_hits.Count > Rows)
-                using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, (_sel + 1) + " / " + _hits.Count, Theme.Ui(8f), b, new RectangleF(0, ClientSize.Height - Theme.F(14), ClientSize.Width - Theme.F(10), Theme.F(12)), Theme.Right);
+                using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, (_sel + 1) + " / " + _hits.Count, Theme.Ui(8f), b, new RectangleF(0, ClientSize.Height - Theme.F(14), ClientSize.Width - Theme.F(10), Theme.F(12)), Theme.Right);
         }
     }
 
@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.8", "Sparsamer zeichnen: nur die geänderte Stelle eines Zugs neu (Tasten-Hover, dB-Wert beim Ziehen) · Studio-Leiste als fertiges Bild · weniger Speicher-Müll pro Bild · Bild-Statistik zeigt, wo die Zeit hingeht, mit Kopier-Knopf · Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben, wenn versteckt." },
             new[] { "5.7", "Zug „ZG01 FX“: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D), Stimm-Verwandler / Radio / Hall einzeln, Fader = Hall-Anteil · „Im Stream stumm“ für ZG01 MIC, VOICE und GAME." },
             new[] { "5.6", "Zug bearbeiten: Name, Farbe, Icon und Beschreibung für jeden Zug (auch Ausgänge, MASTER, Stream, Mikro, ZG01) · 19 Icons im Namensschild, in der Liste und in der Meterbridge · Fenster „Alle Züge“ · Liste auf- und zuklappen · flüssigeres Fader-Ziehen." },
             new[] { "5.5", "Ausgänge verschieben wie die Kanäle (auch Stream, Mikro und ZG01) · Studio-Leiste: ANSICHT alle / Eingänge / Ausgänge und Liste aller Züge (zeigen, aus- und einblenden, ziehen) · Beschreibung für jeden Zug · ZG01-Züge aufgebaut wie die anderen Ausgänge (Gerät, Zustand, VU, DIM, MITHÖREN, KOPFH./LAUTSPR.)." },
@@ -441,7 +442,7 @@ namespace Mischpult.UI
             float y = body.Y - _scroll;
             if (_page == 0)
             {
-                using (var b = new SolidBrush(Theme.Text))
+                using (var b = Theme.Solid580(Theme.Text))
                 {
                     var sz = g.MeasureString(_about, Theme.Ui(10f), (int)body.Width);
                     g.DrawString(_about, Theme.Ui(10f), b, new RectangleF(body.X, y, body.Width, sz.Height + 10));
@@ -453,9 +454,9 @@ namespace Mischpult.UI
                 float h0 = 0;
                 foreach (var v in Chronicle)
                 {
-                    using (var b = new SolidBrush(Theme.Accent)) Theme.Str(g, v[0], Theme.UiSemi(11f), b, new RectangleF(body.X, y, Theme.F(120), Theme.F(20)), Theme.Left);
+                    using (var b = Theme.Solid580(Theme.Accent)) Theme.Str(g, v[0], Theme.UiSemi(11f), b, new RectangleF(body.X, y, Theme.F(120), Theme.F(20)), Theme.Left);
                     var sz = g.MeasureString(v[1], Theme.Ui(10f), (int)(body.Width - Theme.F(124)));
-                    using (var b = new SolidBrush(Theme.Text)) g.DrawString(v[1], Theme.Ui(10f), b, new RectangleF(body.X + Theme.F(124), y + Theme.F(1), body.Width - Theme.F(124), sz.Height + 4));
+                    using (var b = Theme.Solid580(Theme.Text)) g.DrawString(v[1], Theme.Ui(10f), b, new RectangleF(body.X + Theme.F(124), y + Theme.F(1), body.Width - Theme.F(124), sz.Height + 4));
                     float step = Math.Max(Theme.F(24), sz.Height + Theme.F(10));
                     y += step; h0 += step;
                 }

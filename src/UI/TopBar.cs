@@ -132,7 +132,7 @@ namespace Mischpult.UI
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             try { PaintBar(e); }
-            finally { FrameStats.AddPaint(System.Diagnostics.Stopwatch.GetTimestamp() - t0); }
+            finally { FrameStats.AddPaint(System.Diagnostics.Stopwatch.GetTimestamp() - t0, Perf580.Top); }
         }
 
         private void PaintBar(PaintEventArgs e)
@@ -153,14 +153,14 @@ namespace Mischpult.UI
             if (Theme.Style == Theme.StyleStudio)
             {
                 // Frontplatte: gebuerstetes Metall mit Fase und Schrauben
-                using (var b = new LinearGradientBrush(new RectangleF(0, -1, Width, Height + 2), Theme.Lighten(Theme.PanelTop, 0.02f), Theme.BarBg, LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(0, -1, Width, Height + 2), Theme.Lighten(Theme.PanelTop, 0.02f), Theme.BarBg, LinearGradientMode.Vertical))
                     g.FillRectangle(b, ClientRectangle);
                 Theme.FillBrushed(g, new RectangleF(0, 0, Width, Height));
-                using (var pen = new Pen(Theme.Alpha(Theme.PanelHighlight, 150), Theme.F(1)))
+                using (var pen = Theme.Pen580(Theme.Alpha(Theme.PanelHighlight, 150), Theme.F(1)))
                     g.DrawLine(pen, 0, Theme.F(0.5f), Width, Theme.F(0.5f));
-                using (var pen = new Pen(Color.FromArgb(0x03, 0x03, 0x04), Theme.F(1)))
+                using (var pen = Theme.Pen580(Color.FromArgb(0x03, 0x03, 0x04), Theme.F(1)))
                     g.DrawLine(pen, 0, Height - Theme.F(1), Width, Height - Theme.F(1));
-                using (var pen = new Pen(Color.FromArgb(70, 0, 0, 0), Theme.F(1)))
+                using (var pen = Theme.Pen580(Color.FromArgb(70, 0, 0, 0), Theme.F(1)))
                     g.DrawLine(pen, 0, Height - Theme.F(2), Width, Height - Theme.F(2));
                 Theme.DrawScrew(g, Theme.F(7), Height / 2f, Theme.F(3.4f), 20f);
                 Theme.DrawScrew(g, Width - Theme.F(6), Height / 2f, Theme.F(3.4f), 65f);
@@ -190,9 +190,9 @@ namespace Mischpult.UI
             var badge = new RectangleF(mx, Theme.F(13), w1 + w2 + Theme.F(20), Theme.F(20));
             Theme.FillRound(g, Theme.BadgeBg, badge, Theme.F(10));
             Theme.StrokeRound(g, Theme.BadgeEdge, Theme.F(1), badge, Theme.F(10));
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "made by", small, b, badge.X + Theme.F(8), badge.Y + Theme.F(4), StringFormat.GenericTypographic);
-            using (var b = new SolidBrush(Theme.AccentText))
+            using (var b = Theme.Solid580(Theme.AccentText))
                 Theme.Str(g, Program.Author, author, b, badge.X + Theme.F(12) + w1, badge.Y + Theme.F(3), StringFormat.GenericTypographic);
             _badgeRight = badge.Right;
             if (Deco == SeasonDeco.Halloween)
@@ -304,7 +304,7 @@ namespace Mischpult.UI
                 var r = new RectangleF(_miniBtn.X + _miniBtn.Width / 2 - Theme.F(8), _miniBtn.Y + bh / 2 - Theme.F(6), Theme.F(16), Theme.F(12));
                 Color c = _hover == "mini" ? Theme.TextHover : Theme.Text;
                 Theme.StrokeRound(g, c, Theme.F(1.4f), r, Theme.F(2));
-                using (var b = new SolidBrush(c))
+                using (var b = Theme.Solid580(c))
                 {
                     g.FillRectangle(b, r.X + Theme.F(3), r.Y + Theme.F(3.5f), r.Width - Theme.F(6), Theme.F(1.6f));
                     g.FillRectangle(b, r.X + Theme.F(3), r.Y + Theme.F(7), (r.Width - Theme.F(6)) * 0.6f, Theme.F(1.6f));
@@ -339,7 +339,7 @@ namespace Mischpult.UI
                 var sr = new RectangleF(sx, 0, Math.Max(0, sxEnd - sx), Height);
                 if (sr.Width > Theme.F(40))
                 {
-                    using (var b = new SolidBrush(StatusWarning ? Theme.WarnText : Theme.TextDim))
+                    using (var b = Theme.Solid580(StatusWarning ? Theme.WarnText : Theme.TextDim))
                     {
                         // passt der Text nicht, links ausrichten, damit am Ende "…" steht
                         bool fits = Theme.TextWidth(g, Status, Theme.Ui(10f)) <= sr.Width;
@@ -433,7 +433,7 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float ix = _npRect.X + Theme.F(10), iy = _npRect.Y + _npRect.Height / 2f;
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 if (np.Playing)
                 {
@@ -456,7 +456,7 @@ namespace Mischpult.UI
             var st = g.Save();
             g.SetClip(inner, CombineMode.Intersect);
             float th = font.GetHeight(g), ty = (float)Math.Round(inner.Y + (inner.Height - th) / 2f);
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 if (_npTextW <= inner.Width)
                     Theme.Str(g, text, font, b, (float)Math.Round(inner.X), ty, StringFormat.GenericTypographic);
@@ -553,7 +553,7 @@ namespace Mischpult.UI
             Theme.DrawBarButton(g, r, hover);
             Color c = hover ? Theme.TextHover : Theme.Text;
             float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, s = Theme.F(4.2f);
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 if (id == "play")
                 {
@@ -583,8 +583,8 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(5f);
-            using (var pen = new Pen(c, Math.Max(1.2f, Theme.F(1.4f))))
-            using (var b = new SolidBrush(c))
+            using (var pen = Theme.Pen580(c, Math.Max(1.2f, Theme.F(1.4f))))
+            using (var b = Theme.Solid580(c))
             {
                 if (id == "shot")
                 {
@@ -618,7 +618,7 @@ namespace Mischpult.UI
                 if (hover && id == "wclose") Theme.FillRound(g, Color.FromArgb(200, 0xd9, 0x2b, 0x22), RectangleF.Inflate(r, -Theme.F(1.5f), -Theme.F(1.5f)), Theme.F(3));
                 Color c = hover ? (id == "wclose" ? Color.White : Theme.TextHover) : Theme.Text;
                 float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(4.5f);
-                using (var pen = new Pen(c, Math.Max(1f, Theme.F(1.3f))))
+                using (var pen = Theme.Pen580(c, Math.Max(1f, Theme.F(1.3f))))
                 {
                     if (id == "wmin") g.DrawLine(pen, cx - s, cy + s * 0.6f, cx + s, cy + s * 0.6f);
                     else if (id == "wclose") { g.DrawLine(pen, cx - s, cy - s, cx + s, cy + s); g.DrawLine(pen, cx + s, cy - s, cx - s, cy + s); }
@@ -660,14 +660,14 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float d = Theme.F(10), cx = r.X + Theme.F(6) + d / 2f, cy = r.Y + r.Height / 2f;
-            using (var pen = new Pen(c, Math.Max(1f, Theme.F(1.2f))))
+            using (var pen = Theme.Pen580(c, Math.Max(1f, Theme.F(1.2f))))
             {
                 g.DrawEllipse(pen, cx - d / 2f, cy - d / 2f, d, d);
                 g.DrawLine(pen, cx, cy, cx, cy - d * 0.32f);
                 g.DrawLine(pen, cx, cy, cx + d * 0.25f, cy + d * 0.1f);
             }
             g.SmoothingMode = sm;
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 Theme.Str(g, HearText, Theme.Mono(11f), b, new RectangleF(r.X + Theme.F(16), r.Y, r.Width - Theme.F(19), r.Height), Theme.Center);
         }
 
@@ -682,13 +682,13 @@ namespace Mischpult.UI
             float gl = _bpm > 0 ? Math.Max(0f, Math.Min(1f, _beatGlow)) : 0f;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var b = new SolidBrush(Theme.Mix(Color.FromArgb(0x3a, 0x2a, 0x10), on, gl))) g.FillEllipse(b, led);
+            using (var b = Theme.Solid580(Theme.Mix(Color.FromArgb(0x3a, 0x2a, 0x10), on, gl))) g.FillEllipse(b, led);
             if (gl > 0.05f)
-                using (var b = new SolidBrush(Color.FromArgb((int)(90 * gl), on))) g.FillEllipse(b, RectangleF.Inflate(led, Theme.F(3), Theme.F(3)));
+                using (var b = Theme.Solid580(Color.FromArgb((int)(90 * gl), on))) g.FillEllipse(b, RectangleF.Inflate(led, Theme.F(3), Theme.F(3)));
             g.SmoothingMode = sm;
             var tr = new RectangleF(led.Right + Theme.F(3), r.Y, r.Right - led.Right - Theme.F(6), r.Height);
             string txt = _bpm > 0 ? ((int)Math.Round(_bpm)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "– –";
-            using (var b = new SolidBrush(fg))
+            using (var b = Theme.Solid580(fg))
             {
                 Theme.Str(g, txt, Theme.Mono(11f), b, new RectangleF(tr.X, tr.Y, tr.Width - Theme.F(22), tr.Height), Theme.Right);
                 Theme.Str(g, "BPM", Theme.Ui(7f, FontStyle.Bold), b, new RectangleF(tr.Right - Theme.F(22), tr.Y + Theme.F(1), Theme.F(22), tr.Height), Theme.Center);
@@ -714,7 +714,7 @@ namespace Mischpult.UI
                 var r = _skBtn[i];
                 DrawBarButton(g, r, (i + 1).ToString(), _hover == "sk" + i, lit ? Theme.Accent : (Color?)null);
                 if (lit)
-                    using (var b = new SolidBrush(Theme.Accent))
+                    using (var b = Theme.Solid580(Theme.Accent))
                         g.FillRectangle(b, r.X + Theme.F(7), r.Bottom - Theme.F(4.5f), r.Width - Theme.F(14), Theme.F(2));
             }
             return _skBtn[0].X + mg;
@@ -910,7 +910,7 @@ namespace Mischpult.UI
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
         {
             var r = e.Item.ContentRectangle;
-            using (var pen = new Pen(Theme.MenuSep))
+            using (var pen = Theme.Pen580(Theme.MenuSep))
                 e.Graphics.DrawLine(pen, r.X + 4, r.Y + r.Height / 2, r.Right - 4, r.Y + r.Height / 2);
         }
     }

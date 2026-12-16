@@ -53,7 +53,18 @@ namespace Mischpult
         }
 
         /// <summary>Alle Ausloeser des Duckings (mindestens einer).</summary>
-        public List<string> DuckTriggerList => DuckTriggers != null && DuckTriggers.Count > 0 ? DuckTriggers : new List<string> { DuckTrigger };
+        public List<string> DuckTriggerList
+        {
+            get
+            {
+                if (DuckTriggers != null && DuckTriggers.Count > 0) return DuckTriggers;
+                if (!UI.Theme.Pool580) return new List<string> { DuckTrigger };
+                // 5.8: nicht jeden Takt eine neue Liste – neue Liste nur, wenn sich der Ausloeser aendert (alte bleibt unveraendert)
+                if (_duckOne580 == null || _duckOne580.Count != 1 || _duckOne580[0] != DuckTrigger) _duckOne580 = new List<string> { DuckTrigger };
+                return _duckOne580;
+            }
+        }
+        private List<string> _duckOne580;
 
         /// <summary>Ist dieser Kanal ein Ausloeser des Duckings?</summary>
         public bool IsDuckTrigger(string id) => id != null && (id == DuckTrigger || (DuckTriggers != null && DuckTriggers.Contains(id)));

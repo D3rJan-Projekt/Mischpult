@@ -125,7 +125,7 @@ namespace Mischpult.UI
         public static Color AccentPreview(int i) => AccentColors[Math.Max(0, Math.Min(AccentColors.Length - 1, i))];
 
         // ---------------------------------------------------------------- Schriften
-        private static readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
+        private static readonly Dictionary<FontKey580, Font> _fonts = new Dictionary<FontKey580, Font>();
 
         public static Font Ui(float px, FontStyle style = FontStyle.Regular) =>
             UiFamily != null ? Get(UiFamily, px, style, "Segoe UI", style) : Get("Segoe UI", px, style);
@@ -135,7 +135,7 @@ namespace Mischpult.UI
 
         private static Font Get(string family, float px, FontStyle style, string fallback = null, FontStyle fallbackStyle = FontStyle.Regular)
         {
-            string key = family + "|" + px + "|" + style + "|" + S;   // S gehoert dazu: das grosse VU-Fenster zeichnet mit anderer Skalierung
+            var key = new FontKey580(family, px, style, S);   // S gehoert dazu: das grosse VU-Fenster zeichnet mit anderer Skalierung (5.8: ohne Text)
             if (_fonts.TryGetValue(key, out var f)) return f;
             // sehr kleine Schriften etwas groesser: unter ~9 px verschwimmen die Buchstaben
             if (px < 9f) px += (9f - px) * 0.35f;
@@ -231,12 +231,14 @@ namespace Mischpult.UI
 
         public static void FillRound(Graphics g, Brush b, RectangleF r, float rad)
         {
+            if (Pool580) { g.FillPath(b, RoundPooled(r, rad)); return; }   // 5.8: gleiche Form nicht jedes Bild neu
             using (var p = Round(r, rad)) g.FillPath(b, p);
         }
 
         public static void FillRound(Graphics g, Color c, RectangleF r, float rad)
         {
-            using (var b = new SolidBrush(c)) FillRound(g, b, r, rad);
+            if (Pool580) { FillRound(g, BrushOf(c), r, rad); return; }   // 5.8
+            using (var b = Theme.Solid580(c)) FillRound(g, b, r, rad);
         }
 
         /// <summary>
@@ -257,7 +259,8 @@ namespace Mischpult.UI
 
         public static void StrokeRound(Graphics g, Color c, float width, RectangleF r, float rad)
         {
-            using (var p = Round(r, rad)) using (var pen = new Pen(c, width)) g.DrawPath(pen, p);
+            if (Pool580) { g.DrawPath(PenOf(c, width), RoundPooled(r, rad)); return; }   // 5.8
+            using (var p = Round(r, rad)) using (var pen = Theme.Pen580(c, width)) g.DrawPath(pen, p);
         }
 
         public static void FillVertical(Graphics g, RectangleF r, Color top, Color bottom, float rad)
@@ -308,9 +311,9 @@ namespace Mischpult.UI
             // Fase: oben und links Licht, rechts Schatten
             var hl = RectangleF.Inflate(r, -F(1) - e, -F(1) - e);
             DrawTopHighlight(g, hl, rad - 1, 230, F(46));
-            using (var pen = new Pen(Alpha(PanelHighlight, 70), F(1)))
+            using (var pen = Theme.Pen580(Alpha(PanelHighlight, 70), F(1)))
                 g.DrawLine(pen, hl.X, hl.Y + rad, hl.X, hl.Bottom - rad);
-            using (var pen = new Pen(Color.FromArgb(110, 0, 0, 0), F(1)))
+            using (var pen = Theme.Pen580(Color.FromArgb(110, 0, 0, 0), F(1)))
                 g.DrawLine(pen, hl.Right, hl.Y + rad, hl.Right, hl.Bottom - rad);
             DrawPanelMaterial(g, r, rad);
             PanelDeco400(g, r, rad, tint);   // 4.0 finale
@@ -320,8 +323,8 @@ namespace Mischpult.UI
         public static void Engrave(Graphics g, float x1, float x2, float y)
         {
             if (Style != StyleStudio && Style != StyleClassic) { StyledEngrave(g, x1, x2, y); return; }
-            using (var dark = new Pen(Color.FromArgb(150, 0, 0, 0), F(1)))
-            using (var light = new Pen(Color.FromArgb(22, 255, 255, 255), F(1)))
+            using (var dark = Theme.Pen580(Color.FromArgb(150, 0, 0, 0), F(1)))
+            using (var light = Theme.Pen580(Color.FromArgb(22, 255, 255, 255), F(1)))
             {
                 g.DrawLine(dark, x1, y, x2, y);
                 g.DrawLine(light, x1, y + F(1), x2, y + F(1));
@@ -330,7 +333,7 @@ namespace Mischpult.UI
 
         public static void Label(Graphics g, string text, RectangleF r, StringFormat fmt, Color color, float px = 9f)
         {
-            using (var b = new SolidBrush(color)) Theme.Str(g, text, UiSemi(px), b, r, fmt);
+            using (var b = Theme.Solid580(color)) Theme.Str(g, text, UiSemi(px), b, r, fmt);
         }
 
         /// <summary>Schriftgroesse fuer Tastenbeschriftung: 9,5 px, bei schmalen Tasten (z. B. SOLO | FADE | MUTE) etwas kleiner.</summary>
@@ -415,7 +418,7 @@ namespace Mischpult.UI
                 Color bottom = hover ? KeyHoverBottom : KeyBottom;
                 FillVertical(g, r, top, bottom, rad);
                 StrokeRound(g, KeyEdge, F(1), r, rad);
-                using (var pen = new Pen(Color.FromArgb(40, 255, 255, 255), F(1)))
+                using (var pen = Theme.Pen580(Color.FromArgb(40, 255, 255, 255), F(1)))
                     g.DrawLine(pen, r.X + rad, r.Y + F(1.5f), r.Right - rad, r.Y + F(1.5f));
                 if (window)
                 {
@@ -439,14 +442,14 @@ namespace Mischpult.UI
             if (Style == StyleNeon && hover) edge = Alpha(Accent, 200);
             StrokeRound(g, edge, F(1), r, rad);
             if (Style == StyleStudio || Style == StyleClassic || Style == StyleLight)
-                using (var pen = new Pen(Style == StyleLight ? Color.FromArgb(200, 255, 255, 255) : Color.FromArgb(16, 255, 255, 255), F(1)))
+                using (var pen = Theme.Pen580(Style == StyleLight ? Color.FromArgb(200, 255, 255, 255) : Color.FromArgb(16, 255, 255, 255), F(1)))
                     g.DrawLine(pen, r.X + rad, r.Bottom + F(0.5f), r.Right - rad, r.Bottom + F(0.5f));
             float left = r.X + F(5);
             float right = r.Right - (chevron ? F(13) : F(4));
             if (chevron)
             {
                 float cx = r.Right - F(8), cy = r.Y + r.Height / 2 + F(1);
-                using (var b = new SolidBrush(hover ? Text : TextDim))
+                using (var b = Theme.Solid580(hover ? Text : TextDim))
                     g.FillPolygon(b, new[] { new PointF(cx - F(3), cy - F(2)), new PointF(cx + F(3), cy - F(2)), new PointF(cx, cy + F(1.5f)) });
             }
             if (icon != null)
@@ -474,7 +477,7 @@ namespace Mischpult.UI
             using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(26, c.R, c.G, c.B), Color.FromArgb(4, c.R, c.G, c.B), LinearGradientMode.Vertical))
                 FillRound(g, b, r, rad);
             // Raster (unter den Ziffern, damit die Schrift scharf bleibt) – an den runden Ecken eingerueckt statt abgeschnitten
-            using (var pen = new Pen(Color.FromArgb(30, 0, 0, 0), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(30, 0, 0, 0), 1f))
                 for (float y = r.Y + 1; y < r.Bottom; y += Math.Max(2f, F(2)))
                 {
                     float dy = Math.Min(y - r.Y, r.Bottom - y);
@@ -483,13 +486,13 @@ namespace Mischpult.UI
                 }
             // Ziffern mit leichtem Leuchten
             var font = Mono(11.5f);
-            using (var glow = new SolidBrush(Alpha(c, 20)))
+            using (var glow = Theme.Solid580(Alpha(c, 20)))
             {
                 float d = F(1f);
                 Theme.Str(g, text, font, glow, new RectangleF(r.X - d, r.Y, r.Width, r.Height), Center);
                 Theme.Str(g, text, font, glow, new RectangleF(r.X + d, r.Y, r.Width, r.Height), Center);
             }
-            using (var b = new SolidBrush(c)) Theme.Str(g, text, font, b, r, Center);
+            using (var b = Theme.Solid580(c)) Theme.Str(g, text, font, b, r, Center);
             // Innenschatten oben und Glas-Spiegelung als geglaettete Flaeche (kein hartes Clipping an den Ecken)
             using (var path = Round(r, rad))
             {
@@ -514,7 +517,7 @@ namespace Mischpult.UI
                 }
             }
             StrokeRound(g, Color.FromArgb(0x02, 0x02, 0x03), F(1), r, rad);
-            using (var pen = new Pen(Color.FromArgb(24, 255, 255, 255), F(1)))
+            using (var pen = Theme.Pen580(Color.FromArgb(24, 255, 255, 255), F(1)))
                 g.DrawLine(pen, r.X + rad, r.Bottom + F(0.5f), r.Right - rad, r.Bottom + F(0.5f));
         }
 
@@ -556,7 +559,7 @@ namespace Mischpult.UI
 
         public static void FillEllipse(Graphics g, Color c, float cx, float cy, float r)
         {
-            using (var b = new SolidBrush(c)) g.FillEllipse(b, cx - r, cy - r, r * 2, r * 2);
+            using (var b = Theme.Solid580(c)) g.FillEllipse(b, cx - r, cy - r, r * 2, r * 2);
         }
 
         /// <summary>Faderkappe. master = rote Kappe.</summary>
@@ -594,8 +597,8 @@ namespace Mischpult.UI
             StrokeRound(g, Color.FromArgb(0x0c, 0x0d, 0x0f), F(1), r, rad);
 
             // Griffrillen
-            using (var dark = new Pen(Color.FromArgb(master ? 90 : 70, 0, 0, 0), F(1)))
-            using (var light = new Pen(Color.FromArgb(master ? 60 : 110, 255, 255, 255), F(1)))
+            using (var dark = Theme.Pen580(Color.FromArgb(master ? 90 : 70, 0, 0, 0), F(1)))
+            using (var light = Theme.Pen580(Color.FromArgb(master ? 60 : 110, 255, 255, 255), F(1)))
             {
                 int nr = CapRidges(r);   // 3.1: flache Kappen haben weniger Rillen
                 for (int i = -nr; i <= nr; i++)
@@ -608,11 +611,11 @@ namespace Mischpult.UI
             }
             // Mittellinie
             float cy = r.Y + r.Height / 2;
-            using (var pen = new Pen(master ? Color.White : Color.FromArgb(0x10, 0x11, 0x13), F(2)))
+            using (var pen = Theme.Pen580(master ? Color.White : Color.FromArgb(0x10, 0x11, 0x13), F(2)))
                 g.DrawLine(pen, r.X + F(2), cy, r.Right - F(2), cy);
             if (!master)
             {
-                using (var b = new SolidBrush(accent))
+                using (var b = Theme.Solid580(accent))
                 {
                     g.FillRectangle(b, r.X + F(1.5f), cy - F(1), F(3), F(2));
                     g.FillRectangle(b, r.Right - F(4.5f), cy - F(1), F(3), F(2));
@@ -637,7 +640,7 @@ namespace Mischpult.UI
 
         public static void DrawSpaced(Graphics g, string text, Font font, Color color, float x, float y, float spacing)
         {
-            using (var b = new SolidBrush(color))
+            using (var b = Theme.Solid580(color))
             {
                 foreach (char ch in text)
                 {

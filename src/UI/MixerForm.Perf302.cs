@@ -285,6 +285,7 @@ namespace Mischpult.UI
             {
                 _statsOverlay = new StatsOverlay();
                 _statsOverlay.CloseClicked += (s, e) => SetStatsOverlay(false);
+                _statsOverlay.CopyClicked += (s, e) => CopyStats580();   // 5.8
                 Controls.Add(_statsOverlay);
             }
             UpdateStatsOverlay();
@@ -322,6 +323,7 @@ namespace Mischpult.UI
             if (NoThrottleOn && PerfNative.ThrottleState == "abgeschaltet") flags.Add("ungedrosselt");
             if (SeamlessOn) flags.Add("lückenlos");
             if (SmoothOn) flags.Add("weich");
+            if (_idleSlow580) flags.Add("Stille: 20 Bilder/s");   // 5.8
             if (flags.Count > 0) l.Add(new StatsOverlay.Line(string.Join(" · ", flags)));
             bool ok = FrameStats.LateFrames <= Math.Max(1, FrameStats.Frames / 50) && FrameStats.OverFrames <= Math.Max(1, FrameStats.Frames / 50);
             if (_pacer == null || !_pacer.Running)
@@ -333,6 +335,7 @@ namespace Mischpult.UI
                 if (_gaming) l.Add(new StatsOverlay.Line("im Spiel die Bildrate begrenzen.", 4));
             }
             else l.Add(new StatsOverlay.Line("→ Pult verliert Bilder (PC ausgelastet)", 3));
+            AddStatsLines580(l);   // 5.8: wo die Zeit hingeht
             return l.ToArray();
         }
 
@@ -404,6 +407,7 @@ namespace Mischpult.UI
                 () => !_settings.SmoothMeterOff, v => SetSmoothMeter(v)).Enabled = () => AccelOn && _settings.LowLatencyOff;   // 3.1.1: „Pegel ohne Verzögerung“ springt sofort
             p.Toggle("Bild-Statistik einblenden", "Kleines Feld oben links im Pult: Bilder pro Sekunde, wie gleichmäßig sie kommen, zu späte Bilder, Rechenzeit, wie oft neue Pegel kommen und wie viel CPU Oberfläche, Ton, EQ und Pegel-Messung brauchen. Zeigt, ob das Pult selbst Bilder verliert – oder ob Windows/die Grafikkarte ruckelt. Funktioniert auch, wenn die Hardware-Beschleunigung aus ist.",
                 () => _settings.StatsOverlay, v => SetStatsOverlay(v));
+            AddStats580(p);   // 5.8: genaue Messwerte, kopieren
             p.Info("Bildschirme", () => DisplayInfoText());
         }
     }

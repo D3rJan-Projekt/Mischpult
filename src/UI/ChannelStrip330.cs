@@ -61,14 +61,14 @@ namespace Mischpult.UI
             g.TranslateTransform(r.X + r.Width / 2f, r.Y + r.Height / 2f);
             g.RotateTransform(7f);
             var p = new RectangleF(-r.Width / 2f, -r.Height / 2f, r.Width, r.Height);
-            using (var b = new SolidBrush(Color.FromArgb(90, 0, 0, 0))) g.FillRectangle(b, p.X + Theme.F(1), p.Y + Theme.F(1.5f), p.Width, p.Height);
+            using (var b = Theme.Solid580(Color.FromArgb(90, 0, 0, 0))) g.FillRectangle(b, p.X + Theme.F(1), p.Y + Theme.F(1.5f), p.Width, p.Height);
             float fold = Theme.F(4);
             var paper = new[] { new PointF(p.X, p.Y), new PointF(p.Right, p.Y), new PointF(p.Right, p.Bottom - fold), new PointF(p.Right - fold, p.Bottom), new PointF(p.X, p.Bottom) };
-            using (var b = new LinearGradientBrush(new RectangleF(p.X, p.Y - 1, p.Width, p.Height + 2), Color.FromArgb(0xff, 0xf0, 0x7a), Color.FromArgb(0xf2, 0xd6, 0x3c), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(p.X, p.Y - 1, p.Width, p.Height + 2), Color.FromArgb(0xff, 0xf0, 0x7a), Color.FromArgb(0xf2, 0xd6, 0x3c), LinearGradientMode.Vertical))
                 g.FillPolygon(b, paper);
-            using (var b = new SolidBrush(Color.FromArgb(0xc8, 0xa8, 0x22)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xc8, 0xa8, 0x22)))
                 g.FillPolygon(b, new[] { new PointF(p.Right, p.Bottom - fold), new PointF(p.Right - fold, p.Bottom - fold), new PointF(p.Right - fold, p.Bottom) });
-            using (var pen = new Pen(Color.FromArgb(120, 0x6a, 0x5a, 0x20), Math.Max(1f, Theme.F(0.8f))))
+            using (var pen = Theme.Pen580(Color.FromArgb(120, 0x6a, 0x5a, 0x20), Math.Max(1f, Theme.F(0.8f))))
                 for (int i = 0; i < 3; i++)
                 {
                     float y = p.Y + Theme.F(4) + i * Theme.F(3);

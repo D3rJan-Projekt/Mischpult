@@ -57,7 +57,7 @@ namespace Mischpult.UI
             float cy = cap.Y + cap.Height / 2f;
             float h = Math.Max(2f, Theme.F(3));
             var strip = new RectangleF(cap.X + Theme.F(2), cy - h / 2f, cap.Width - Theme.F(4), h);
-            using (var b = new SolidBrush(Color.FromArgb((int)(60 + 195 * lv), Theme.Lighten(c, 0.15f + 0.35f * lv))))
+            using (var b = Theme.Solid580(Color.FromArgb((int)(60 + 195 * lv), Theme.Lighten(c, 0.15f + 0.35f * lv))))
                 Theme.FillRound(g, b, strip, h / 2f);
             g.SmoothingMode = sm;
         }

@@ -8,6 +8,29 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.8: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections58 =
+        {
+            new[] { "Sparsamer zeichnen",
+                "Nur Geändertes neu zeichnen", "Fährt die Maus über Tasten, Felder oder den Fader, wird nur diese Stelle des Zugs neu gezeichnet statt der ganze Zug mit Schildern, Knöpfen, Skala und Schrift – rund dreimal schneller. Genauso der dB-Wert beim Fader-Ziehen. Sieht gleich aus.",
+                "Studio-Leiste als fertiges Bild", "Die Leiste rechts im Studio-Design wird einmal gezeichnet und danach nur noch hingesetzt. Neu gezeichnet wird nur die Liste der Züge oder was sich wirklich ändert – etwa fünfmal schneller.",
+                "Weniger Speicher-Müll", "Pinsel, Stifte, runde Formen, Farbverläufe, Schriften und Puffer werden wiederverwendet statt bei jedem Bild neu angelegt. Weniger Müll heißt: .NET muss seltener aufräumen – und das Aufräumen ist eine häufige Ursache für kurzes Ruckeln.",
+                "Auch sonst sparsamer", "Die Meterbridge schickt pro Bild nur noch einen Neuzeichnen-Auftrag statt einen pro Spalte, ZG01-Züge zeichnen nur neu, wenn sich bei ihnen wirklich etwas ändert, und die Leiste rechts merkt schneller, ob sich etwas getan hat. Gehört zu den Schaltern oben." },
+            new[] { "Leistungsanzeige",
+                "Bild-Statistik einblenden", "Die Bild-Statistik oben links zeigt jetzt auch, wo die Zeit hingeht: wie lange Züge, Meterbridge, Kopfleiste und Studio-Leiste pro Sekunde zeichnen, wie oft ein Zug ganz oder nur teilweise neu gezeichnet wird, den langsamsten Zug, Speicher, Speicher-Müll pro Sekunde, wie oft aufgeräumt wird und wie lange der Start gedauert hat.",
+                "Genaue Messwerte in der Bild-Statistik", "Die neuen Zeilen lassen sich einzeln abschalten. Gemessen wird nur, solange die Bild-Statistik zu sehen ist.",
+                "Messwerte kopieren", "Der Kopier-Knopf neben dem × (oder Rechtsklick auf die Statistik) legt alle Werte als Text in die Zwischenablage – zum Einfügen in eine Nachricht, wenn etwas ruckelt. Auch unter OPTIONEN → Allgemein." },
+            new[] { "Extras zum Sparen (zuerst aus)",
+                "Bei Stille weniger Bilder", "Spielt nichts und wird 3 Sekunden lang weder Maus noch Tastatur benutzt, zeichnet das Pult nur 20 Bilder pro Sekunde. Sobald Ton kommt oder du die Maus bewegst, sofort wieder voll.",
+                "Verdecktes Pult nicht zeichnen", "Liegt ein anderes Fenster ganz über dem Pult (nicht nur ein Vollbild-Spiel), stehen Pegel und Anzeigen still, bis wieder etwas vom Pult zu sehen ist. Ton und Automatik laufen weiter.",
+                "Speicher freigeben, wenn versteckt", "Ist das Pult eine Minute lang versteckt oder minimiert, gibt es seine Zwischenbilder und den nicht gebrauchten Speicher an Windows zurück. Zum Ausprobieren gibt es „Speicher jetzt freigeben“ unter OPTIONEN → Allgemein." },
+        };
+
+        internal static int Count58
+        {
+            get { int n = 0; foreach (var s in Sections58) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.7: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections57 =
         {
@@ -465,9 +488,9 @@ namespace Mischpult.UI
                 Theme.Setup(g);
                 g.Clear(Theme.MenuBg);
                 float x = Theme.F(28), w = Width - Theme.F(56), y = Theme.F(22) - _scroll;
-                using (var tb = new SolidBrush(Theme.Text))
-                using (var db = new SolidBrush(Theme.TextDim))
-                using (var ab = new SolidBrush(Theme.AccentText))
+                using (var tb = Theme.Solid580(Theme.Text))
+                using (var db = Theme.Solid580(Theme.TextDim))
+                using (var ab = Theme.Solid580(Theme.AccentText))
                 {
                     var big = Theme.Ui(20f, FontStyle.Bold);
                     var subF = Theme.Ui(11.5f);
@@ -475,13 +498,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -7; part < 5; part++)
+                    for (int part = -8; part < 5; part++)
                     {
-                    // 5.7 oben, darunter 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -7) y += Theme.F(22);
-                    Theme.Str(g, part == -7 ? "Neu in Mischpult " + Program.Version : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -7 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -7 ? 38 : 32);
-                    string sub = part == -7
+                    // 5.8 oben, darunter 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -8) y += Theme.F(22);
+                    Theme.Str(g, part == -8 ? "Neu in Mischpult " + Program.Version : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -8 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -8 ? 38 : 32);
+                    string sub = part == -8
+                        ? "Das Pult läuft sparsamer: beim Überfahren von Tasten und beim Fader-Ziehen wird nur noch die Stelle neu gezeichnet, die sich ändert, die Studio-Leiste kommt als fertiges Bild, und pro Bild fällt viel weniger Speicher-Müll an. Die Bild-Statistik zeigt jetzt, wo die Zeit hingeht – mit Kopier-Knopf. Dazu drei Extras zum Sparen, die zuerst aus sind." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
+                        : part == -7
                         ? "Mehr vom Yamaha ZG01 direkt im Pult: ein eigener Zug für Effekte und Szenen aus ZGDeck – Effekt wählen und an/aus, Szenen laden, Verwandler, Radio und Hall einzeln, der Fader regelt den Hall. Dazu „Im Stream stumm“ für Mikro, Voice und Game." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
                         : part == -6
@@ -517,14 +543,14 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);
                         y += Theme.F(26);
                         for (int i = 1; i + 1 < s.Length; i += 2)
                         {
-                            using (var dot = new SolidBrush(Theme.Accent)) g.FillEllipse(dot, x + Theme.F(2), y + Theme.F(7), Theme.F(5), Theme.F(5));
+                            using (var dot = Theme.Solid580(Theme.Accent)) g.FillEllipse(dot, x + Theme.F(2), y + Theme.F(7), Theme.F(5), Theme.F(5));
                             var tg = Toggle(s[i]);   // 4.2: Schalter rechts
                             float tw = tg != null ? Theme.F(56) : 0f;
                             if (tg != null)

@@ -66,17 +66,17 @@ namespace Mischpult.UI
             using (var path = new GraphicsPath())
             {
                 path.AddPolygon(pts.ToArray());
-                using (var sh = new GraphicsPath()) { sh.AddPolygon(pts.Select(p => new PointF(p.X + F(0.8f), p.Y + F(1.2f))).ToArray()); using (var b = new SolidBrush(Color.FromArgb(70, 0, 0, 0))) g.FillPath(b, sh); }
-                using (var b = new LinearGradientBrush(new RectangleF(t.X, t.Y - 1, t.Width, t.Height + 2), Lighten(TapeColor, 0.06f), Darken(TapeColor, 0.06f), LinearGradientMode.Vertical))
+                using (var sh = new GraphicsPath()) { sh.AddPolygon(pts.Select(p => new PointF(p.X + F(0.8f), p.Y + F(1.2f))).ToArray()); using (var b = Theme.Solid580(Color.FromArgb(70, 0, 0, 0))) g.FillPath(b, sh); }
+                using (var b = Theme.Grad580(new RectangleF(t.X, t.Y - 1, t.Width, t.Height + 2), Lighten(TapeColor, 0.06f), Darken(TapeColor, 0.06f), LinearGradientMode.Vertical))
                     g.FillPath(b, path);
                 // Krepp-Struktur: feine Querriefen
-                using (var pen = new Pen(Color.FromArgb(22, 0x5a, 0x4a, 0x2a), 1f))
+                using (var pen = Theme.Pen580(Color.FromArgb(22, 0x5a, 0x4a, 0x2a), 1f))
                 {
                     var clip = g.Clip;
                     g.SetClip(path, CombineMode.Intersect);
                     for (float x = t.X + F(2); x < t.Right; x += F(2.5f)) g.DrawLine(pen, x, t.Y, x + F(1.2f), t.Bottom);
                     // Kanalfarbe als kleiner Streifen rechts (links steht die Nummer)
-                    using (var b = new SolidBrush(Color.FromArgb(200, bg))) g.FillRectangle(b, t.Right - F(4.5f), t.Y, F(4.5f), t.Height);
+                    using (var b = Theme.Solid580(Color.FromArgb(200, bg))) g.FillRectangle(b, t.Right - F(4.5f), t.Y, F(4.5f), t.Height);
                     g.Clip = clip;
                 }
             }

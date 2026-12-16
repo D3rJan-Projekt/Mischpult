@@ -39,6 +39,7 @@ namespace Mischpult.UI
         public static string LufsLetter => LufsLetters[Math.Max(0, Math.Min(2, LufsMode))];
         private string _lufsText;
         private bool _lufsQuiet = true;
+        private int _lufsQ580 = int.MaxValue;
 
         /// <summary>Zeigt dieser Zug die Lautheit? (MASTER, der Zug des Windows-Standardgeraets – oder jeder Ausgang)</summary>
         public bool ShowsLufs => LufsOn && _dev != null && (!Fixed || _dev.IsDefault || LufsEach);
@@ -59,6 +60,9 @@ namespace Mischpult.UI
             float x = v != null && v.Length > LufsMode ? v[Math.Max(0, Math.Min(2, LufsMode))] : float.NegativeInfinity;
             _lufsVal = v != null && v.Length > 1 && !float.IsInfinity(v[1]) ? v[1] : float.NaN;   // 3.4.6: Kurzzeit fuer Ziel und Dynamik
             bool quiet = float.IsNaN(x) || float.IsInfinity(x) || x < -70f;
+            int q580 = quiet ? int.MinValue : (int)Math.Round(x * 10.0, MidpointRounding.AwayFromZero) * 4 + Math.Max(0, Math.Min(2, LufsMode));
+            if (Theme.Pool580 && _lufsText != null && q580 == _lufsQ580 && quiet == _lufsQuiet) return;   // 5.8: gleicher Wert – kein neuer Text
+            _lufsQ580 = q580;
             string t = LufsLetters[Math.Max(0, Math.Min(2, LufsMode))] + "  " + (quiet ? "–" : x.ToString("0.0", CultureInfo.InvariantCulture).Replace("-", "\u2212")) + " LUFS";
             if (t == _lufsText && quiet == _lufsQuiet) return;
             _lufsText = t; _lufsQuiet = quiet;
@@ -79,14 +83,14 @@ namespace Mischpult.UI
             Color tc = _lufsQuiet ? Theme.LcdOffText() : fg;
             if (!_lufsQuiet && LufsTargetDb < 0f && !float.IsNaN(_lufsVal))
                 tc = Math.Abs(_lufsVal - LufsTargetDb) <= 1f ? Theme.LedGreen : _lufsVal > LufsTargetDb + 1f ? Theme.SoloAmber : fg;
-            using (var b = new SolidBrush(tc))
+            using (var b = Theme.Solid580(tc))
                 Theme.Str(g, t, Theme.Mono(9.5f), b, new RectangleF(_lufsRect.X, _lufsRect.Y + Theme.F(0.5f), _lufsRect.Width, _lufsRect.Height), Theme.Center);
             if (LufsTargetDb < 0f)
             {
                 // kleiner Strich unten: so weit liegt die Lautheit vom Ziel (Mitte = im Ziel, ±6 LU = Rand)
                 float d = float.IsNaN(_lufsVal) || _lufsQuiet ? 0f : Math.Max(-1f, Math.Min(1f, (_lufsVal - LufsTargetDb) / 6f));
                 float cx = _lufsRect.X + _lufsRect.Width / 2f, half = _lufsRect.Width / 2f - Theme.F(4);
-                using (var p = new Pen(Color.FromArgb(120, tc), Theme.F(1)))
+                using (var p = Theme.Pen580(Color.FromArgb(120, tc), Theme.F(1)))
                     g.DrawLine(p, cx, _lufsRect.Bottom - Theme.F(2), cx + d * half, _lufsRect.Bottom - Theme.F(2));
             }
         }
@@ -171,7 +175,7 @@ namespace Mischpult.UI
             var lines = (_measureText ?? "–").Split('\n');
             float lh = r.Height / lines.Length;
             float pt = lines.Length > 1 ? 8f : 9f;
-            using (var b = new SolidBrush(_measureHot ? Theme.MeterRed : fg))
+            using (var b = Theme.Solid580(_measureHot ? Theme.MeterRed : fg))
                 for (int i = 0; i < lines.Length; i++)
                     Theme.Str(g, lines[i], Theme.Mono(pt), b, new RectangleF(r.X, r.Y + i * lh, r.Width, lh), Theme.Center);
         }
@@ -202,7 +206,8 @@ namespace Mischpult.UI
         protected override Color PanelTint => EdgeColor;
         protected override RectangleF MuteKey => _muteBtn;
         public override string DisplayName => Fixed ? (_dev?.Name ?? "AUSGANG").ToUpperInvariant() : Named560("MASTER");
-        public override string BridgeKey => Fixed ? "out:" + FixedDeviceId : "master";
+        public override string BridgeKey { get { if (!Fixed) return "master"; string id = FixedDeviceId; if (!ReferenceEquals(id, _bkId)) { _bkId = id; _bk = "out:" + id; } return _bk; } }   // 5.8
+        private string _bk, _bkId;
         protected override RectangleF VuRect => _vuRect;
         protected override bool MuteLit => _dev != null && _dev.Mute;
         private Color EdgeColor => HasColor560 ? AccentColor : Fixed && !(_dev?.IsDefault ?? false) ? Color.FromArgb(0x9a, 0xa1, 0xab) : Theme.Accent;
@@ -356,7 +361,7 @@ namespace Mischpult.UI
             var ntr = NameTextRect(nr);
             float nfw = NameFitWidth(nr);
             if (ShowsPhase) { float pw = (nr.Height - Theme.F(6)) * 1.35f + Theme.F(5); ntr.Width -= pw; nfw -= pw; }   // 3.5: Platz fuer das Phasen-Zeichen
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, title, Theme.FitPlate(g, title, nfw, 12.5f, 8f), b, ntr, Theme.Center);
             DrawPhase350(g, nr);   // 3.5: Phasen-Warnung
 
@@ -372,16 +377,16 @@ namespace Mischpult.UI
                 sub = DeviceSubText(sub);   // 3.5: Format des Geraets
                 float isp = DeviceIconSpace;   // 3.5: Geraete-Bild
                 DrawDeviceIcon350(g, ir);
-                using (var b = new SolidBrush(Theme.Text))
+                using (var b = Theme.Solid580(Theme.Text))
                     Theme.Str(g, dev.Name, Theme.Fit(g, dev.Name, ir.Width - Theme.F(8) - isp, 11.5f, 8.5f), b,
                         new RectangleF(ir.X + Theme.F(3) + isp, ir.Y + Theme.F(4), ir.Width - Theme.F(6) - isp, Theme.F(18)), Theme.Center);
-                using (var b = new SolidBrush(Theme.TextDim))
+                using (var b = Theme.Solid580(Theme.TextDim))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
             }
             else
             {
-                using (var b = new SolidBrush(Theme.MuteRed))
+                using (var b = Theme.Solid580(Theme.MuteRed))
                     Theme.Str(g, "Kein Gerät", Theme.Ui(10f), b, ir, Theme.Center);
             }
 
@@ -398,7 +403,7 @@ namespace Mischpult.UI
             if (ShowsMeasure) Theme.FillRound(g, Theme.LcdBg, MeasureRect, Theme.F(3));   // 3.4.6: Messwerte statt Apps (live darueber)
             else if (_apps.Count == 0)
             {
-                using (var b = new SolidBrush(Theme.TextFaint))
+                using (var b = Theme.Solid580(Theme.TextFaint))
                     Theme.Str(g, "Stille", Theme.Ui(9.5f), b, r, Theme.Center);
             }
             else

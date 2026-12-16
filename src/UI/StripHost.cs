@@ -105,7 +105,7 @@ namespace Mischpult.UI
                 Theme.FillRound(g, fill, r, h / 2f);
                 if (!on) Theme.StrokeRound(g, Color.FromArgb(hover ? 120 : 70, Theme.BodyText), 1f, r, h / 2f);
                 var ink = on ? (Theme.Accent.GetBrightness() > 0.55f ? Color.FromArgb(24, 22, 20) : Color.White) : Theme.BodyText;
-                using (var b = new SolidBrush(ink)) Theme.Str(g, labels[i], font, b, r, Theme.Center);
+                using (var b = Theme.Solid580(ink)) Theme.Str(g, labels[i], font, b, r, Theme.Center);
             }
             _tabRects = rects;
         }
@@ -644,7 +644,7 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float h = w / 2f, d = (rad - h) * 2f;
-            using (var pen = new Pen(c, w))
+            using (var pen = Theme.Pen580(c, w))
             {
                 g.DrawArc(pen, r.X + h, r.Y + h, d, d, 180, 90);
                 g.DrawArc(pen, r.Right - h - d, r.Y + h, d, d, 270, 90);
@@ -653,7 +653,7 @@ namespace Mischpult.UI
             }
             g.SmoothingMode = SmoothingMode.None;
             // gerade Seiten: Striche gleichmaessig verteilt, an beiden Enden gleich viel Abstand
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 Action<float, float, bool, float> side = (start, len, vertical, fixedPos) =>
                 {

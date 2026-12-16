@@ -73,15 +73,15 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Theme.FillRound(g, Color.FromArgb(0x0b, 0x0c, 0x0f), r, Theme.F(5));
             Theme.StrokeRound(g, Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(1), r, Theme.F(5));
-            using (var b = new SolidBrush(Color.FromArgb(0xb8, 0xbe, 0xc7)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xb8, 0xbe, 0xc7)))
                 Theme.Str(g, "OSZILLOSKOP", Theme.Fit(g, "OSZILLOSKOP", r.Width - Theme.F(16), 9f, 7f), b, new RectangleF(r.X + Theme.F(8), r.Y + Theme.F(4), r.Width - Theme.F(16), Theme.F(14)), Theme.Left);
             g.SmoothingMode = SmoothingMode.None;
-            using (var pen = new Pen(Color.FromArgb(0x1c, 0x1f, 0x25), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(0x1c, 0x1f, 0x25), 1f))
             {
                 for (int i = 1; i < 8; i++) { float x = (float)Math.Round(_plot.X + _plot.Width * i / 8f) + 0.5f; g.DrawLine(pen, x, _plot.Y, x, _plot.Bottom); }
                 for (int i = 1; i < 4; i++) { float y = (float)Math.Round(_plot.Y + _plot.Height * i / 4f) + 0.5f; g.DrawLine(pen, _plot.X, y, _plot.Right, y); }
             }
-            using (var pen = new Pen(Color.FromArgb(0x2c, 0x31, 0x39), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(0x2c, 0x31, 0x39), 1f))
             {
                 float y = (float)Math.Round(_plot.Y + _plot.Height / 2f) + 0.5f;
                 g.DrawLine(pen, _plot.X, y, _plot.Right, y);
@@ -154,7 +154,7 @@ namespace Mischpult.UI
             if (r.Width < 30 || r.Height < 30) return;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var b = new SolidBrush(Color.FromArgb(0x0b, 0x0c, 0x0f))) Theme.FillRound(g, b, RectangleF.Inflate(r, -Theme.F(1), -Theme.F(1)), Theme.F(4));
+            using (var b = Theme.Solid580(Color.FromArgb(0x0b, 0x0c, 0x0f))) Theme.FillRound(g, b, RectangleF.Inflate(r, -Theme.F(1), -Theme.F(1)), Theme.F(4));
             if (ArtStyle == 1) DrawRecord(g);
             else if (ArtStyle == 2) DrawTape(g);
             else if (ArtStyle == 3) DrawCassette(g);   // 3.4
@@ -162,24 +162,24 @@ namespace Mischpult.UI
             else
             {
                 Theme.FillRound(g, Color.FromArgb(0x16, 0x18, 0x1c), _art, Theme.F(4));
-                using (var b = new SolidBrush(Color.FromArgb(0x4a, 0x50, 0x5a)))
+                using (var b = Theme.Solid580(Color.FromArgb(0x4a, 0x50, 0x5a)))
                     Theme.Str(g, "♪", Theme.Ui(Math.Max(10f, _art.Height / Theme.S * 0.45f)), b, _art, Theme.Center);
             }
             bool none = string.IsNullOrEmpty(_title);
-            using (var cap = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+            using (var cap = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
                 Theme.Str(g, (none ? "JETZT LÄUFT" : (_playing ? "▶  " : "❚❚  ") + (_app ?? "JETZT LÄUFT").ToUpperInvariant()), Theme.Ui(7.5f, FontStyle.Bold), cap,
                     new RectangleF(_text.X, _text.Y, _text.Width, Theme.F(12)), Theme.Left);
             using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisWord, LineAlignment = StringAlignment.Near })
             {
                 var tr = new RectangleF(_text.X, _text.Y + Theme.F(15), _text.Width, _text.Height - Theme.F(15));
                 if (none)
-                    using (var b = new SolidBrush(Color.FromArgb(0x5a, 0x62, 0x6e))) Theme.Str(g, "Nichts läuft", Theme.Ui(10f), b, tr, sf);
+                    using (var b = Theme.Solid580(Color.FromArgb(0x5a, 0x62, 0x6e))) Theme.Str(g, "Nichts läuft", Theme.Ui(10f), b, tr, sf);
                 else
                 {
-                    using (var b = new SolidBrush(Color.FromArgb(0xf2, 0xf4, 0xf6)))
+                    using (var b = Theme.Solid580(Color.FromArgb(0xf2, 0xf4, 0xf6)))
                         Theme.Str(g, _title, Theme.Ui(10.5f, FontStyle.Bold), b, new RectangleF(tr.X, tr.Y, tr.Width, Math.Min(tr.Height * 0.62f, Theme.F(34))), sf);
                     if (!string.IsNullOrEmpty(_artist))
-                        using (var b = new SolidBrush(Color.FromArgb(0xa8, 0xb0, 0xbb)))
+                        using (var b = Theme.Solid580(Color.FromArgb(0xa8, 0xb0, 0xbb)))
                             Theme.Str(g, _artist, Theme.Ui(9f), b, new RectangleF(tr.X, tr.Y + Math.Min(tr.Height * 0.62f, Theme.F(34)), tr.Width, Theme.F(26)), sf);
                 }
             }

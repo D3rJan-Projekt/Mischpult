@@ -115,13 +115,13 @@ namespace Mischpult.UI
                 Theme.FillRound(g, now ? Theme.Accent : done ? Color.FromArgb(160, Theme.Accent) : Color.FromArgb(50, Theme.Text), r, r.Height / 2f);
                 dx = r.Right + Theme.F(7);
             }
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, (_first && _page == 0 ? "Willkommen beim Mischpult · " : "") + "Schritt " + (_page + 1) + " von " + _steps.Count, Theme.Ui(11f), b, dx + Theme.F(8), Theme.F(22));
 
             // Titel und Text
-            using (var b = new SolidBrush(Theme.Text))
+            using (var b = Theme.Solid580(Theme.Text))
                 Theme.Str(g, Cur.Title, Theme.UiSemi(24f), b, new RectangleF(M, Theme.F(52), w - 2 * M, Theme.F(40)), OneLine);
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, Cur.Text, Theme.Ui(12.5f), b, new RectangleF(M, Theme.F(98), w - 2 * M, Theme.F(64)), Wrapped);
 
             // Karten
@@ -152,8 +152,8 @@ namespace Mischpult.UI
             string hint = Cur.Hints != null && i < Cur.Hints.Length ? Cur.Hints[i] : null;
             var tf = Theme.UiSemi(14f);
             bool small = r.Height <= Theme.Px(60);
-            using (var b = new SolidBrush(Theme.Text))
-            using (var hb = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.Text))
+            using (var hb = Theme.Solid580(Theme.TextDim))
             {
                 if (small)
                 {
@@ -181,7 +181,7 @@ namespace Mischpult.UI
             Theme.StrokeRound(g, Theme.LedGreen, Theme.F(3), c, d / 2f);
             using (var p = new Pen(Theme.LedGreen, Theme.F(7)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
                 g.DrawLines(p, new[] { new PointF(c.X + d * 0.28f, c.Y + d * 0.52f), new PointF(c.X + d * 0.44f, c.Y + d * 0.68f), new PointF(c.X + d * 0.73f, c.Y + d * 0.35f) });
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "made by " + Program.Author, Theme.Ui(11f), b, new RectangleF(0, c.Bottom + Theme.F(18), w, Theme.F(20)), Theme.Center);
         }
 
@@ -191,7 +191,7 @@ namespace Mischpult.UI
             if (kind == 2) Theme.FillRound(g, hover ? Theme.PrimaryHover : Theme.Primary, r, rad);
             else if (kind == 1) { Theme.FillRound(g, hover ? Theme.ButtonHover : Theme.Button, r, rad); }
             else if (hover) Theme.FillRound(g, Color.FromArgb(20, Theme.Text), r, rad);
-            using (var b = new SolidBrush(kind == 2 ? Color.White : kind == 1 ? Theme.ButtonText : Theme.TextDim))
+            using (var b = Theme.Solid580(kind == 2 ? Color.White : kind == 1 ? Theme.ButtonText : Theme.TextDim))
                 Theme.Str(g, text, Theme.UiSemi(13f), b, r, Theme.Center);
         }
 

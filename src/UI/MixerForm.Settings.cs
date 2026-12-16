@@ -97,6 +97,7 @@ namespace Mischpult.UI
                 () => !_settings.SmartFxOff, v => SetSmartFx(v)).Enabled = () => !_settings.GameModeOff && !_settings.GameFxOff;
             p.Choice("Bilder pro Sekunde beim Spielen", () => _settings.GameFps == 0 ? "Wie sonst (Standard)." : "Höchstens " + _settings.GameFps + ", solange ein Spiel im Vordergrund ist.",
                 GameFpsNames, () => Math.Max(0, Array.IndexOf(MixerSettings.GameFpsValues, _settings.GameFps)), i => SetGameFps(i)).Enabled = () => !_settings.GameModeOff;
+            AddPerf580(p);   // 5.8: sparsamer zeichnen
             p.Section("Mischpult");
             p.Info("Mischpult " + Program.Version + " · made by " + Program.Author, () => "App-Audio-Mixer für Windows 10/11");
             AddWizardSettings(p);   // 2.18

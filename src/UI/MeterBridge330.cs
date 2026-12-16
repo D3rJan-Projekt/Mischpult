@@ -54,7 +54,7 @@ namespace Mischpult.UI
             {
                 g.DrawLine(pen, minX, y, maxX, y);
                 float a = Theme.F(4);
-                using (var ab = new SolidBrush(amber))
+                using (var ab = Theme.Solid580(amber))
                     foreach (var c in to)
                     {
                         float x = c.Win.X + c.Win.Width / 2f;
@@ -62,8 +62,8 @@ namespace Mischpult.UI
                     }
             }
             float d = Theme.F(7);
-            using (var b = new SolidBrush(amber)) g.FillEllipse(b, fx - d / 2f, y - d / 2f, d, d);
-            using (var b = new SolidBrush(Theme.Alpha(amber, 70))) g.FillEllipse(b, fx - d, y - d, d * 2, d * 2);
+            using (var b = Theme.Solid580(amber)) g.FillEllipse(b, fx - d / 2f, y - d / 2f, d, d);
+            using (var b = Theme.Solid580(Theme.Alpha(amber, 70))) g.FillEllipse(b, fx - d, y - d, d * 2, d * 2);
             string label = DuckDb < -0.5f ? "DUCK " + DuckDb.ToString("0", System.Globalization.CultureInfo.InvariantCulture).Replace("-", "−") + " dB" : "DUCK";
             var font = Theme.Ui(7f, FontStyle.Bold);
             float tw = Theme.TextWidth(g, label, font) + Theme.F(8);
@@ -75,7 +75,7 @@ namespace Mischpult.UI
             if (lr.Y < 0) lr.Y = 0;
             {
                 Theme.FillRound(g, Color.FromArgb(200, 0x10, 0x11, 0x14), lr, Theme.F(3));
-                using (var b = new SolidBrush(amber)) Theme.Str(g, label, font, b, lr, Theme.Center);
+                using (var b = Theme.Solid580(amber)) Theme.Str(g, label, font, b, lr, Theme.Center);
             }
             g.SmoothingMode = sm;
         }

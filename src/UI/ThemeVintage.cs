@@ -64,7 +64,7 @@ namespace Mischpult.UI
             using (var b = new LinearGradientBrush(outer, hover ? C(0x5a3a26) : C(0x4a2e1d), C(0x150b06), 70f))
                 g.FillEllipse(b, outer);
             // Riffelung am Rand
-            using (var pen = new Pen(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, F(0.7f))))
+            using (var pen = Theme.Pen580(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, F(0.7f))))
                 for (int i = 0; i < 24; i++)
                 {
                     double a = i * Math.PI * 2 / 24;
@@ -77,9 +77,9 @@ namespace Mischpult.UI
             var inner = new RectangleF(c.X - ir, c.Y - ir, ir * 2, ir * 2);
             using (var b = new LinearGradientBrush(inner, hover ? C(0x6a4630) : C(0x5a3a26), C(0x1c0f08), 95f))
                 g.FillEllipse(b, inner);
-            using (var b = new SolidBrush(Color.FromArgb(70, 255, 240, 220)))
+            using (var b = Theme.Solid580(Color.FromArgb(70, 255, 240, 220)))
                 g.FillEllipse(b, c.X - ir * 0.62f, c.Y - ir * 0.82f, ir * 0.9f, ir * 0.55f);
-            using (var pen = new Pen(Color.FromArgb(0x0c, 0x06, 0x03), F(1))) g.DrawEllipse(pen, outer);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x0c, 0x06, 0x03), F(1))) g.DrawEllipse(pen, outer);
             using (var pen = new Pen(C(0xf1e3c4), F(1.8f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 g.DrawLine(pen, c.X + ca * radius * 0.28f, c.Y + sa * radius * 0.28f, c.X + ca * radius * 0.86f, c.Y + sa * radius * 0.86f);
         }
@@ -157,7 +157,7 @@ namespace Mischpult.UI
             using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Lighten(c, 0.25f), Darken(c, 0.15f), LinearGradientMode.Vertical))
                 FillRound(g, b, r, F(1.5f));
             StrokeRound(g, Darken(c, 0.5f), Math.Max(1f, F(0.7f)), r, F(1.5f));
-            using (var pen = new Pen(Color.FromArgb(110, 255, 255, 255), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(110, 255, 255, 255), 1f))
                 g.DrawLine(pen, r.X + F(2), r.Y + 1, r.Right - F(2), r.Y + 1);
             g.SmoothingMode = sm;
         }
@@ -170,8 +170,8 @@ namespace Mischpult.UI
             float r = knobRadius * 0.42f;
             var rect = new RectangleF(c.X - r, c.Y - r, r * 2, r * 2);
             using (var b = new LinearGradientBrush(rect, Lighten(col, 0.3f), Darken(col, 0.25f), 70f)) g.FillEllipse(b, rect);
-            using (var pen = new Pen(Darken(col, 0.55f), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, rect);
-            using (var b = new SolidBrush(Color.FromArgb(90, 255, 255, 255))) g.FillEllipse(b, c.X - r * 0.55f, c.Y - r * 0.7f, r * 0.8f, r * 0.5f);
+            using (var pen = Theme.Pen580(Darken(col, 0.55f), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, rect);
+            using (var b = Theme.Solid580(Color.FromArgb(90, 255, 255, 255))) g.FillEllipse(b, c.X - r * 0.55f, c.Y - r * 0.7f, r * 0.8f, r * 0.5f);
             g.SmoothingMode = sm;
         }
     }

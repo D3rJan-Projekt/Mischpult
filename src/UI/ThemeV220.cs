@@ -126,12 +126,12 @@ namespace Mischpult.UI
             switch (style)
             {
                 case 1:   // Leder: dunkel, gepolstert, mit Ziernaht
-                    using (var b = new SolidBrush(Color.FromArgb(0x24, 0x1d, 0x1a))) g.FillRectangle(b, r);
+                    using (var b = Theme.Solid580(Color.FromArgb(0x24, 0x1d, 0x1a))) g.FillRectangle(b, r);
                     _leatherBrush.ResetTransform();
                     g.FillRectangle(_leatherBrush, r);
                     break;
                 case 2:   // Holz
-                    using (var b = new SolidBrush(Color.FromArgb(0x5a, 0x34, 0x1c))) g.FillRectangle(b, r);
+                    using (var b = Theme.Solid580(Color.FromArgb(0x5a, 0x34, 0x1c))) g.FillRectangle(b, r);
                     var st = g.Save();
                     g.TranslateTransform(r.X, r.Bottom);
                     g.RotateTransform(-90);
@@ -139,12 +139,12 @@ namespace Mischpult.UI
                     g.Restore(st);
                     break;
                 case 3:   // Gummi: matt schwarz mit feinen Rillen
-                    using (var b = new SolidBrush(Color.FromArgb(0x16, 0x17, 0x19))) g.FillRectangle(b, r);
-                    using (var p = new Pen(Color.FromArgb(40, 255, 255, 255), 1f))
+                    using (var b = Theme.Solid580(Color.FromArgb(0x16, 0x17, 0x19))) g.FillRectangle(b, r);
+                    using (var p = Theme.Pen580(Color.FromArgb(40, 255, 255, 255), 1f))
                         for (float y = r.Y + F(5); y < r.Bottom - F(3); y += F(4)) g.DrawLine(p, r.X, y, r.Right, y);
                     break;
                 default:  // Alu
-                    using (var b = new SolidBrush(Color.FromArgb(0x8a, 0x8f, 0x97))) g.FillRectangle(b, r);
+                    using (var b = Theme.Solid580(Color.FromArgb(0x8a, 0x8f, 0x97))) g.FillRectangle(b, r);
                     FillBrushed(g, r);
                     break;
             }
@@ -164,7 +164,7 @@ namespace Mischpult.UI
                     g.DrawLine(p, r.X, r.Y + F(4), r.Right, r.Y + F(4));
                     g.DrawLine(p, r.X, r.Bottom - F(5), r.Right, r.Bottom - F(5));
                 }
-            using (var p = new Pen(Color.FromArgb(160, 0, 0, 0), 1f)) g.DrawLine(p, r.X, r.Y, r.Right, r.Y);   // Fuge zum Pult
+            using (var p = Theme.Pen580(Color.FromArgb(160, 0, 0, 0), 1f)) g.DrawLine(p, r.X, r.Y, r.Right, r.Y);   // Fuge zum Pult
             g.SmoothingMode = sm;
         }
     }

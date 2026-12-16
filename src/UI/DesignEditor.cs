@@ -83,16 +83,16 @@ namespace Mischpult.UI
             Theme.Setup(g);
             g.Clear(Theme.MenuBg);
             int x0 = Theme.Px(24);
-            using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, "Eigene Farben", Theme.UiSemi(20f), b, x0, Theme.F(16));
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, "Eigene Farben", Theme.UiSemi(20f), b, x0, Theme.F(16));
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Klick auf eine Farbe ändert sie sofort am ganzen Pult. ↺ = wieder wie im Design. Die Kanalfarben bleiben.", Theme.Ui(11.5f), b,
                     new RectangleF(x0, Theme.F(52), ClientSize.Width - 2 * x0, Theme.F(24)));
             for (int i = 0; i < Theme.CustomSlots.Length; i++)
             {
                 string slot = Theme.CustomSlots[i];
                 bool own = IsCustom?.Invoke(slot) ?? false;
-                using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, Theme.CustomSlotNames[i], Theme.UiSemi(12.5f), b, x0, _sw[i].Y + Theme.F(2));
-                using (var b = new SolidBrush(own ? Theme.Accent : Theme.TextFaint)) Theme.Str(g, own ? "eigene Farbe" : "wie im Design", Theme.Ui(10f), b, x0, _sw[i].Y + Theme.F(18));
+                using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, Theme.CustomSlotNames[i], Theme.UiSemi(12.5f), b, x0, _sw[i].Y + Theme.F(2));
+                using (var b = Theme.Solid580(own ? Theme.Accent : Theme.TextFaint)) Theme.Str(g, own ? "eigene Farbe" : "wie im Design", Theme.Ui(10f), b, x0, _sw[i].Y + Theme.F(18));
                 var cur = Current(slot);
                 Theme.FillRound(g, cur, _sw[i], Theme.F(5));
                 Theme.StrokeRound(g, _hover == "sw" + i ? Theme.Text : Color.FromArgb(120, Theme.Text), 1f, _sw[i], Theme.F(5));
@@ -111,7 +111,7 @@ namespace Mischpult.UI
             double k1 = Theme.Contrast(Theme.Text, Theme.PanelBottom), k2 = Theme.Contrast(Theme.Text, Theme.MenuBg);
             string warn = k1 < 4.5 ? "Achtung: Schrift auf den Zügen schwer lesbar (Kontrast " + k1.ToString("0.0") + " – gut ist ab 4,5)."
                         : k2 < 4.5 ? "Achtung: Schrift in Menüs schwer lesbar (Kontrast " + k2.ToString("0.0") + ")." : "Lesbarkeit: gut (Kontrast " + Math.Min(k1, k2).ToString("0.0") + ").";
-            using (var b = new SolidBrush(k1 < 4.5 || k2 < 4.5 ? Color.FromArgb(0xff, 0x8a, 0x5c) : Theme.TextDim))
+            using (var b = Theme.Solid580(k1 < 4.5 || k2 < 4.5 ? Color.FromArgb(0xff, 0x8a, 0x5c) : Theme.TextDim))
                 Theme.Str(g, warn, Theme.Ui(11f), b, x0, _save.Y - Theme.F(30));
             DrawBtn(g, _save, "Speichern als …", _hover == "save", false);
             DrawBtn(g, _load, "Eigene Designs ▾", _hover == "load", false);
@@ -122,7 +122,7 @@ namespace Mischpult.UI
         private static void DrawBtn(Graphics g, Rectangle r, string text, bool hover, bool primary, bool disabled = false)
         {
             Theme.FillRound(g, primary ? (hover ? Theme.PrimaryHover : Theme.Primary) : (hover && !disabled ? Theme.ButtonHover : Theme.Button), r, Theme.F(5));
-            using (var b = new SolidBrush(disabled ? Color.FromArgb(90, Theme.ButtonText) : primary ? Color.White : Theme.ButtonText))
+            using (var b = Theme.Solid580(disabled ? Color.FromArgb(90, Theme.ButtonText) : primary ? Color.White : Theme.ButtonText))
                 Theme.Str(g, text, Theme.UiSemi(11.5f), b, r, Theme.Center);
         }
 

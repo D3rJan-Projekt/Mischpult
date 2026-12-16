@@ -153,7 +153,7 @@ namespace Mischpult.UI
         {
             var g = e.Graphics;
             if (_bg != null) g.DrawImageUnscaled(_bg, 0, 0);
-            else using (var b = new LinearGradientBrush(ClientRectangle, Color.FromArgb(0x10, 0x14, 0x22), Color.FromArgb(0x04, 0x05, 0x0a), LinearGradientMode.Vertical)) g.FillRectangle(b, ClientRectangle);
+            else using (var b = Theme.Grad580(ClientRectangle, Color.FromArgb(0x10, 0x14, 0x22), Color.FromArgb(0x04, 0x05, 0x0a), LinearGradientMode.Vertical)) g.FillRectangle(b, ClientRectangle);
             var area = new RectangleF(ClientSize.Width * 0.06f, ClientSize.Height * 0.68f, ClientSize.Width * 0.88f, ClientSize.Height * 0.22f);
             _barsArea = Rectangle.Inflate(Rectangle.Ceiling(area), 4, 30);
             DrawMusic(g, area, _lvl, _pk, _style, Clock.Elapsed.TotalSeconds);
@@ -174,22 +174,22 @@ namespace Mischpult.UI
                 var r = new RectangleF(x, area.Bottom - h, w, h);
                 if (style == 1)
                 {
-                    using (var b = new SolidBrush(Color.FromArgb(220, c))) g.FillRectangle(b, r);
+                    using (var b = Theme.Solid580(Color.FromArgb(220, c))) g.FillRectangle(b, r);
                     int rows = (int)(h / 9);
                     for (int k = 0; k < rows; k++)
                         for (int m = 0; m < Math.Max(1, (int)(w / 8)); m++)
                             if (((i * 31 + k * 7 + m * 13) % 10) < 3 + (int)(6 * v))
-                                using (var b = new SolidBrush(Color.FromArgb(200, 0xff, 0xd6, 0x7a))) g.FillRectangle(b, x + 3 + m * 8, r.Y + 4 + k * 9, 3, 4);
+                                using (var b = Theme.Solid580(Color.FromArgb(200, 0xff, 0xd6, 0x7a))) g.FillRectangle(b, x + 3 + m * 8, r.Y + 4 + k * 9, 3, 4);
                 }
                 else
                 {
-                    using (var b = new SolidBrush(Color.FromArgb(40, c))) g.FillRectangle(b, RectangleF.Inflate(r, 3, 3));
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Theme.Lighten(c, 0.35f), Color.FromArgb(200, c), LinearGradientMode.Vertical)) g.FillRectangle(b, r);
+                    using (var b = Theme.Solid580(Color.FromArgb(40, c))) g.FillRectangle(b, RectangleF.Inflate(r, 3, 3));
+                    using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Theme.Lighten(c, 0.35f), Color.FromArgb(200, c), LinearGradientMode.Vertical)) g.FillRectangle(b, r);
                     // Spiegelung
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, area.Bottom, r.Width, h * 0.4f + 1), Color.FromArgb(70, c), Color.FromArgb(0, c), LinearGradientMode.Vertical))
+                    using (var b = Theme.Grad580(new RectangleF(r.X, area.Bottom, r.Width, h * 0.4f + 1), Color.FromArgb(70, c), Color.FromArgb(0, c), LinearGradientMode.Vertical))
                         g.FillRectangle(b, r.X, area.Bottom + 2, r.Width, h * 0.4f);
                     if (pk != null && i < pk.Length && pk[i] > v + 0.01f)
-                        using (var b = new SolidBrush(Color.FromArgb(220, Theme.Lighten(c, 0.5f)))) g.FillRectangle(b, x, area.Bottom - area.Height * Math.Min(1f, pk[i]) - 3, w, 3);
+                        using (var b = Theme.Solid580(Color.FromArgb(220, Theme.Lighten(c, 0.5f)))) g.FillRectangle(b, x, area.Bottom - area.Height * Math.Min(1f, pk[i]) - 3, w, 3);
                 }
             }
         }

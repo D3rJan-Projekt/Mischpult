@@ -26,7 +26,7 @@ namespace Mischpult.UI
             Theme.DrawBarButton(g, _duckBtn, _hover == "duck");
             var r = new RectangleF(_duckBtn.X + Theme.F(24), _duckBtn.Y, _duckBtn.Width - Theme.F(27), _duckBtn.Height);
             var f = Theme.UiSemi(DuckText.Length > 12 ? 7.5f : 8.5f);
-            using (var b = new SolidBrush(DuckActive ? Theme.SoloAmber : Theme.Text))
+            using (var b = Theme.Solid580(DuckActive ? Theme.SoloAmber : Theme.Text))
                 Theme.Str(g, DuckText, f, b, r, Theme.Center);
         }
 
@@ -40,15 +40,15 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             // Akku-Zeichen: Rahmen, Pol, Fuellung nach Ladestand
             float w = Theme.F(15), h = Theme.F(8), x = r.X + Theme.F(6), y = r.Y + (r.Height - h) / 2f;
-            using (var pen = new Pen(c, Math.Max(1f, Theme.F(1.1f)))) g.DrawRectangle(pen, x, y, w, h);
-            using (var b = new SolidBrush(c))
+            using (var pen = Theme.Pen580(c, Math.Max(1f, Theme.F(1.1f)))) g.DrawRectangle(pen, x, y, w, h);
+            using (var b = Theme.Solid580(c))
             {
                 g.FillRectangle(b, x + w, y + h * 0.3f, Theme.F(1.6f), h * 0.4f);
                 float fill = Math.Max(0f, Math.Min(1f, BatteryPct / 100f));
                 if (BatteryPct >= 0) g.FillRectangle(b, x + Theme.F(1.5f), y + Theme.F(1.5f), (w - Theme.F(3)) * fill, h - Theme.F(3));
             }
             g.SmoothingMode = sm;
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 Theme.Str(g, BatteryText, Theme.Mono(11f), b, new RectangleF(x + w + Theme.F(4), r.Y, r.Right - (x + w + Theme.F(6)), r.Height), Theme.Center);
         }
     }

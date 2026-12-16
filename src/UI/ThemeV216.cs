@@ -141,8 +141,8 @@ namespace Mischpult.UI
                 };
                 g.FillEllipse(b, inner);
             }
-            using (var pen = new Pen(Color.FromArgb(170, 0x2a, 0x1c, 0x06), F(1))) g.DrawEllipse(pen, outer);
-            using (var pen = new Pen(Color.FromArgb(90, 0x4a, 0x32, 0x09), F(0.8f))) g.DrawEllipse(pen, inner);
+            using (var pen = Theme.Pen580(Color.FromArgb(170, 0x2a, 0x1c, 0x06), F(1))) g.DrawEllipse(pen, outer);
+            using (var pen = Theme.Pen580(Color.FromArgb(90, 0x4a, 0x32, 0x09), F(0.8f))) g.DrawEllipse(pen, inner);
             using (var pen = new Pen(C(0x1a, 0x12, 0x05), F(1.8f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 g.DrawLine(pen, c.X + ca * ir * 0.2f, c.Y + sa * ir * 0.2f, c.X + ca * radius * 0.92f, c.Y + sa * radius * 0.92f);
         }

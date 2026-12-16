@@ -64,7 +64,7 @@ namespace Mischpult.UI
             Color bg = Dimmed ? Theme.Darken(col, 0.45f) : col;
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, Title, Theme.FitPlate(g, Title, NameFitWidth(nr), 12.5f, 7.5f), b, NameTextRect(nr), Theme.Center);
 
             // Effekt (Klick: Auswahl aus der Bibliothek von ZGDeck)
@@ -73,7 +73,7 @@ namespace Mischpult.UI
             Theme.Label(g, "EFFEKT", new RectangleF(ir.X, ir.Y + Theme.F(3), ir.Width, Theme.F(13)), Theme.Center, Theme.TextFaint, 8f);
             string fx = !_zg.Connected ? "ZGDeck aus" : !_zg.Device ? "ZG01 fehlt" : !string.IsNullOrEmpty(_zg.Fx) ? _zg.Fx : AnyFx ? "eigene Einstellung" : "keiner";
             Color fc = !live ? Theme.WarnText : !string.IsNullOrEmpty(_zg.Fx) ? Theme.Text : Theme.TextDim;
-            using (var b = new SolidBrush(fc))
+            using (var b = Theme.Solid580(fc))
             using (var sf = new StringFormat(Theme.Center) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 Theme.Str(g, fx + " ▾", Theme.Fit(g, fx + " ▾", ir.Width - Theme.F(8), 11f, 7.5f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(18), ir.Width - Theme.F(6), Theme.F(22)), sf);
 
@@ -92,7 +92,7 @@ namespace Mischpult.UI
                 string z = "scn" + i.ToString(CultureInfo.InvariantCulture);
                 Theme.DrawKey(g, _scn[i], slot, active, col, HoverZone == z, false);
                 if (!filled && !active)   // leer: abgedunkelt
-                    using (var b = new SolidBrush(Color.FromArgb(150, Theme.Text.GetBrightness() > 0.5f ? Color.Black : Color.White)))
+                    using (var b = Theme.Solid580(Color.FromArgb(150, Theme.Text.GetBrightness() > 0.5f ? Color.Black : Color.White)))
                         g.FillRectangle(b, RectangleF.Inflate(_scn[i], -Theme.F(1), -Theme.F(1)));
             }
 

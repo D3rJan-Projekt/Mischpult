@@ -95,7 +95,7 @@ namespace Mischpult.UI
             var r = new RectangleF(cap.X + (cap.Width - s) / 2f, cap.Y + (cap.Height - s) / 2f, s, s);
             var sm = g.SmoothingMode;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            using (var b = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillEllipse(b, RectangleF.Inflate(r, Theme.F(1.5f), Theme.F(1.5f)));
+            using (var b = Theme.Solid580(Color.FromArgb(150, 0, 0, 0))) g.FillEllipse(b, RectangleF.Inflate(r, Theme.F(1.5f), Theme.F(1.5f)));
             var im = g.InterpolationMode;
             g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             g.DrawImage(img, r);

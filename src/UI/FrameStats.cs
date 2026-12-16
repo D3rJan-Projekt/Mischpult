@@ -53,7 +53,8 @@ namespace Mischpult.UI
 
         private static double Ms(long ticks) => ticks * 1000.0 / Stopwatch.Frequency;
 
-        public static void AddPaint(long ticks) { if (ticks > 0) { _paint += ticks; _curPaint += ticks; } }
+        /// <summary>part (5.8): wer gezeichnet hat – fuer „Wo die Zeit hingeht“ (Perf580.Strips, Bridge, Top, Side).</summary>
+        public static void AddPaint(long ticks, int part = 0) { if (ticks > 0) { _paint += ticks; _curPaint += ticks; Perf580.AddPaint(part, ticks); } }
 
         /// <summary>3.0.2: ein neues Bild beginnt (vor dem Takt) – das vorige ist damit fertig.</summary>
         public static void BeginFrame()
@@ -127,6 +128,7 @@ namespace Mischpult.UI
             _ivSum = _ivSq = _ivMax = _workSum = _workMax = 0; _ivMin = double.MaxValue;
             _data = _dataFrames = 0; _gapMax = 0;
             WindowSeq++;
+            Perf580.Roll();   // 5.8
         }
 
         /// <summary>z. B. "1,4 ms pro Bild (Takt 0,5 · Zeichnen 0,9)".</summary>

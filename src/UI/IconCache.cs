@@ -125,7 +125,7 @@ namespace Mischpult.UI
                 Theme.FillVertical(g, r, Theme.Lighten(col, 0.1f), Theme.Darken(col, 0.25f), _size * 0.28f);
                 string letter = string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant();
                 using (var f = new Font(Theme.UiSemi(10).FontFamily, _size * 0.55f, FontStyle.Bold, GraphicsUnit.Pixel))
-                using (var b = new SolidBrush(Theme.TextOn(col)))
+                using (var b = Theme.Solid580(Theme.TextOn(col)))
                     g.DrawString(letter, f, b, new RectangleF(0, 0.5f, _size, _size), Theme.Center);
             }
             return bmp;
@@ -140,7 +140,7 @@ namespace Mischpult.UI
                 float s = _size;
                 var r = new RectangleF(0.5f, 0.5f, s - 1, s - 1);
                 Theme.FillVertical(g, r, Color.FromArgb(0x5b, 0x63, 0x6e), Color.FromArgb(0x33, 0x38, 0x40), s * 0.28f);
-                using (var b = new SolidBrush(Color.FromArgb(0xee, 0xf0, 0xf3)))
+                using (var b = Theme.Solid580(Color.FromArgb(0xee, 0xf0, 0xf3)))
                 {
                     g.FillPolygon(b, new[]
                     {

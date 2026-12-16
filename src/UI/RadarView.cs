@@ -85,8 +85,8 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var box = new RectangleF(_c.X - _r, _c.Y - _r, _r * 2, _r * 2);
-            using (var b = new SolidBrush(Color.FromArgb(0x07, 0x09, 0x0b))) g.FillEllipse(b, box);
-            using (var pen = new Pen(Color.FromArgb(0x30, 0x34, 0x3a), Math.Max(1f, Theme.F(1)))) g.DrawEllipse(pen, box);
+            using (var b = Theme.Solid580(Color.FromArgb(0x07, 0x09, 0x0b))) g.FillEllipse(b, box);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x30, 0x34, 0x3a), Math.Max(1f, Theme.F(1)))) g.DrawEllipse(pen, box);
             g.SmoothingMode = sm;
         }
 
@@ -97,7 +97,7 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var box = new RectangleF(_c.X - _r, _c.Y - _r, _r * 2, _r * 2);
-            using (var b = new SolidBrush(Color.FromArgb(0x07, 0x09, 0x0b))) g.FillEllipse(b, box);
+            using (var b = Theme.Solid580(Color.FromArgb(0x07, 0x09, 0x0b))) g.FillEllipse(b, box);
             float tg = Target;
             float inner = _r * 0.30f;
             // Stuecke (der Zeiger loescht vor sich: die naechsten 6 Stuecke bleiben dunkel)
@@ -112,7 +112,7 @@ namespace Mischpult.UI
                 float rr = inner + (_r - inner) * f;
                 var col = ColorOf(v, tg);
                 int alpha = 120 + (int)(110 * (1f - age / (float)Slots));
-                using (var b = new SolidBrush(Color.FromArgb(alpha, col)))
+                using (var b = Theme.Solid580(Color.FromArgb(alpha, col)))
                     g.FillPie(b, _c.X - rr, _c.Y - rr, rr * 2, rr * 2, -90f + i * 360f / Slots, 360f / Slots + 0.4f);
             }
             // Ringe: Ziel (gruen), -10 LU, +6 LU
@@ -121,25 +121,25 @@ namespace Mischpult.UI
             DrawRing(g, inner + (_r - inner) * Frac(tg + 6f, tg), Color.FromArgb(70, 0xff, 0x6a, 0x5a), 0.8f);
             // Zeiger
             double ang = (_t / Turn * 360.0 - 90.0) * Math.PI / 180.0;
-            using (var pen = new Pen(Color.FromArgb(150, 0xd8, 0xf0, 0xff), Math.Max(1f, Theme.F(1.2f))))
+            using (var pen = Theme.Pen580(Color.FromArgb(150, 0xd8, 0xf0, 0xff), Math.Max(1f, Theme.F(1.2f))))
                 g.DrawLine(pen, _c.X + (float)Math.Cos(ang) * inner, _c.Y + (float)Math.Sin(ang) * inner, _c.X + (float)Math.Cos(ang) * _r, _c.Y + (float)Math.Sin(ang) * _r);
             // Mitte: Momentan-Lautheit
             var hub = new RectangleF(_c.X - inner, _c.Y - inner, inner * 2, inner * 2);
-            using (var b = new SolidBrush(Color.FromArgb(0x10, 0x13, 0x17))) g.FillEllipse(b, hub);
+            using (var b = Theme.Solid580(Color.FromArgb(0x10, 0x13, 0x17))) g.FillEllipse(b, hub);
             float m = Momentary;
             string t = float.IsNaN(m) || m < -70f ? "–" : (m - tg >= 0 ? "+" : "−") + Math.Abs(m - tg).ToString("0");
             Color tc = float.IsNaN(m) || m < -70f ? Theme.TextFaint : ColorOf(m, tg);
             var font = Theme.Ui(Math.Max(7f, inner / Theme.S * 0.62f), FontStyle.Bold);
-            using (var b = new SolidBrush(tc)) Theme.Str(g, t, font, b, new RectangleF(hub.X - Theme.F(4), hub.Y - Theme.F(1), hub.Width + Theme.F(8), hub.Height * 0.75f), Theme.Center);
+            using (var b = Theme.Solid580(tc)) Theme.Str(g, t, font, b, new RectangleF(hub.X - Theme.F(4), hub.Y - Theme.F(1), hub.Width + Theme.F(8), hub.Height * 0.75f), Theme.Center);
             var small = Theme.Ui(Math.Max(6f, inner / Theme.S * 0.28f), FontStyle.Bold);
-            using (var b = new SolidBrush(Theme.TextFaint)) Theme.Str(g, "LU", small, b, new RectangleF(hub.X, hub.Y + hub.Height * 0.55f, hub.Width, hub.Height * 0.4f), Theme.Center);
-            using (var pen = new Pen(Color.FromArgb(0x30, 0x34, 0x3a), Math.Max(1f, Theme.F(1)))) g.DrawEllipse(pen, box);
+            using (var b = Theme.Solid580(Theme.TextFaint)) Theme.Str(g, "LU", small, b, new RectangleF(hub.X, hub.Y + hub.Height * 0.55f, hub.Width, hub.Height * 0.4f), Theme.Center);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x30, 0x34, 0x3a), Math.Max(1f, Theme.F(1)))) g.DrawEllipse(pen, box);
             g.SmoothingMode = sm;
         }
 
         private void DrawRing(Graphics g, float rr, Color c, float w)
         {
-            using (var pen = new Pen(c, Math.Max(1f, Theme.F(w)))) g.DrawEllipse(pen, _c.X - rr, _c.Y - rr, rr * 2, rr * 2);
+            using (var pen = Theme.Pen580(c, Math.Max(1f, Theme.F(w)))) g.DrawEllipse(pen, _c.X - rr, _c.Y - rr, rr * 2, rr * 2);
         }
     }
 }

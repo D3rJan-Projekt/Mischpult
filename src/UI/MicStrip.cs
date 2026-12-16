@@ -43,7 +43,7 @@ namespace Mischpult.UI
             if (!_duckSource) return;
             var r = new RectangleF(PanelRect.X + Theme.F(Narrow ? 4 : 6), FaderArea.Y + Theme.F(1), Theme.F(Narrow ? 30 : 48), Theme.F(11));
             Theme.FillRound(g, ChannelStrip.DuckSourceColor, r, Theme.F(3));
-            using (var b = new SolidBrush(Theme.Darken(ChannelStrip.DuckSourceColor, 0.88f)))
+            using (var b = Theme.Solid580(Theme.Darken(ChannelStrip.DuckSourceColor, 0.88f)))
                 Theme.Str(g, Narrow ? "AUSL." : "LÖST AUS", Theme.Ui(8f, FontStyle.Bold), b, r, Theme.Center);
         }
 
@@ -171,7 +171,7 @@ namespace Mischpult.UI
             Color bg = Dimmed ? Theme.Darken(col, 0.45f) : col;
             Theme.DrawNamePlate(g, nr, bg);
             DrawPlateNumber(g, nr, bg);
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, DisplayName, Theme.FitPlate(g, DisplayName, NameFitWidth(nr), 12.5f, 8f), b, NameTextRect(nr), Theme.Center);
 
             // Geraet
@@ -184,16 +184,16 @@ namespace Mischpult.UI
                 int p = sub.IndexOf('(');
                 if (p > 0 && sub.EndsWith(")")) sub = sub.Substring(p + 1, sub.Length - p - 2);
                 if (_voiceTarget != null) sub = "→ " + _voiceTarget;
-                using (var b = new SolidBrush(Theme.Text))
+                using (var b = Theme.Solid580(Theme.Text))
                     Theme.Str(g, dev.Name, Theme.Fit(g, dev.Name, ir.Width - Theme.F(8), 11.5f, 8.5f), b,
                         new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), ir.Width - Theme.F(6), Theme.F(18)), Theme.Center);
-                using (var b = new SolidBrush(_voiceTarget != null ? ChannelStrip.StreamColor : Theme.TextDim))
+                using (var b = Theme.Solid580(_voiceTarget != null ? ChannelStrip.StreamColor : Theme.TextDim))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
             }
             else
             {
-                using (var b = new SolidBrush(Theme.MuteRed))
+                using (var b = Theme.Solid580(Theme.MuteRed))
                     Theme.Str(g, "Kein Mikrofon", Theme.Ui(10f), b, ir, Theme.Center);
             }
             Theme.DrawDisplayButton(g, _devBtn, "GERÄT WÄHLEN", hoverDev, Theme.Text);
@@ -217,7 +217,7 @@ namespace Mischpult.UI
             var hk = new RectangleF(_hotRect.X, _hotRect.Y + Theme.F(11), _hotRect.Width, Theme.F(17));
             Theme.FillRound(g, HoverZone == "hotkey" ? Theme.Lighten(Theme.LcdBg, 0.06f) : Theme.LcdBg, hk, Theme.F(3));
             bool empty = _pttMode == 0 ? string.IsNullOrEmpty(_hotkey) : _pttKey.Length == 0;
-            using (var b = new SolidBrush(empty ? Theme.TextFaint : (_pttMode != 0 && _pttHeld ? Theme.LedGreen : Theme.LcdText)))
+            using (var b = Theme.Solid580(empty ? Theme.TextFaint : (_pttMode != 0 && _pttHeld ? Theme.LedGreen : Theme.LcdText)))
                 Theme.Str(g, keyText, Theme.Fit(g, keyText, hk.Width - Theme.F(6), 10f, 7.5f), b, hk, Theme.Center);
 
             Theme.Engrave(g, left, right, Theme.F(232 + DynRow + RowOffset));

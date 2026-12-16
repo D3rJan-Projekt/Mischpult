@@ -64,22 +64,22 @@ namespace Mischpult.UI
             Theme.DrawPlateRim(g, nr);
             Color bg = Dimmed ? Theme.Darken(col, 0.45f) : col;
             Theme.DrawNamePlate(g, nr, bg);
-            using (var b = new SolidBrush(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.PlateText(bg)))
                 Theme.Str(g, "GERÄUSCH", Theme.FitPlate(g, "GERÄUSCH", nr.Width - Theme.F(8), 12f, 7.5f), b, nr, Theme.Center);
 
             var kr = _kindRect;
             bool hover = HoverZone == "kind";
             Theme.DrawWell(g, kr, hover);
             string kind = NoiseGen.KindNames[Math.Max(0, Math.Min(NoiseGen.KindNames.Length - 1, Mixer.NoiseKind))];
-            using (var b = new SolidBrush(Theme.Text))
+            using (var b = Theme.Solid580(Theme.Text))
                 Theme.Str(g, kind, Theme.Fit(g, kind, kr.Width - Theme.F(8), 12f, 8.5f), b, new RectangleF(kr.X + Theme.F(3), kr.Y + Theme.F(4), kr.Width - Theme.F(6), Theme.F(18)), Theme.Center);
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, Mixer.NoisePlaying ? "läuft" : "aus", Theme.Ui(9f), b, new RectangleF(kr.X + Theme.F(3), kr.Y + Theme.F(23), kr.Width - Theme.F(6), Theme.F(16)), Theme.Center);
             Theme.DrawDisplayButton(g, _kindBtn, "GERÄUSCH ▾", hover, Theme.Text, false);
 
             Theme.Engrave(g, left, right, Theme.F(116));
             var hint = new RectangleF(_kindRect.X, Theme.F(124), _kindRect.Width, Theme.F(90 + RowOffset));
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Zum Einschlafen.\nBlendet mit dem\nSleep-Timer aus.", Theme.Ui(8.5f), b, hint, Theme.Center);
 
             Theme.Engrave(g, left, right, Theme.F(232 + DynRow + RowOffset));

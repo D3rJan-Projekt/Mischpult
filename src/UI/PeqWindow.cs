@@ -114,8 +114,8 @@ namespace Mischpult.UI
             var bands = Bands;
             bool bypass = _t.Bypass?.Invoke() ?? false;
             Theme.FillRound(g, Theme.Deep, RectangleF.Inflate(gr, Theme.F(4), Theme.F(4)), Theme.F(6));
-            using (var pen = new Pen(Theme.Grid, Theme.F(1)))
-            using (var lb = new SolidBrush(Theme.TextFaint))
+            using (var pen = Theme.Pen580(Theme.Grid, Theme.F(1)))
+            using (var lb = Theme.Solid580(Theme.TextFaint))
             {
                 foreach (var f in new[] { 30, 50, 100, 200, 500, 1000, 2000, 5000, 10000 })
                 {
@@ -126,7 +126,7 @@ namespace Mischpult.UI
                 for (int db = -18; db <= 18; db += 6)
                 {
                     float y = DbToY(gr, db);
-                    using (var p2 = new Pen(db == 0 ? Theme.GridZero : Theme.Grid, Theme.F(1))) g.DrawLine(p2, gr.X, y, gr.Right, y);
+                    using (var p2 = Theme.Pen580(db == 0 ? Theme.GridZero : Theme.Grid, Theme.F(1))) g.DrawLine(p2, gr.X, y, gr.Right, y);
                     Theme.Str(g, (db > 0 ? "+" : "") + db, Theme.Ui(9f), lb, new RectangleF(gr.X - Theme.F(44), y - Theme.F(7), Theme.F(38), Theme.F(14)), Theme.Right);
                 }
             }
@@ -163,7 +163,7 @@ namespace Mischpult.UI
                     pts.Add(new PointF(gr.X + gr.Width * i / (steps - 1), DbToY(gr, Math.Max(-RangeDb * 1.2, Math.Min(RangeDb * 1.2, PeqSet.BandDb(spec, f))))));
                 }
                 pts.Add(new PointF(gr.Right, DbToY(gr, 0)));
-                using (var br = new SolidBrush(Theme.Alpha(BandColors[bi % BandColors.Length], bi == _sel ? 60 : 28))) g.FillPolygon(br, pts.ToArray());
+                using (var br = Theme.Solid580(Theme.Alpha(BandColors[bi % BandColors.Length], bi == _sel ? 60 : 28))) g.FillPolygon(br, pts.ToArray());
             }
             // Summe
             var set = PeqSet.From(bands);
@@ -185,8 +185,8 @@ namespace Mischpult.UI
                 var p = PointOf(bands[bi]);
                 float r = Theme.F(bi == _sel ? 8 : 6.5f);
                 Color c = bands[bi].Off ? Theme.TextFaint : BandColors[bi % BandColors.Length];
-                using (var br = new SolidBrush(c)) g.FillEllipse(br, p.X - r, p.Y - r, 2 * r, 2 * r);
-                using (var pen = new Pen(bi == _hoverPt || bi == _drag ? Color.White : Theme.Darken(c, 0.5f), Theme.F(1.4f))) g.DrawEllipse(pen, p.X - r, p.Y - r, 2 * r, 2 * r);
+                using (var br = Theme.Solid580(c)) g.FillEllipse(br, p.X - r, p.Y - r, 2 * r, 2 * r);
+                using (var pen = Theme.Pen580(bi == _hoverPt || bi == _drag ? Color.White : Theme.Darken(c, 0.5f), Theme.F(1.4f))) g.DrawEllipse(pen, p.X - r, p.Y - r, 2 * r, 2 * r);
                 Theme.Label(g, (bi + 1).ToString(), new RectangleF(p.X - r, p.Y - r, 2 * r, 2 * r), Theme.Center, Color.Black, 8.5f);
             }
             string top = bypass ? "EQ ist gerade aus (A/B) – Klick auf „EQ AUS“ schaltet ihn wieder ein"
@@ -208,7 +208,7 @@ namespace Mischpult.UI
                 bool sel = i == _sel;
                 Theme.FillRound(g, sel ? Theme.Lighten(Theme.MenuBg, 0.09f) : Theme.Lighten(Theme.MenuBg, 0.04f), r, Theme.F(5));
                 if (sel) Theme.StrokeRound(g, BandColors[i % BandColors.Length], Theme.F(1.5f), r, Theme.F(5));
-                using (var br = new SolidBrush(b.Off ? Theme.TextFaint : BandColors[i % BandColors.Length])) g.FillEllipse(br, r.X + Theme.F(6), r.Y + Theme.F(7), Theme.F(8), Theme.F(8));
+                using (var br = Theme.Solid580(b.Off ? Theme.TextFaint : BandColors[i % BandColors.Length])) g.FillEllipse(br, r.X + Theme.F(6), r.Y + Theme.F(7), Theme.F(8), Theme.F(8));
                 Theme.Label(g, (i + 1) + " " + ShortType(b.Type) + (MsHere && b.Mode == 1 ? " M" : MsHere && b.Mode == 2 ? " S" : "") + (DynHere && b.IsDyn ? " ~" : ""), new RectangleF(r.X + Theme.F(17), r.Y + Theme.F(3), r.Width - Theme.F(18), Theme.F(16)), Theme.Left, b.Off ? Theme.TextFaint : Theme.Text, 9f);
                 Theme.Label(g, HzText(b.Hz) + (b.Type >= 3 ? "" : "  " + DbText(b.Db)), new RectangleF(r.X + Theme.F(5), r.Y + Theme.F(22), r.Width - Theme.F(6), Theme.F(16)), Theme.Left, b.Off ? Theme.TextFaint : Theme.ValueText, 9f);
             }

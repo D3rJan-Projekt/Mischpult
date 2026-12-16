@@ -43,7 +43,7 @@ namespace Mischpult.UI
                     g.FillRectangle(b, plate);
                 var fil = new RectangleF(plate.X + plate.Width * 0.38f, plate.Y + plate.Height * 0.08f, plate.Width * 0.24f, plate.Height * 0.84f);
                 Color fc = Mix(Color.FromArgb(0x50, 0x24, 0x10), Color.FromArgb(0xff, 0xc0, 0x60), Math.Min(1f, glow));
-                using (var b = new SolidBrush(fc)) g.FillRectangle(b, fil);
+                using (var b = Theme.Solid580(fc)) g.FillRectangle(b, fil);
                 if (glow > 0.1f)
                     using (var p2 = new GraphicsPath())
                     {
@@ -53,10 +53,10 @@ namespace Mischpult.UI
                             g.FillPath(pb, p2);
                     }
                 // Spitze oben und Glanz
-                using (var b = new SolidBrush(Color.FromArgb(90, 0xc8, 0xd0, 0xd8))) g.FillEllipse(b, glass.X + glass.Width * 0.44f, glass.Y - F(1.5f), glass.Width * 0.12f, F(3));
-                using (var pen = new Pen(Color.FromArgb(90, 255, 255, 255), Math.Max(1f, F(1.2f))))
+                using (var b = Theme.Solid580(Color.FromArgb(90, 0xc8, 0xd0, 0xd8))) g.FillEllipse(b, glass.X + glass.Width * 0.44f, glass.Y - F(1.5f), glass.Width * 0.12f, F(3));
+                using (var pen = Theme.Pen580(Color.FromArgb(90, 255, 255, 255), Math.Max(1f, F(1.2f))))
                     g.DrawLine(pen, glass.X + glass.Width * 0.2f, glass.Y + glass.Width * 0.45f, glass.X + glass.Width * 0.2f, glass.Bottom - F(3));
-                using (var pen = new Pen(Color.FromArgb(110, 0xa0, 0xaa, 0xb6), Math.Max(1f, F(1))))
+                using (var pen = Theme.Pen580(Color.FromArgb(110, 0xa0, 0xaa, 0xb6), Math.Max(1f, F(1))))
                     g.DrawPath(pen, path);
             }
             // Sockel
@@ -73,7 +73,7 @@ namespace Mischpult.UI
             float s = Math.Min(r.Width, r.Height) / 16f, x = r.X + (r.Width - 16 * s) / 2f, y = r.Y + (r.Height - 16 * s) / 2f;
             PointF P(float px, float py) => new PointF(x + px * s, y + py * s);
             using (var pen = new Pen(c, Math.Max(1.2f, 1.5f * s)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 switch (formFactor)
                 {

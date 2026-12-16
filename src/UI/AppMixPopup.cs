@@ -139,16 +139,16 @@ namespace Mischpult.UI
             Theme.StrokeRound(g, Theme.MenuBorder, Theme.F(1), new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), Theme.F(9));
 
             var col = _strip.ChannelColor;
-            using (var b = new LinearGradientBrush(new Rectangle(0, 0, Width, HeadH), Theme.PopupHeadTop, Theme.PopupHeadBottom, LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new Rectangle(0, 0, Width, HeadH), Theme.PopupHeadTop, Theme.PopupHeadBottom, LinearGradientMode.Vertical))
                 g.FillRectangle(b, 1, 1, Width - 2, HeadH - 1);
             Theme.FillRound(g, col, new RectangleF(Theme.F(10), Theme.F(9), Theme.F(4), HeadH - Theme.F(18)), Theme.F(2));
             Theme.DrawSpaced(g, _strip.Config.Name.ToUpperInvariant(), Theme.Ui(10f, FontStyle.Bold), Theme.Text, Theme.F(20), Theme.F(9), Theme.F(1.2f));
-            using (var b = new SolidBrush(Theme.TextFaint))
+            using (var b = Theme.Solid580(Theme.TextFaint))
                 Theme.Str(g, _more > 0 ? "+ " + _more + " weitere (still)" : "Lautstärke pro App", Theme.Ui(9f), b, new RectangleF(Theme.F(130), 0, Width - Theme.F(140), HeadH), Theme.Right);
 
             if (_apps.Count == 0)
             {
-                using (var b = new SolidBrush(Theme.TextFaint))
+                using (var b = Theme.Solid580(Theme.TextFaint))
                     Theme.Str(g, "Keine Apps in diesem Kanal", Theme.Ui(9.5f), b, RowRect(0), Theme.Center);
             }
 
@@ -157,15 +157,15 @@ namespace Mischpult.UI
                 var a = _apps[i];
                 var rr = RowRect(i);
                 bool hover = string.Equals(_hoverKey, a.Key, StringComparison.OrdinalIgnoreCase) || string.Equals(_dragKey, a.Key, StringComparison.OrdinalIgnoreCase);
-                if (hover) using (var b = new SolidBrush(Theme.PopupHover)) g.FillRectangle(b, 1, rr.Y, Width - 2, rr.Height);
-                if (i > 0) using (var p = new Pen(Theme.PopupLine)) g.DrawLine(p, Theme.F(10), rr.Y, Width - Theme.F(10), rr.Y);
+                if (hover) using (var b = Theme.Solid580(Theme.PopupHover)) g.FillRectangle(b, 1, rr.Y, Width - 2, rr.Height);
+                if (i > 0) using (var p = Theme.Pen580(Theme.PopupLine)) g.DrawLine(p, Theme.F(10), rr.Y, Width - Theme.F(10), rr.Y);
 
                 // Symbol + Name
                 int size = Theme.Px(20);
                 var ic = _mixer.Icons.Get(a.Key, a.Name, a.Path);
                 g.DrawImage(a.Active ? ic.Normal : a.Running ? ic.Dim : ic.Off, new RectangleF(Theme.F(10), rr.Y + (rr.Height - size) / 2f, size, size));
                 var nameRect = new RectangleF(Theme.F(36), rr.Y, Theme.F(88), rr.Height);
-                using (var b = new SolidBrush(a.Running ? Theme.Text : Theme.TextFaint))
+                using (var b = Theme.Solid580(a.Running ? Theme.Text : Theme.TextFaint))
                 using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, a.Name, Theme.Fit(g, a.Name, nameRect.Width, 10f, 7.5f), b, nameRect, sf);
 
@@ -177,17 +177,17 @@ namespace Mischpult.UI
 
                 // Pegel darunter: grau = was die App spielt, farbig = was du hoerst
                 var mr = new RectangleF(tr.X, tr.Bottom + Theme.F(3), tr.Width, Theme.F(3));
-                using (var b = new SolidBrush(Theme.Deep)) g.FillRectangle(b, mr);
+                using (var b = Theme.Solid580(Theme.Deep)) g.FillRectangle(b, mr);
                 if (Theme.GhostOn && _pre.TryGetValue(a.Key, out var pm))
                 {
                     float pf = Math.Max(pm.FracL, pm.FracR);
-                    if (pf > 0) using (var b = new SolidBrush(Theme.MeterGhost)) g.FillRectangle(b, mr.X, mr.Y, mr.Width * pf, mr.Height);
+                    if (pf > 0) using (var b = Theme.Solid580(Theme.MeterGhost)) g.FillRectangle(b, mr.X, mr.Y, mr.Width * pf, mr.Height);
                 }
                 if (_post.TryGetValue(a.Key, out var m))
                 {
                     float f = Math.Max(m.FracL, m.FracR);
                     if (f > 0)
-                        using (var b = new SolidBrush(f > 0.92f ? Theme.MeterRed : f > 0.75f ? Theme.MeterYellow : Theme.MeterGreen))
+                        using (var b = Theme.Solid580(f > 0.92f ? Theme.MeterRed : f > 0.75f ? Theme.MeterYellow : Theme.MeterGreen))
                             g.FillRectangle(b, mr.X, mr.Y, mr.Width * f, mr.Height);
                 }
                 float hx = tr.X + tr.Width * pos;
@@ -195,7 +195,7 @@ namespace Mischpult.UI
                 Theme.FillEllipse(g, hover ? Color.White : Theme.IsLight ? Color.FromArgb(0xf4, 0xf6, 0xf8) : Color.FromArgb(0xd7, 0xdb, 0xe0), hx, tr.Y + tr.Height / 2, Theme.F(6f));
 
                 string val = FaderLaw.FormatDb(pos);
-                using (var b = new SolidBrush(pos >= 0.9995f ? Theme.TextFaint : Theme.ValueText))
+                using (var b = Theme.Solid580(pos >= 0.9995f ? Theme.TextFaint : Theme.ValueText))
                     Theme.Str(g, val, Theme.Mono(9.5f), b, ValueRect(rr), Theme.Right);
             }
 
@@ -208,7 +208,7 @@ namespace Mischpult.UI
             bool hover = _hoverPart == id;
             Theme.FillRound(g, hover ? Theme.FootBtnHover : Theme.FootBtn, r, Theme.F(4));
             Theme.StrokeRound(g, Theme.FootBtnEdge, Theme.F(1), r, Theme.F(4));
-            using (var b = new SolidBrush(hover ? Theme.TextHover : Theme.TextDim))
+            using (var b = Theme.Solid580(hover ? Theme.TextHover : Theme.TextDim))
                 Theme.Str(g, text, Theme.Ui(9f, FontStyle.Bold), b, r, Theme.Center);
         }
 

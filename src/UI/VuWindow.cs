@@ -438,7 +438,7 @@ namespace Mischpult.UI
                 var all = new RectangleF(0, 0, ClientSize.Width, ClientSize.Height);
                 g.Clear(MixerForm.BodyColor);
                 // Gehaeuse: dunkle Frontplatte (im Studio-Design gebuerstet)
-                using (var b = new LinearGradientBrush(new RectangleF(0, -1, all.Width, all.Height + 2), Theme.Lighten(Theme.PanelTop, 0.02f), Theme.BarBg, LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(0, -1, all.Width, all.Height + 2), Theme.Lighten(Theme.PanelTop, 0.02f), Theme.BarBg, LinearGradientMode.Vertical))
                     g.FillRectangle(b, all);
                 if (Theme.Style == Theme.StyleStudio) Theme.FillBrushed(g, all);
                 for (int i = 0; i < 2 && _win.ShowVu; i++)

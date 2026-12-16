@@ -32,7 +32,7 @@ namespace Mischpult.UI
             float h = nr.Height - Theme.F(6), w = h * 1.35f;
             var r = new RectangleF(nr.Right - w - Theme.F(3), nr.Y + Theme.F(3), w, h);
             Theme.FillRound(g, Theme.MuteRed, r, h / 2f);
-            using (var b = new SolidBrush(Color.White))
+            using (var b = Theme.Solid580(Color.White))
                 Theme.Str(g, "Φ", Theme.Ui(10f, FontStyle.Bold), b, r, Theme.Center);
         }
 

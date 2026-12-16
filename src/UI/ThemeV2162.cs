@@ -44,7 +44,7 @@ namespace Mischpult.UI
             DrawSeg7(g, ss, x + Seg7Width("88:88", h) + gap, y + h - h2, h2, Alpha(fg, 210), ghost, false);
 
             string date = now.ToString("ddd d. MMM", De).Replace("..", ".").ToUpperInvariant();
-            using (var b = new SolidBrush(Alpha(fg, 175)))
+            using (var b = Theme.Solid580(Alpha(fg, 175)))
                 Str(g, date, Ui(Math.Max(7f, dateH / S * 0.78f), FontStyle.Bold), b, new RectangleF(r.X + F(4), y + h + F(5), r.Width - F(8), dateH), Center);
             g.SmoothingMode = sm;
         }

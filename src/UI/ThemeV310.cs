@@ -36,7 +36,7 @@ namespace Mischpult.UI
             {
                 // Gehaeuse: dunkler Ring mit Metallkante
                 var outer = new RectangleF(c.X - R, c.Y - R, R * 2, R * 2);
-                using (var b = new LinearGradientBrush(outer, Lighten(hood, 0.35f), Darken(hood, 0.4f), 60f))
+                using (var b = Theme.Grad580(outer, Lighten(hood, 0.35f), Darken(hood, 0.4f), 60f))
                     g.FillEllipse(b, outer);
                 float bez = Math.Max(F(1.5f), R * 0.09f);
                 var dial = RectangleF.Inflate(outer, -bez, -bez);
@@ -46,7 +46,7 @@ namespace Mischpult.UI
                     using (var pb = new PathGradientBrush(path) { CenterColor = face, SurroundColors = new[] { Mix(face, edge, 0.55f) } })
                         g.FillEllipse(pb, dial);
                 }
-                using (var p = new Pen(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, F(0.8f)))) g.DrawEllipse(p, dial);
+                using (var p = Theme.Pen580(Color.FromArgb(70, 0, 0, 0), Math.Max(1f, F(0.8f)))) g.DrawEllipse(p, dial);
                 float dr = dial.Width / 2f;
                 // Striche: 60 Minuten, jede 5. dicker
                 for (int i = 0; i < 60; i++)
@@ -55,14 +55,14 @@ namespace Mischpult.UI
                     if (small && !hour) continue;
                     float len = hour ? dr * (small ? 0.2f : 0.14f) : dr * 0.06f;
                     float w = hour ? Math.Max(1f, dr * (small ? 0.09f : 0.045f)) : Math.Max(0.8f, dr * 0.016f);
-                    using (var p = new Pen(i == 0 ? red : ink, w))
+                    using (var p = Theme.Pen580(i == 0 ? red : ink, w))
                         g.DrawLine(p, ClockPolar(c, dr * 0.94f, i * 6), ClockPolar(c, dr * 0.94f - len, i * 6));
                 }
                 // Ziffern 12 / 3 / 6 / 9
                 if (!small)
                 {
                     var f = Ui(Math.Max(6f, (float)Math.Round(dr * 0.2f / S)), FontStyle.Bold);   // aus dem Schrift-Speicher, nicht freigeben
-                    using (var b = new SolidBrush(ink))
+                    using (var b = Theme.Solid580(ink))
                     using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                         for (int h = 3; h <= 12; h += 3)
                         {
@@ -75,7 +75,7 @@ namespace Mischpult.UI
                 {
                     var gl = new RectangleF(dial.X + dial.Width * 0.12f, dial.Y + dial.Height * 0.04f, dial.Width * 0.76f, dial.Height * 0.5f);
                     path.AddEllipse(gl);
-                    using (var b = new LinearGradientBrush(gl, Color.FromArgb(46, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
+                    using (var b = Theme.Grad580(gl, Color.FromArgb(46, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
                         g.FillPath(b, path);
                 }
             }
@@ -97,12 +97,12 @@ namespace Mischpult.UI
                 {
                     var cw = ClockPolar(c, -dr * 0.16f, sec * 6);
                     float cr = dr * 0.055f;
-                    using (var b = new SolidBrush(red)) g.FillEllipse(b, cw.X - cr, cw.Y - cr, cr * 2, cr * 2);
+                    using (var b = Theme.Solid580(red)) g.FillEllipse(b, cw.X - cr, cw.Y - cr, cr * 2, cr * 2);
                 }
                 float k = Math.Max(F(1.6f), dr * 0.07f);
-                using (var b = new SolidBrush(red)) g.FillEllipse(b, c.X - k, c.Y - k, k * 2, k * 2);
+                using (var b = Theme.Solid580(red)) g.FillEllipse(b, c.X - k, c.Y - k, k * 2, k * 2);
                 float k2 = k * 0.45f;
-                using (var b = new SolidBrush(Lighten(red, 0.5f))) g.FillEllipse(b, c.X - k2, c.Y - k2, k2 * 2, k2 * 2);
+                using (var b = Theme.Solid580(Lighten(red, 0.5f))) g.FillEllipse(b, c.X - k2, c.Y - k2, k2 * 2, k2 * 2);
             }
             g.SmoothingMode = sm;
         }
@@ -154,17 +154,17 @@ namespace Mischpult.UI
                 if (led == 2 && !dim)
                 {
                     for (int i = 3; i >= 1; i--)
-                        using (var b = new SolidBrush(Color.FromArgb(34, red))) g.FillEllipse(b, RectangleF.Inflate(lr, F(i * 1.2f), F(i * 1.2f)));
-                    using (var b = new SolidBrush(red)) g.FillEllipse(b, lr);
+                        using (var b = Theme.Solid580(Color.FromArgb(34, red))) g.FillEllipse(b, RectangleF.Inflate(lr, F(i * 1.2f), F(i * 1.2f)));
+                    using (var b = Theme.Solid580(red)) g.FillEllipse(b, lr);
                 }
-                else using (var b = new SolidBrush(Mix(Color.FromArgb(0x24, 0x10, 0x10), red, 0.22f))) g.FillEllipse(b, lr);
-                using (var pen = new Pen(Color.FromArgb(110, 0, 0, 0), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, lr);
+                else using (var b = Theme.Solid580(Mix(Color.FromArgb(0x24, 0x10, 0x10), red, 0.22f))) g.FillEllipse(b, lr);
+                using (var pen = Theme.Pen580(Color.FromArgb(110, 0, 0, 0), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, lr);
             }
             // Legende unten links: L (Zeigerfarbe) und R (rot)
             var f = Ui(Math.Max(6f, (float)Math.Round(Math.Min(9f, r.Height / F(1) * 0.085f))), FontStyle.Bold);
             float lx = r.X + r.Width * 0.07f, ly = r.Bottom - r.Height * 0.2f;
-            using (var b = new SolidBrush(Alpha(needle, 230))) g.DrawString("L", f, b, lx, ly);
-            using (var b = new SolidBrush(Alpha(second, 230))) g.DrawString("R", f, b, lx + f.Size * 1.05f, ly);
+            using (var b = Theme.Solid580(Alpha(needle, 230))) g.DrawString("L", f, b, lx, ly);
+            using (var b = Theme.Solid580(Alpha(second, 230))) g.DrawString("R", f, b, lx + f.Size * 1.05f, ly);
             DrawVuHand(g, r, pv, R, pR, second, dim);
             DrawVuHand(g, r, pv, R, pL, needle, dim);
             g.Restore(state);
@@ -188,9 +188,9 @@ namespace Mischpult.UI
                 };
             };
             bool darkFace = VuFace == 2 || (VuFace == 0 && (Style == StyleModern || Style == StyleNeon));
-            using (var b = new SolidBrush(darkFace ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(40, 0, 0, 0)))
+            using (var b = Theme.Solid580(darkFace ? Color.FromArgb(110, 0, 0, 0) : Color.FromArgb(40, 0, 0, 0)))
                 g.FillPolygon(b, shape(F(1.6f), F(1.2f)));
-            using (var b = new SolidBrush(col)) g.FillPolygon(b, shape(0, 0));
+            using (var b = Theme.Solid580(col)) g.FillPolygon(b, shape(0, 0));
         }
 
         /// <summary>3.1: Doppelzeiger auf der Grafikkarte (Abdeckung und Glas kommen als Bild darueber).</summary>

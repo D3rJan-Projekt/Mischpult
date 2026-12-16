@@ -305,7 +305,7 @@ namespace Mischpult.UI
             Theme.FillRound(g, Color.FromArgb(0x0b, 0x0c, 0x0f), r, Theme.F(5));
             Theme.StrokeRound(g, Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(1), r, Theme.F(5));
             if (Title)
-                using (var b = new SolidBrush(Color.FromArgb(0xb8, 0xbe, 0xc7)))
+                using (var b = Theme.Solid580(Color.FromArgb(0xb8, 0xbe, 0xc7)))
                 {
                     var tr = new RectangleF(r.X + Theme.F(8), r.Y + Theme.F(4), r.Width - Theme.F(16), Theme.F(14));
                     string cap = Caption ?? "SPEKTRUM";
@@ -320,7 +320,7 @@ namespace Mischpult.UI
             if (eff == 1)
             {
                 // Wasserfall: dunkle Flaeche, darin laeuft das Bild (live); Rahmen drumherum
-                using (var b = new SolidBrush(Color.FromArgb(0x0b, 0x0c, 0x0f))) g.FillRectangle(b, _area);
+                using (var b = Theme.Solid580(Color.FromArgb(0x0b, 0x0c, 0x0f))) g.FillRectangle(b, _area);
                 using (var pen = new Pen(Color.FromArgb(0x1e, 0x21, 0x27), 1f)) g.DrawRectangle(pen, _area.X - 1, _area.Y - 1, _area.Width + 1, _area.Height + 1);
             }
             else if (eff == 2)
@@ -349,7 +349,7 @@ namespace Mischpult.UI
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 RadialGeometry(out var c, out float r0, out float r1, out _);
-                using (var b = new SolidBrush(Color.FromArgb(0x10, 0x12, 0x16))) g.FillEllipse(b, c.X - r0, c.Y - r0, r0 * 2, r0 * 2);
+                using (var b = Theme.Solid580(Color.FromArgb(0x10, 0x12, 0x16))) g.FillEllipse(b, c.X - r0, c.Y - r0, r0 * 2, r0 * 2);
                 using (var pen = new Pen(Color.FromArgb(dimmed ? 20 : 34, 255, 255, 255), 1f))
                 {
                     g.DrawEllipse(pen, c.X - r0, c.Y - r0, r0 * 2, r0 * 2);
@@ -372,7 +372,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var font = Theme.Ui(7.5f, FontStyle.Bold);
             if (eff != 4 && eff != 6 && eff != SkylineShape)
-                using (var b = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+                using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
                 {
                     float lastRight = float.MinValue;
                     foreach (var kv in new[] { new Tuple<double, string>(50, "50"), new Tuple<double, string>(100, "100"), new Tuple<double, string>(250, "250"),
@@ -387,7 +387,7 @@ namespace Mischpult.UI
                     }
                 }
             else if (eff == 4)
-                using (var b = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+                using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
                     Theme.Str(g, "BASS OBEN · HÖHEN UNTEN", font, b, new RectangleF(_area.X, _area.Bottom + Theme.F(3), _area.Width, Theme.F(11)), Theme.Center);
             g.SmoothingMode = sm;
         }

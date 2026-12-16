@@ -95,7 +95,7 @@ namespace Mischpult.UI
         private void StartUiTimer()
         {
             int ms = (int)Math.Round(1000.0 / CurrentFps());
-            _uiTimer.Interval = Math.Max(10, Math.Min(50, _settings.PerfFps == 0 && !GameFpsActive && !_covered ? 15 : ms));
+            _uiTimer.Interval = Math.Max(10, Math.Min(50, _settings.PerfFps == 0 && !GameFpsActive && !_covered && !_idleSlow580 ? 15 : ms));   // 5.8: Stille
             if (!_uiTimer.Enabled) _uiTimer.Start();
         }
 
@@ -114,6 +114,7 @@ namespace Mischpult.UI
             if (GameFpsActive) fps = Math.Min(fps, _settings.GameFps);
             fps = SteadyFps(fps);   // 3.0.2: zu viel Rechenzeit → gleichmaessig weniger statt unregelmaessig
             if (_covered || _bgSaving) fps = Math.Min(fps, 30);   // verdeckt/versteckt: nur Automatik (Push-to-Talk, Ducking …), 30x pro Sekunde reicht
+            if (_idleSlow580) fps = Math.Min(fps, 20);   // 5.8: Stille – nichts bewegt sich
             return Math.Max(20, Math.Min(HighFpsOn ? 240 : 120, fps));
         }
 
@@ -172,7 +173,7 @@ namespace Mischpult.UI
                 gaming = (dg == "1" || dg == "2") && !_settings.GameModeOff;
                 covered = dg == "2" && gaming && !_settings.GamePauseOff;
             }
-            SetGameState(gaming, covered);
+            SetGameState(gaming, Covered580(covered));   // 5.8: auch von anderen Fenstern ganz verdeckt
             if (_demo && Environment.GetEnvironmentVariable("MISCHPULT_DEMO_STATS") == "1" && FrameStats.HasData && now >= _nextStatsOut)
             {
                 _nextStatsOut = now + 2;   // nur Vorschau: Rechenzeit ausgeben

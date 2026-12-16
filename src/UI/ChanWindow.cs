@@ -85,15 +85,15 @@ namespace Mischpult.UI
             Theme.Setup(g);
             var r = _row;
             var full = new RectangleF(0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
-            using (var b = new LinearGradientBrush(new RectangleF(0, -1, full.Width, full.Height + 2), Theme.PanelTop, Theme.PanelBottom, LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(0, -1, full.Width, full.Height + 2), Theme.PanelTop, Theme.PanelBottom, LinearGradientMode.Vertical))
                 g.FillRectangle(b, full);
             Theme.StrokeRound(g, Theme.PanelEdge, Theme.F(1), RectangleF.Inflate(full, -0.5f, -0.5f), Theme.F(5));
             if (r == null) return;
             // Name
             Theme.DrawNamePlate(g, _nameR, r.Color);
-            using (var b = new SolidBrush(Theme.PlateText(r.Color)))
+            using (var b = Theme.Solid580(Theme.PlateText(r.Color)))
                 Theme.Str(g, r.Name, Theme.FitPlate(g, r.Name, _nameR.Width - Theme.F(22), 11f, 7.5f), b, new RectangleF(_nameR.X + Theme.F(2), _nameR.Y, _nameR.Width - Theme.F(20), _nameR.Height), Theme.Center);
-            using (var pen = new Pen(_hover == "close" ? Theme.MuteRed : Theme.PlateText(r.Color), Math.Max(1.2f, Theme.F(1.4f))))
+            using (var pen = Theme.Pen580(_hover == "close" ? Theme.MuteRed : Theme.PlateText(r.Color), Math.Max(1.2f, Theme.F(1.4f))))
             {
                 float c = Theme.F(4);
                 var cr = _closeR;
@@ -103,7 +103,7 @@ namespace Mischpult.UI
             // Fader
             Theme.DrawSlot(g, _slotR);
             float y = PosToY(r.Pos);
-            using (var b = new SolidBrush(Theme.Alpha(r.Color, 150)))
+            using (var b = Theme.Solid580(Theme.Alpha(r.Color, 150)))
                 g.FillRectangle(b, _slotR.X + _slotR.Width / 2f - Theme.F(1), y, Theme.F(2), _slotR.Bottom - y);
             var cap = new RectangleF(_slotR.X + _slotR.Width / 2f - Theme.F(14), y - Theme.F(8), Theme.F(28), Theme.F(16));
             Theme.DrawFaderCap(g, cap, RowId == "master", _hover == "fader" || _drag, r.Color);
@@ -117,7 +117,7 @@ namespace Mischpult.UI
 
         private static void DrawMeter(Graphics g, RectangleF r, float peak)
         {
-            using (var b = new SolidBrush(Theme.Hole)) g.FillRectangle(b, r);
+            using (var b = Theme.Solid580(Theme.Hole)) g.FillRectangle(b, r);
             int n = Math.Max(8, (int)(r.Height / Theme.F(4)));
             float step = r.Height / n;
             float frac = MeterFrac(peak);
@@ -126,7 +126,7 @@ namespace Mischpult.UI
             {
                 var sr = new RectangleF(r.X, r.Bottom - (i + 1) * step + 1, r.Width, step - 1);
                 Color c = i < lit ? Theme.SegColor((i + 1f) / n, Theme.Accent) : Theme.SegOff;
-                using (var b = new SolidBrush(c)) g.FillRectangle(b, sr);
+                using (var b = Theme.Solid580(c)) g.FillRectangle(b, sr);
             }
         }
 

@@ -72,12 +72,12 @@ namespace Mischpult.UI
 
             // Griff (Gummi)
             var outer = new RectangleF(c.X - radius, c.Y - radius, radius * 2, radius * 2);
-            using (var b = new LinearGradientBrush(outer, Color.FromArgb(0x3a, 0x3e, 0x45), Color.FromArgb(0x0d, 0x0e, 0x10), 70f))
+            using (var b = Theme.Grad580(outer, Color.FromArgb(0x3a, 0x3e, 0x45), Color.FromArgb(0x0d, 0x0e, 0x10), 70f))
                 g.FillEllipse(b, outer);
             // Riffelung
             int ridges = Math.Max(18, Math.Min(40, (int)(radius * 2.4f)));
-            using (var light = new Pen(Color.FromArgb(46, 255, 255, 255), Math.Max(1f, F(0.8f))))
-            using (var dark = new Pen(Color.FromArgb(120, 0, 0, 0), Math.Max(1f, F(0.8f))))
+            using (var light = Theme.Pen580(Color.FromArgb(46, 255, 255, 255), Math.Max(1f, F(0.8f))))
+            using (var dark = Theme.Pen580(Color.FromArgb(120, 0, 0, 0), Math.Max(1f, F(0.8f))))
             {
                 for (int i = 0; i < ridges; i++)
                 {
@@ -90,20 +90,20 @@ namespace Mischpult.UI
                     g.DrawLine(i % 2 == 0 ? (lit ? light : dark) : dark, p1, p2);
                 }
             }
-            using (var pen = new Pen(Color.FromArgb(0x05, 0x05, 0x06), F(1))) g.DrawEllipse(pen, outer);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x05, 0x05, 0x06), F(1))) g.DrawEllipse(pen, outer);
 
             // Kappe: gedrehtes Aluminium
             float ir = radius * 0.72f;
             var inner = new RectangleF(c.X - ir, c.Y - ir, ir * 2, ir * 2);
             Color hi = hover ? Color.FromArgb(0xd6, 0xda, 0xe0) : Color.FromArgb(0xbd, 0xc2, 0xc9);
             Color lo = hover ? Color.FromArgb(0x5e, 0x63, 0x6b) : Color.FromArgb(0x4c, 0x51, 0x58);
-            using (var b = new LinearGradientBrush(inner, hi, lo, 55f))
+            using (var b = Theme.Grad580(inner, hi, lo, 55f))
                 g.FillEllipse(b, inner);
             // Drehrillen (konzentrisch)
             for (int k = 1; k <= 4; k++)
             {
                 float rr = ir * k / 5f;
-                using (var pen = new Pen(Color.FromArgb(k % 2 == 0 ? 22 : 16, k % 2 == 0 ? 255 : 0, k % 2 == 0 ? 255 : 0, k % 2 == 0 ? 255 : 0), Math.Max(1f, F(0.7f))))
+                using (var pen = Theme.Pen580(Color.FromArgb(k % 2 == 0 ? 22 : 16, k % 2 == 0 ? 255 : 0, k % 2 == 0 ? 255 : 0, k % 2 == 0 ? 255 : 0), Math.Max(1f, F(0.7f))))
                     g.DrawEllipse(pen, c.X - rr, c.Y - rr, rr * 2, rr * 2);
             }
             // Glanzpunkt
@@ -116,8 +116,8 @@ namespace Mischpult.UI
                     g.FillEllipse(pb, gl);
             }
             // Kante der Kappe
-            using (var pen = new Pen(Color.FromArgb(150, 0x10, 0x11, 0x13), F(1))) g.DrawEllipse(pen, inner);
-            using (var pen = new Pen(Color.FromArgb(60, 255, 255, 255), Math.Max(1f, F(0.7f))))
+            using (var pen = Theme.Pen580(Color.FromArgb(150, 0x10, 0x11, 0x13), F(1))) g.DrawEllipse(pen, inner);
+            using (var pen = Theme.Pen580(Color.FromArgb(60, 255, 255, 255), Math.Max(1f, F(0.7f))))
                 g.DrawArc(pen, inner.X + F(0.8f), inner.Y + F(0.8f), inner.Width - F(1.6f), inner.Height - F(1.6f), 190, 80);
 
             // Zeiger: eingraviert, laeuft bis in den Griff
@@ -138,13 +138,13 @@ namespace Mischpult.UI
         {
             FillEllipse(g, Color.FromArgb(120, 0, 0, 0), cx, cy + F(0.6f), r + F(0.8f));
             var rc = new RectangleF(cx - r, cy - r, r * 2, r * 2);
-            using (var b = new LinearGradientBrush(rc, Color.FromArgb(0xa9, 0xae, 0xb6), Color.FromArgb(0x3c, 0x40, 0x46), 50f))
+            using (var b = Theme.Grad580(rc, Color.FromArgb(0xa9, 0xae, 0xb6), Color.FromArgb(0x3c, 0x40, 0x46), 50f))
                 g.FillEllipse(b, rc);
-            using (var pen = new Pen(Color.FromArgb(0x0a, 0x0b, 0x0c), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, rc);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x0a, 0x0b, 0x0c), Math.Max(1f, F(0.7f)))) g.DrawEllipse(pen, rc);
             double a = angleDeg * Math.PI / 180;
             float s = r * 0.62f;
-            using (var dark = new Pen(Color.FromArgb(0x16, 0x17, 0x19), Math.Max(1f, F(1.1f))))
-            using (var light = new Pen(Color.FromArgb(70, 255, 255, 255), Math.Max(1f, F(0.6f))))
+            using (var dark = Theme.Pen580(Color.FromArgb(0x16, 0x17, 0x19), Math.Max(1f, F(1.1f))))
+            using (var light = Theme.Pen580(Color.FromArgb(70, 255, 255, 255), Math.Max(1f, F(0.6f))))
             {
                 for (int k = 0; k < 2; k++)
                 {
@@ -167,7 +167,7 @@ namespace Mischpult.UI
             float rad = F(3.5f);
             using (var path = Round(r, rad))
             {
-                using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Lighten(bg, 0.14f), Darken(bg, 0.2f), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Lighten(bg, 0.14f), Darken(bg, 0.2f), LinearGradientMode.Vertical))
                     g.FillPath(b, path);
                 // Licht von hinten: heller Kern
                 using (var pb = new PathGradientBrush(path))
@@ -180,7 +180,7 @@ namespace Mischpult.UI
                 }
             }
             // Glas obendrauf
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y, r.Width, r.Height * 0.5f + 1), Color.FromArgb(70, 255, 255, 255), Color.FromArgb(8, 255, 255, 255), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y, r.Width, r.Height * 0.5f + 1), Color.FromArgb(70, 255, 255, 255), Color.FromArgb(8, 255, 255, 255), LinearGradientMode.Vertical))
                 FillRound(g, b, new RectangleF(r.X + F(1), r.Y + F(1), r.Width - F(2), r.Height * 0.46f), rad - 1);
             StrokeRound(g, Alpha(Lighten(bg, 0.45f), 80), F(1), RectangleF.Inflate(r, -F(0.5f), -F(0.5f)), rad);
         }
@@ -191,9 +191,9 @@ namespace Mischpult.UI
             if (NixieBar) { DrawNixieBezel(g, r); return; }   // 4.0
             if (Style != StyleStudio) { StyledMeterBezel(g, r); return; }
             FillRound(g, Hole, r, F(2.5f));
-            using (var pen = new Pen(Color.FromArgb(150, 0, 0, 0), F(1)))
+            using (var pen = Theme.Pen580(Color.FromArgb(150, 0, 0, 0), F(1)))
                 g.DrawLine(pen, r.X + F(2), r.Y + F(0.5f), r.Right - F(2), r.Y + F(0.5f));
-            using (var pen = new Pen(Color.FromArgb(26, 255, 255, 255), F(1)))
+            using (var pen = Theme.Pen580(Color.FromArgb(26, 255, 255, 255), F(1)))
             {
                 g.DrawLine(pen, r.X + F(2), r.Bottom + F(0.5f), r.Right - F(2), r.Bottom + F(0.5f));
                 g.DrawLine(pen, r.Right + F(0.5f), r.Y + F(2), r.Right + F(0.5f), r.Bottom - F(2));
@@ -206,9 +206,9 @@ namespace Mischpult.UI
             if (NixieBar) { DrawNixieGlass(g, r); return; }   // 4.0
             if (Style != StyleStudio || r.Width <= 0 || r.Height <= 0) return;
             float h = r.Height * 0.38f;
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, h + 2), Color.FromArgb(34, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, h + 2), Color.FromArgb(34, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
                 g.FillRectangle(b, r.X, r.Y, r.Width, h);
-            using (var b = new SolidBrush(Color.FromArgb(16, 255, 255, 255)))
+            using (var b = Solid580(Color.FromArgb(16, 255, 255, 255)))
                 g.FillRectangle(b, r.X, r.Y, Math.Max(1f, F(1.2f)), r.Height);
         }
     }

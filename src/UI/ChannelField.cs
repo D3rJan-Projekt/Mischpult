@@ -53,10 +53,10 @@ namespace Mischpult.UI
             Color dim = Theme.LcdOffText();
             Color c = quiet ? dim : light ? fg : LufsColor(value);
             var numR = new RectangleF(r.X + Theme.F(2), r.Y + Theme.F(3), r.Width - Theme.F(4), r.Height * 0.52f);
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 Theme.Str(g, quiet ? "–" : LufsText(value), Theme.Mono(r.Width < Theme.F(80) ? 13f : 15f), b, numR, Theme.Center);
             float barY = (float)Math.Round(r.Bottom - Theme.F(9)), barX = r.X + Theme.F(6), barW = r.Width - Theme.F(12), barH = Theme.F(3);
-            using (var b = new SolidBrush(light ? Theme.Alpha(fg, 50) : Color.FromArgb(0x20, 0x23, 0x29))) g.FillRectangle(b, barX, barY, barW, barH);
+            using (var b = Theme.Solid580(light ? Theme.Alpha(fg, 50) : Color.FromArgb(0x20, 0x23, 0x29))) g.FillRectangle(b, barX, barY, barW, barH);
             if (!quiet)
             {
                 float f = Math.Max(0f, Math.Min(1f, (value + 40f) / 34f));
@@ -71,8 +71,8 @@ namespace Mischpult.UI
                 }
             }
             float tx = barX + barW * (40f - 14f) / 34f;   // Ziel −14 (Spotify, YouTube)
-            using (var pen = new Pen(light ? fg : Color.FromArgb(0xe8, 0xeb, 0xef), Math.Max(1f, Theme.F(1)))) g.DrawLine(pen, tx, barY - Theme.F(2), tx, barY + barH + Theme.F(1));
-            using (var b = new SolidBrush(dim))
+            using (var pen = Theme.Pen580(light ? fg : Color.FromArgb(0xe8, 0xeb, 0xef), Math.Max(1f, Theme.F(1)))) g.DrawLine(pen, tx, barY - Theme.F(2), tx, barY + barH + Theme.F(1));
+            using (var b = Theme.Solid580(dim))
                 Theme.Str(g, "LUFS " + modeLetter, Theme.Ui(7f, FontStyle.Bold), b, new RectangleF(r.X, barY - Theme.F(11), r.Width, Theme.F(10)), Theme.Center);
             g.SmoothingMode = sm;
         }
@@ -95,7 +95,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.None;
             Color top = Theme.Lighten(col, 0.45f);
             using (var b = new LinearGradientBrush(new RectangleF(area.X, area.Y - 1, area.Width, area.Height + 2), top, Theme.Darken(col, 0.15f), LinearGradientMode.Vertical))
-            using (var pk = new SolidBrush(light ? fg : Color.FromArgb(230, 0xf4, 0xf6, 0xf8)))
+            using (var pk = Theme.Solid580(light ? fg : Color.FromArgb(230, 0xf4, 0xf6, 0xf8)))
                 for (int i = 0; i < bars; i++)
                 {
                     float x = x0 + i * (bw + gap);
@@ -139,7 +139,7 @@ namespace Mischpult.UI
             var inner = RectangleF.Inflate(r, -Theme.F(1), -Theme.F(1));
             if (cover != null) ChannelImages.DrawCover(g, inner, cover, Theme.F(4), playing ? 40 : 120);
             else
-                using (var b = new SolidBrush(Theme.LcdOffText()))
+                using (var b = Theme.Solid580(Theme.LcdOffText()))
                     Theme.Str(g, "♪", Theme.Ui(18f), b, new RectangleF(r.X, r.Y, r.Width, r.Height - Theme.F(10)), Theme.Center);
             string t = string.IsNullOrEmpty(text) ? "Nichts läuft" : text;
             var tr = new RectangleF(r.X + Theme.F(3), r.Bottom - Theme.F(13), r.Width - Theme.F(6), Theme.F(12));
@@ -148,9 +148,9 @@ namespace Mischpult.UI
             bool fits = Theme.TextWidth(g, t, font) <= tr.Width;
             using (var sf = new StringFormat(StringFormatFlags.NoWrap) { Alignment = fits ? StringAlignment.Center : StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
             {
-                using (var sh = new SolidBrush(Color.FromArgb(200, 0, 0, 0)))
+                using (var sh = Theme.Solid580(Color.FromArgb(200, 0, 0, 0)))
                     Theme.Str(g, t, font, sh, new RectangleF(tr.X + 1, tr.Y + 1, tr.Width, tr.Height), sf);
-                using (var b = new SolidBrush(cover != null ? Color.White : Theme.TextDim))
+                using (var b = Theme.Solid580(cover != null ? Color.White : Theme.TextDim))
                     Theme.Str(g, t, font, b, tr, sf);
             }
         }

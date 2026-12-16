@@ -91,7 +91,7 @@ namespace Mischpult.UI
             g.SetClip(ga);
             if (_s.Sounds.Count == 0)
             {
-                using (var b = new SolidBrush(Theme.TextFaint))
+                using (var b = Theme.Solid580(Theme.TextFaint))
                     Theme.Str(g, "Noch keine Sounds.\n\n»Sound hinzufügen« klicken oder Dateien hier hineinziehen\n(WAV, MP3, M4A, WMA, FLAC – bis 3 Minuten).",
                         Theme.Ui(12f), b, ga, Theme.Center);
             }
@@ -105,9 +105,9 @@ namespace Mischpult.UI
             Theme.FillRound(g, _hover == id && enabled ? Theme.HoverFill : Theme.Input, box, Theme.F(3));
             Theme.StrokeRound(g, Theme.DispEdgeHover, Theme.F(1), box, Theme.F(3));
             if (on)
-                using (var pen = new Pen(enabled ? Theme.Accent : Theme.TextFaint, Theme.F(2)))
+                using (var pen = Theme.Pen580(enabled ? Theme.Accent : Theme.TextFaint, Theme.F(2)))
                     g.DrawLines(pen, new[] { new PointF(box.X + Theme.F(3.5f), box.Y + Theme.F(8)), new PointF(box.X + Theme.F(6.5f), box.Y + Theme.F(11.5f)), new PointF(box.X + Theme.F(12.5f), box.Y + Theme.F(4.5f)) });
-            using (var b = new SolidBrush(enabled ? Theme.Text : Theme.TextFaint))
+            using (var b = Theme.Solid580(enabled ? Theme.Text : Theme.TextFaint))
                 Theme.Str(g, text, Theme.Ui(11.5f), b, new RectangleF(box.Right + Theme.F(6), r.Y, r.Width - Theme.F(22), r.Height), Theme.Left);
         }
 
@@ -121,13 +121,13 @@ namespace Mischpult.UI
             Color col = p.Color != 0 ? Color.FromArgb(p.Color) : Color.FromArgb(MixerSettings.Palette[(i + 1) % (MixerSettings.Palette.Length - 1)]);
             Theme.FillVertical(g, r, hover ? Theme.PadHoverTop : Theme.PadTop, hover ? Theme.PadHoverBottom : Theme.PadBottom, Theme.F(6));
             Theme.StrokeRound(g, prog >= 0 ? col : Theme.PanelEdge, Theme.F(prog >= 0 ? 2 : 1), r, Theme.F(6));
-            using (var b = new SolidBrush(col)) g.FillRectangle(b, r.X + Theme.F(1), r.Y + Theme.F(6), Theme.F(4), r.Height - Theme.F(12));
-            using (var b = new SolidBrush(err != null ? Theme.MuteRed : Theme.Text))
+            using (var b = Theme.Solid580(col)) g.FillRectangle(b, r.X + Theme.F(1), r.Y + Theme.F(6), Theme.F(4), r.Height - Theme.F(12));
+            using (var b = Theme.Solid580(err != null ? Theme.MuteRed : Theme.Text))
             using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 Theme.Str(g, p.Name, Theme.Ui(12f, FontStyle.Bold), b, new RectangleF(r.X + Theme.F(12), r.Y + Theme.F(8), r.Width - Theme.F(18), Theme.F(20)), sf);
             string hk = _mixer.PadHotkey(p.Id);
             string sub = err ?? ((hk.Length > 0 ? hk + "  ·  " : "") + (int)Math.Round(p.Volume * 100) + " %");
-            using (var b = new SolidBrush(err != null ? Theme.MuteRed : Theme.TextDim))
+            using (var b = Theme.Solid580(err != null ? Theme.MuteRed : Theme.TextDim))
             using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 Theme.Str(g, sub, Theme.Ui(10f), b, new RectangleF(r.X + Theme.F(12), r.Y + Theme.F(30), r.Width - Theme.F(18), Theme.F(16)), sf);
             if (prog >= 0)

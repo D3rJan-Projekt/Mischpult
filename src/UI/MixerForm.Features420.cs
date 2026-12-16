@@ -97,7 +97,7 @@ namespace Mischpult.UI
             int top = h.StripBottom + Theme.Px(2), bottom = h.ClientSize.Height;
             if (bottom - top < Theme.Px(10)) return;
             var desk = new Rectangle(0, top, h.ClientSize.Width, bottom - top);
-            using (var b = new LinearGradientBrush(new Rectangle(desk.X, desk.Y - 1, desk.Width, desk.Height + 2), Color.FromArgb(170, 0x10, 0x11, 0x14), Color.FromArgb(235, 0x02, 0x02, 0x03), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new Rectangle(desk.X, desk.Y - 1, desk.Width, desk.Height + 2), Color.FromArgb(170, 0x10, 0x11, 0x14), Color.FromArgb(235, 0x02, 0x02, 0x03), LinearGradientMode.Vertical))
                 g.FillRectangle(b, desk);
             var st = g.Save();
             g.SetClip(desk, CombineMode.Intersect);
@@ -119,9 +119,9 @@ namespace Mischpult.UI
                 }
             }
             // Glanzkante vorne und ein schraeger Lichtstreif
-            using (var p = new Pen(Color.FromArgb(70, 255, 255, 255), 1f)) g.DrawLine(p, 0, top, desk.Right, top);
+            using (var p = Theme.Pen580(Color.FromArgb(70, 255, 255, 255), 1f)) g.DrawLine(p, 0, top, desk.Right, top);
             float sx = desk.Width * 0.62f;
-            using (var b = new SolidBrush(Color.FromArgb(10, 255, 255, 255)))
+            using (var b = Theme.Solid580(Color.FromArgb(10, 255, 255, 255)))
                 g.FillPolygon(b, new[] { new PointF(sx, top), new PointF(sx + Theme.F(90), top), new PointF(sx + Theme.F(40), bottom), new PointF(sx - Theme.F(50), bottom) });
             g.Restore(st);
         }
@@ -156,10 +156,10 @@ namespace Mischpult.UI
             try
             {
                 for (int i = 3; i >= 1; i--)
-                    using (var b = new LinearGradientBrush(new RectangleF(pr.X - 1, pr.Y, pr.Width + 2, pr.Height), Color.FromArgb(a / (3 + i), top), Color.FromArgb(a / (3 + i), bot), LinearGradientMode.Horizontal))
+                    using (var b = Theme.Grad580(new RectangleF(pr.X - 1, pr.Y, pr.Width + 2, pr.Height), Color.FromArgb(a / (3 + i), top), Color.FromArgb(a / (3 + i), bot), LinearGradientMode.Horizontal))
                     using (var p = new Pen(b, Theme.F(1.2f + i * 1.3f)))
                         using (var path = Theme.Round(RectangleF.Inflate(pr, -Theme.F(0.5f), -Theme.F(0.5f)), rad)) g.DrawPath(p, path);
-                using (var b = new LinearGradientBrush(new RectangleF(pr.X - 1, pr.Y, pr.Width + 2, pr.Height), Color.FromArgb(a, Theme.Lighten(top, 0.3f)), Color.FromArgb(a, Theme.Lighten(bot, 0.3f)), LinearGradientMode.Horizontal))
+                using (var b = Theme.Grad580(new RectangleF(pr.X - 1, pr.Y, pr.Width + 2, pr.Height), Color.FromArgb(a, Theme.Lighten(top, 0.3f)), Color.FromArgb(a, Theme.Lighten(bot, 0.3f)), LinearGradientMode.Horizontal))
                 using (var p = new Pen(b, Math.Max(1f, Theme.F(1.2f))))
                     using (var path = Theme.Round(RectangleF.Inflate(pr, -Theme.F(0.9f), -Theme.F(0.9f)), Math.Max(0f, rad - Theme.F(0.9f)))) g.DrawPath(p, path);
             }

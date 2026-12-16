@@ -548,9 +548,9 @@ namespace Mischpult.UI
             Theme.Setup(g);
             g.Clear(Theme.MenuBg);
             int left = Math.Max(0, (int)Math.Ceiling((_end - DateTime.Now).TotalSeconds));
-            using (var b = new SolidBrush(Theme.Text))
+            using (var b = Theme.Solid580(Theme.Text))
                 Theme.Str(g, _what + " in " + left + " s", Theme.Ui(15f, FontStyle.Bold), b, new RectangleF(Theme.F(20), Theme.F(18), ClientSize.Width - Theme.F(40), Theme.F(34)), Theme.Left);
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Der Sleep-Timer ist abgelaufen. Noch wach? Dann auf „Abbrechen“.", Theme.Ui(11f), b, new RectangleF(Theme.F(20), Theme.F(60), ClientSize.Width - Theme.F(40), Theme.F(40)), Theme.Wrap);
             var bar = new RectangleF(Theme.F(20), Theme.F(102), ClientSize.Width - Theme.F(40), Theme.F(5));
             Theme.FillRound(g, Theme.Deep, bar, Theme.F(2));

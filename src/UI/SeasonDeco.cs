@@ -58,7 +58,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float span = Theme.F(46), sag = Theme.F(4), top = height - Theme.F(9);
             int n = Math.Max(2, (int)(width / span) + 1);
-            using (var wire = new Pen(Color.FromArgb(0x22, 0x3a, 0x22), Math.Max(1f, Theme.F(1.2f))))
+            using (var wire = Theme.Pen580(Color.FromArgb(0x22, 0x3a, 0x22), Math.Max(1f, Theme.F(1.2f))))
             {
                 var pts = new List<PointF>();
                 for (int i = 0; i <= n * 8; i++)
@@ -78,10 +78,10 @@ namespace Mischpult.UI
                 float bw = Theme.F(4), bh = Theme.F(6);
                 var r = new RectangleF(x - bw / 2f, y, bw, bh);
                 if (on)
-                    using (var b = new SolidBrush(Color.FromArgb(60, c))) g.FillEllipse(b, RectangleF.Inflate(r, Theme.F(3), Theme.F(3)));
-                using (var b = new SolidBrush(on ? c : Theme.Darken(c, 0.6f))) g.FillEllipse(b, r);
-                using (var b = new SolidBrush(Color.FromArgb(0x30, 0x30, 0x30))) g.FillRectangle(b, x - Theme.F(1.5f), y - Theme.F(1.5f), Theme.F(3), Theme.F(2));
-                if (on) using (var b = new SolidBrush(Color.FromArgb(150, 255, 255, 255))) g.FillEllipse(b, r.X + bw * 0.25f, r.Y + bh * 0.2f, bw * 0.3f, bh * 0.3f);
+                    using (var b = Theme.Solid580(Color.FromArgb(60, c))) g.FillEllipse(b, RectangleF.Inflate(r, Theme.F(3), Theme.F(3)));
+                using (var b = Theme.Solid580(on ? c : Theme.Darken(c, 0.6f))) g.FillEllipse(b, r);
+                using (var b = Theme.Solid580(Color.FromArgb(0x30, 0x30, 0x30))) g.FillRectangle(b, x - Theme.F(1.5f), y - Theme.F(1.5f), Theme.F(3), Theme.F(2));
+                if (on) using (var b = Theme.Solid580(Color.FromArgb(150, 255, 255, 255))) g.FillEllipse(b, r.X + bw * 0.25f, r.Y + bh * 0.2f, bw * 0.3f, bh * 0.3f);
             }
             g.SmoothingMode = sm;
         }
@@ -112,15 +112,15 @@ namespace Mischpult.UI
             {
                 float rw = w * (i == 1 ? 0.56f : 0.5f), rx = r.X + (i == 0 ? 0 : i == 1 ? w * 0.22f : w * 0.5f);
                 var er = new RectangleF(rx, y, rw, h);
-                using (var b = new LinearGradientBrush(er, Theme.Lighten(orange, 0.15f), Theme.Darken(orange, 0.35f), 90f)) g.FillEllipse(b, er);
-                using (var p = new Pen(Theme.Darken(orange, 0.45f), Math.Max(0.8f, Theme.F(0.7f)))) g.DrawEllipse(p, er);
+                using (var b = Theme.Grad580(er, Theme.Lighten(orange, 0.15f), Theme.Darken(orange, 0.35f), 90f)) g.FillEllipse(b, er);
+                using (var p = Theme.Pen580(Theme.Darken(orange, 0.45f), Math.Max(0.8f, Theme.F(0.7f)))) g.DrawEllipse(p, er);
             }
             // Stiel
-            using (var b = new SolidBrush(Color.FromArgb(0x4a, 0x6b, 0x22)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x4a, 0x6b, 0x22)))
                 g.FillRectangle(b, r.X + w * 0.46f, y - Theme.F(3), w * 0.1f, Theme.F(4));
             // Gesicht leuchtet
             var glow = Color.FromArgb((int)(255 * flick), 255, (int)(200 * flick + 40), 60);
-            using (var b = new SolidBrush(glow))
+            using (var b = Theme.Solid580(glow))
             {
                 float ex = w * 0.13f, ey = h * 0.17f, cy = y + h * 0.36f;
                 g.FillPolygon(b, new[] { new PointF(r.X + w * 0.27f, cy + ey), new PointF(r.X + w * 0.27f + ex, cy + ey), new PointF(r.X + w * 0.27f + ex / 2f, cy) });
@@ -141,7 +141,7 @@ namespace Mischpult.UI
         {
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var p = new Pen(Color.FromArgb(70, 230, 230, 230), Math.Max(0.6f, Theme.F(0.6f))))
+            using (var p = Theme.Pen580(Color.FromArgb(70, 230, 230, 230), Math.Max(0.6f, Theme.F(0.6f))))
             {
                 var c = new PointF(0, 0);
                 int spokes = 5;
@@ -213,7 +213,7 @@ namespace Mischpult.UI
                 float R = Theme.F(16) * ease;
                 int alpha = (int)(255 * (1 - u));
                 var rnd = new Random(b.Seed);
-                using (var br = new SolidBrush(Color.FromArgb(alpha, b.Color)))
+                using (var br = Theme.Solid580(Color.FromArgb(alpha, b.Color)))
                 using (var tail = new Pen(Color.FromArgb(alpha / 3, b.Color), Math.Max(0.8f, Theme.F(0.8f))))
                     for (int i = 0; i < 14; i++)
                     {

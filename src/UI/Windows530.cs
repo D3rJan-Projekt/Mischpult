@@ -77,7 +77,7 @@ namespace Mischpult.UI
         protected override void PaintContent(Graphics g, RectangleF r)
         {
             _zones.Clear();
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Eine Szene ist ein gespeicherter Mix, den du mit einem Klick lädst. Such dir aus, wofür du sie brauchst – Mischpult stellt die Lautstärken für deine Kanäle passend ein. Alles andere bleibt, wie es gerade ist.",
                     Theme.Ui(10.5f), b, new RectangleF(r.X + Theme.F(4), r.Y + Theme.F(4), r.Width - Theme.F(8), Theme.F(42)), Theme.Wrap);
 
@@ -118,7 +118,7 @@ namespace Mischpult.UI
                 Label(g, made ? "✓ ANGELEGT" : "GIBT ES SCHON", br, made ? Theme.OkText : Theme.TextDim, 8f, true, Theme.Center);
             }
             Label(g, st.Name, new RectangleF(x, cr.Y + Theme.F(9), w - badge - Theme.F(6), Theme.F(24)), Theme.Text, 12f, true);
-            using (var b = new SolidBrush(Theme.TextDim)) Theme.Str(g, st.Short, Theme.Ui(9.5f), b, new RectangleF(x, cr.Y + Theme.F(32), w, Theme.F(34)), Theme.Wrap);
+            using (var b = Theme.Solid580(Theme.TextDim)) Theme.Str(g, st.Short, Theme.Ui(9.5f), b, new RectangleF(x, cr.Y + Theme.F(32), w, Theme.F(34)), Theme.Wrap);
 
             float cy = cr.Y + Theme.F(65), cx = x, lim = cr.Right - Theme.F(12);
             if (plan.Ok)
@@ -156,7 +156,7 @@ namespace Mischpult.UI
             DuckStartWindow520.Glyph(g, ir, "custom", Theme.TextDim);
             float x = cr.X + Theme.F(64), w = cr.Right - x - Theme.F(12);
             Label(g, "Eigene Szene speichern", new RectangleF(x, cr.Y + Theme.F(9), w, Theme.F(24)), Theme.Text, 12f, true);
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Stell die Fader so, wie du es magst, und speichere den Mix unter einem eigenen Namen.",
                     Theme.Ui(9.5f), b, new RectangleF(x, cr.Y + Theme.F(32), w, Theme.F(52)), Theme.Wrap);
             float bw = Theme.F(112);
@@ -171,7 +171,7 @@ namespace Mischpult.UI
         {
             var r = new RectangleF(x, y, Theme.F(28), Theme.F(18));
             Theme.FillRound(g, Theme.Alpha(Theme.Text, 26), r, Theme.F(5));
-            using (var b = new SolidBrush(Theme.TextDim)) Theme.Str(g, "+" + n, Theme.Ui(8.5f, FontStyle.Bold), b, r, Theme.Center);
+            using (var b = Theme.Solid580(Theme.TextDim)) Theme.Str(g, "+" + n, Theme.Ui(8.5f, FontStyle.Bold), b, r, Theme.Center);
         }
 
         private float Chip(Graphics g, string id, float db, float x, float y, float lim)
@@ -187,7 +187,7 @@ namespace Mischpult.UI
             var r = new RectangleF(x, y, w, Theme.F(18));
             Theme.FillRound(g, Theme.Alpha(c, mute ? 18 : 55), r, Theme.F(5));
             Theme.StrokeRound(g, Theme.Alpha(c, mute ? 70 : 150), Theme.F(1), r, Theme.F(5));
-            using (var b = new SolidBrush(mute ? Theme.TextFaint : Theme.Text)) Theme.Str(g, name, f, b, r, Theme.Center);
+            using (var b = Theme.Solid580(mute ? Theme.TextFaint : Theme.Text)) Theme.Str(g, name, f, b, r, Theme.Center);
             return x + w + Theme.F(5);
         }
     }
@@ -270,7 +270,7 @@ namespace Mischpult.UI
         protected override void PaintContent(Graphics g, RectangleF r)
         {
             _zones.Clear();
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, "Von oben nach unten so, wie es in der Leiste steht. ▲ ▼ verschieben, ✕ nimmt raus – du siehst es sofort im Pult. Rechtsklick auf eine eigene Taste in der Leiste öffnet dieses Fenster wieder.",
                     Theme.Ui(10f), b, new RectangleF(r.X + Theme.F(4), r.Y + Theme.F(2), r.Width - Theme.F(8), Theme.F(40)), Theme.Wrap);
 

@@ -27,7 +27,7 @@ namespace Mischpult.UI
             g.SmoothingMode = rad > 0 ? SmoothingMode.AntiAlias : SmoothingMode.None;
             var c = Color.FromArgb((int)Math.Round(Math.Min(0.7f, NightDim) * 255), 0, 0, 0);
             if (rad > 0) FillRound(g, c, r, rad);
-            else using (var b = new SolidBrush(c)) g.FillRectangle(b, r);
+            else using (var b = Theme.Solid580(c)) g.FillRectangle(b, r);
             g.SmoothingMode = sm;
         }
 

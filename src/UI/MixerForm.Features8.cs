@@ -128,7 +128,7 @@ namespace Mischpult.UI
             {
                 var g = e.Graphics;
                 var r = ClientRectangle;
-                using (var b = new SolidBrush(Color.FromArgb(0x08, 0x08, 0x0a))) g.FillRectangle(b, r);
+                using (var b = Theme.Solid580(Color.FromArgb(0x08, 0x08, 0x0a))) g.FillRectangle(b, r);
                 float lv = _m.AmbiOn ? _m.AmbiLevel : 0f;
                 Color c = _m.AmbiColor;
                 int aOut = _m.AmbiOn ? (int)(35 + 220 * lv) : 0, aIn = _m.AmbiOn ? (int)(10 + 60 * lv) : 0;
@@ -142,7 +142,7 @@ namespace Mischpult.UI
                 var gr = _side == Side.Bottom ? new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2) : new RectangleF(r.X - 1, r.Y, r.Width + 2, r.Height);
                 Color inner = Color.FromArgb(aIn, c), outer = Color.FromArgb(aOut, Theme.Lighten(c, 0.15f));
                 bool outerFirst = _side == Side.Left;   // links: aussen = links; rechts/unten: aussen = rechts/unten
-                using (var b = new LinearGradientBrush(gr, outerFirst ? outer : inner, outerFirst ? inner : outer, mode))
+                using (var b = Theme.Grad580(gr, outerFirst ? outer : inner, outerFirst ? inner : outer, mode))
                     g.FillRectangle(b, r);
             }
         }
@@ -268,7 +268,7 @@ namespace Mischpult.UI
                     float iw = _bgSource.Width * k, ih = _bgSource.Height * k;
                     g.DrawImage(_bgSource, new RectangleF((w - iw) / 2f, (h - ih) / 2f, iw, ih));
                     int dim = Math.Max(0, Math.Min(95, _settings.BgDim ?? 55));
-                    using (var b = new SolidBrush(Color.FromArgb(dim * 255 / 100, 0, 0, 0))) g.FillRectangle(b, 0, 0, w, h);
+                    using (var b = Theme.Solid580(Color.FromArgb(dim * 255 / 100, 0, 0, 0))) g.FillRectangle(b, 0, 0, w, h);
                 }
             }
             else if (_settings.SkyOn && ClientSize.Width > 10 && ClientSize.Height > 10)

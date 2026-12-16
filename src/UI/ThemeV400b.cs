@@ -35,11 +35,11 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float rad = Math.Min(r.Width / 2f, F(4));
             FillRound(g, Color.FromArgb(0x0c, 0x07, 0x05), r, rad);
-            using (var b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y, r.Width + 2, r.Height), Color.FromArgb(60, 0x6a, 0x40, 0x22), Color.FromArgb(10, 0x6a, 0x40, 0x22), LinearGradientMode.Horizontal))
+            using (var b = Theme.Grad580(new RectangleF(r.X - 1, r.Y, r.Width + 2, r.Height), Color.FromArgb(60, 0x6a, 0x40, 0x22), Color.FromArgb(10, 0x6a, 0x40, 0x22), LinearGradientMode.Horizontal))
                 FillRoundBrush(g, b, r, rad);
-            using (var pen = new Pen(Color.FromArgb(70, 0xff, 0xd8, 0xb0), Math.Max(1f, F(0.8f)))) g.DrawPath(pen, Round(r, rad));
+            using (var pen = Theme.Pen580(Color.FromArgb(70, 0xff, 0xd8, 0xb0), Math.Max(1f, F(0.8f)))) g.DrawPath(pen, Round(r, rad));
             // Sockel unten, Spitze oben
-            using (var b = new SolidBrush(Color.FromArgb(0x30, 0x2a, 0x26)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x30, 0x2a, 0x26)))
                 g.FillRectangle(b, r.X + F(1), r.Bottom - F(1.5f), r.Width - F(2), F(1.5f));
             g.SmoothingMode = sm;
         }
@@ -48,9 +48,9 @@ namespace Mischpult.UI
         private static void DrawNixieGlass(Graphics g, RectangleF r)
         {
             if (r.Width <= 0 || r.Height <= 0) return;
-            using (var b = new SolidBrush(Color.FromArgb(26, 255, 236, 210)))
+            using (var b = Theme.Solid580(Color.FromArgb(26, 255, 236, 210)))
                 g.FillRectangle(b, r.X + F(1), r.Y + F(2), Math.Max(1f, F(1.2f)), r.Height - F(4));
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, F(14) + 2), Color.FromArgb(40, 255, 240, 220), Color.FromArgb(0, 255, 240, 220), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, F(14) + 2), Color.FromArgb(40, 255, 240, 220), Color.FromArgb(0, 255, 240, 220), LinearGradientMode.Vertical))
                 g.FillRectangle(b, r.X, r.Y, r.Width, F(14));
         }
 
@@ -176,9 +176,9 @@ namespace Mischpult.UI
             float cw = (r.Width - padX * 2) / cols, ch = (r.Height - padY * 2) / rows;
             var font = Ui(Math.Max(6f, Math.Min(cw, ch) / S * 0.78f), FontStyle.Bold);
             Color on = ClockGlow, off = Color.FromArgb(0x2c, 0x2e, 0x33);
-            using (var bOn = new SolidBrush(on))
-            using (var bGlow = new SolidBrush(Color.FromArgb(55, on)))
-            using (var bOff = new SolidBrush(off))
+            using (var bOn = Theme.Solid580(on))
+            using (var bGlow = Theme.Solid580(Color.FromArgb(55, on)))
+            using (var bOff = Theme.Solid580(off))
                 for (int row = 0; row < rows; row++)
                 {
                     var line = grid[row];
@@ -216,7 +216,7 @@ namespace Mischpult.UI
             float px = 10f;
             var inner = RectangleF.Inflate(r, -F(4), -F(1));
             while (px > 6f && TextWidth(g, t, Ui(px, FontStyle.Bold)) > inner.Width) px -= 0.5f;
-            using (var b = new SolidBrush(ClockGlow)) Str(g, t, Ui(px, FontStyle.Bold), b, new RectangleF(inner.X, inner.Y, inner.Width, inner.Height - F(2)), Center);
+            using (var b = Theme.Solid580(ClockGlow)) Str(g, t, Ui(px, FontStyle.Bold), b, new RectangleF(inner.X, inner.Y, inner.Width, inner.Height - F(2)), Center);
             float d = Math.Max(1.5f, F(1.6f));
             for (int i = 0; i < 4; i++)
                 FillEllipse(g, i < dots ? ClockGlow : Color.FromArgb(0x2c, 0x2e, 0x33), r.X + r.Width / 2f + (i - 1.5f) * F(5), r.Bottom - F(2.5f), d / 2f);
@@ -264,7 +264,7 @@ namespace Mischpult.UI
                     FillEllipse(g, lit ? on : off, cx, cy, d / 2f);
                 }
                 if (labels && c % 2 == 0)
-                    using (var b = new SolidBrush(Color.FromArgb(0x7a, 0x80, 0x88)))
+                    using (var b = Theme.Solid580(Color.FromArgb(0x7a, 0x80, 0x88)))
                         Str(g, c == 0 ? "STD" : c == 2 ? "MIN" : "SEK", font, b, new RectangleF(cx - colW / 2f, r.Bottom - padY - labelH, colW * 2, labelH), Center);
             }
         }

@@ -221,7 +221,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Theme.FillRound(g, Color.FromArgb(225, 0x0b, 0x0c, 0x0f), box, Theme.F(3));
             Theme.StrokeRound(g, Color.FromArgb(0x3a, 0x40, 0x4a), Theme.F(1), box, Theme.F(3));
-            using (var b = new SolidBrush(Color.FromArgb(0xf2, 0xf4, 0xf6))) Theme.Str(g, text, font, b, box, Theme.Center);
+            using (var b = Theme.Solid580(Color.FromArgb(0xf2, 0xf4, 0xf6))) Theme.Str(g, text, font, b, box, Theme.Center);
             g.SmoothingMode = sm;
             g.Restore(st);
         }
@@ -762,17 +762,17 @@ namespace Mischpult.UI
                 : (others[_dropIdx - 1].Rect.Right + others[_dropIdx].Rect.X) / 2f;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var b = new SolidBrush(Color.FromArgb(140, 0, 0, 0))) g.FillRectangle(b, _dragRect);
+            using (var b = Theme.Solid580(Color.FromArgb(140, 0, 0, 0))) g.FillRectangle(b, _dragRect);
             float gw = Math.Max(Theme.F(70), Math.Min(_dragRect.Width, Theme.F(200)));
             var gr = new RectangleF(_dragX - gw / 2f, _dragRect.Y + Theme.F(6), gw, _dragRect.Height - Theme.F(12));
             Theme.FillRound(g, Color.FromArgb(70, Theme.Accent), gr, Theme.F(5));
             Theme.StrokeRound(g, Theme.Accent, Theme.F(1.5f), gr, Theme.F(5));
-            using (var b = new SolidBrush(Color.White))
+            using (var b = Theme.Solid580(Color.White))
                 Theme.Str(g, ItemLabel(_dragKey), Theme.Ui(10f, FontStyle.Bold), b, gr, Theme.Center);
             float t = Theme.F(3);
             using (var pen = new Pen(Theme.Accent, t) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 g.DrawLine(pen, lineX, Theme.F(7), lineX, Height - Theme.F(7));
-            using (var b = new SolidBrush(Theme.Accent))
+            using (var b = Theme.Solid580(Theme.Accent))
             {
                 float a = Theme.F(5);
                 g.FillPolygon(b, new[] { new PointF(lineX - a, Theme.F(3)), new PointF(lineX + a, Theme.F(3)), new PointF(lineX, Theme.F(3) + a) });
@@ -869,6 +869,15 @@ namespace Mischpult.UI
                 }
             }
             return r;
+        }
+
+        /// <summary>5.8: Zwischenbilder freigeben (Pult laenger versteckt) – beim naechsten Zeichnen neu.</summary>
+        public void Release580()
+        {
+            _cache.Release(); _lit.Release(); _comp.Release(); _info.Release();
+            _litOk = false;
+            _cacheKey = null;
+            _compValid = false;
         }
 
         /// <summary>Aussehen geaendert (Farben, Schrift): festen Teil neu zeichnen.</summary>
@@ -1091,7 +1100,7 @@ namespace Mischpult.UI
             if (Width < 10 || Height < 10) return;
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             try { PaintBridge(e); if (DuckLinesOn && DuckFrom != null) DrawDuckLines(e.Graphics); if (_hoverX >= 0 && _specShown) DrawSpecHover(e.Graphics); if (_dragging) DrawDragOverlay(e.Graphics); }
-            finally { FrameStats.AddPaint(System.Diagnostics.Stopwatch.GetTimestamp() - t0); }
+            finally { FrameStats.AddPaint(System.Diagnostics.Stopwatch.GetTimestamp() - t0, Perf580.Bridge); }
         }
 
         private void PaintBridge(PaintEventArgs e)
@@ -1182,10 +1191,10 @@ namespace Mischpult.UI
                 bool lightBody = Theme.Luma(Theme.Body) > 0.5f;   // Vintage: dunkles Holz trotz hellem Design
                 Color b1 = lightBody ? Theme.Darken(Theme.Body, 0.12f) : Theme.Darken(Theme.Body, 0.35f);
                 Color b2 = lightBody ? Theme.Darken(Theme.Body, 0.05f) : Theme.Darken(Theme.Body, 0.15f);
-                using (var br = new LinearGradientBrush(new RectangleF(band.X, band.Y - 1, band.Width, band.Height + 2), b1, b2, LinearGradientMode.Vertical))
+                using (var br = Theme.Grad580(new RectangleF(band.X, band.Y - 1, band.Width, band.Height + 2), b1, b2, LinearGradientMode.Vertical))
                     Theme.FillRound(g, br, band, Theme.F(6));
                 Theme.StrokeRound(g, lightBody ? Theme.Darken(Theme.Body, 0.22f) : Color.FromArgb(0x03, 0x03, 0x04), Theme.F(1), band, Theme.F(6));
-                using (var pen = new Pen(lightBody ? Color.FromArgb(200, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255), Theme.F(1)))
+                using (var pen = Theme.Pen580(lightBody ? Color.FromArgb(200, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255), Theme.F(1)))
                     g.DrawLine(pen, band.X + Theme.F(6), band.Bottom + Theme.F(0.5f), band.Right - Theme.F(6), band.Bottom + Theme.F(0.5f));
                 foreach (var c in _cols)
                 {
@@ -1456,6 +1465,25 @@ namespace Mischpult.UI
                     g.Restore(st);
                 }
             });
+            if (Theme.Pool580)
+            {
+                // 5.8: ein Neuzeichnen-Auftrag fuer alles Geaenderte statt einem pro Spalte (Windows zeichnet ohnehin das umgebende Rechteck)
+                var u = Rectangle.Empty;
+                foreach (var c in _changed) u = Union580(u, ColRect(c));
+                foreach (var c in _infoChanged)
+                    if (!_changed.Contains(c)) { int k = InfoRectsOf(c); for (int i = 0; i < k; i++) u = Union580(u, c.InfoRects[i]); }
+                if (spec) u = Union580(u, SpecRect());
+                if (gonio) u = Union580(u, _gonio.LiveBounds);
+                if (clock) u = Union580(u, ClockRect);
+                if (loud) u = Union580(u, _loudView.LiveBounds);
+                if (osc) u = Union580(u, _osc.LiveBounds);
+                if (cov) u = Union580(u, _coverV.LiveBounds);
+                if (pcv) u = Union580(u, _pcV.LiveBounds);
+                if (tuv) u = Union580(u, _tubeV.LiveBounds);
+                if (rav) u = Union580(u, _radarV.LiveBounds);
+                if (!u.IsEmpty) Invalidate(u);
+                return;
+            }
             foreach (var c in _changed) Invalidate(ColRect(c));
             foreach (var c in _infoChanged)
                 if (!_changed.Contains(c)) { int k = InfoRectsOf(c); for (int i = 0; i < k; i++) Invalidate(c.InfoRects[i]); }
@@ -1470,6 +1498,12 @@ namespace Mischpult.UI
             if (rav) Invalidate(_radarV.LiveBounds);
         }
 
+        private static Rectangle Union580(Rectangle u, Rectangle r)
+        {
+            if (r.Width <= 0 || r.Height <= 0) return u;
+            return u.IsEmpty ? r : Rectangle.Union(u, r);
+        }
+
         private void DrawStatic(Graphics g, Col c)
         {
             var s = c.Strip;
@@ -1478,11 +1512,11 @@ namespace Mischpult.UI
             // Fenster
             Theme.FillRound(g, Color.FromArgb(0x0b, 0x0c, 0x0f), w, Theme.F(5));
             if (s.IsHot)
-                using (var b = new SolidBrush(Color.FromArgb(14, 255, 255, 255))) Theme.FillRound(g, b, w, Theme.F(5));
+                using (var b = Theme.Solid580(Color.FromArgb(14, 255, 255, 255))) Theme.FillRound(g, b, w, Theme.F(5));
             Theme.StrokeRound(g, s.IsHot ? Theme.Alpha(Theme.Lighten(col, 0.2f), 170) : Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(s.IsHot ? 1.5f : 1f), w, Theme.F(5));
             // Farbkante oben
             using (var path = Theme.RoundTopBand(w, Theme.F(5), Theme.F(3)))
-            using (var b = new SolidBrush(s.IsDimmed ? Theme.Darken(col, 0.5f) : col)) g.FillPath(b, path);
+            using (var b = Theme.Solid580(s.IsDimmed ? Theme.Darken(col, 0.5f) : col)) g.FillPath(b, path);
             // Nummer + Name
             string name = s.DisplayName ?? "";
             var nr = new RectangleF(w.X + Theme.F(4), w.Y + Theme.F(5), w.Width - Theme.F(8), Theme.F(15));
@@ -1493,7 +1527,7 @@ namespace Mischpult.UI
                 numW = Theme.F(num.Length > 1 ? 18 : 14);
                 var chip = new RectangleF((float)Math.Round(nr.X), (float)Math.Round(nr.Y + Theme.F(1)), (float)Math.Round(numW), (float)Math.Round(Theme.F(13)));
                 Theme.FillRound(g, s.IsDimmed ? Theme.Darken(col, 0.5f) : col, chip, Theme.F(3));
-                using (var b = new SolidBrush(Theme.TextOn(col))) Theme.Str(g, num, Theme.Ui(9f, FontStyle.Bold), b, chip, Theme.Center);
+                using (var b = Theme.Solid580(Theme.TextOn(col))) Theme.Str(g, num, Theme.Ui(9f, FontStyle.Bold), b, chip, Theme.Center);
                 numW += Theme.F(4);
             }
             var tr = new RectangleF(nr.X + numW, nr.Y, nr.Width - numW, nr.Height);
@@ -1506,7 +1540,7 @@ namespace Mischpult.UI
                 if (numW <= 0) numW = 1f;   // Name links neben dem Icon statt mittig
             }
             if (tr.Width > Theme.F(8))
-                using (var b = new SolidBrush(s.IsDimmed ? Color.FromArgb(0x7a, 0x80, 0x89) : Color.FromArgb(0xe8, 0xeb, 0xef)))
+                using (var b = Theme.Solid580(s.IsDimmed ? Color.FromArgb(0x7a, 0x80, 0x89) : Color.FromArgb(0xe8, 0xeb, 0xef)))
                     Theme.Str(g, name, Theme.Fit(g, name, tr.Width - Theme.F(2), 10f, 7.5f), b, tr, numW > 0 ? Theme.Left : Theme.Center);
             if (VuStyle && !c.Vu.IsEmpty)
             {
@@ -1520,7 +1554,7 @@ namespace Mischpult.UI
             DrawBar(g, c, c.Bar2, c.Segs, true, 0, -1, s.IsDimmed);
             // Skala
             var font = Theme.Ui(7.5f, FontStyle.Bold);
-            using (var b = new SolidBrush(Color.FromArgb(0x7c, 0x85, 0x91)))
+            using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
                 foreach (int db in new[] { 0, -6, -18, -40 })
                 {
                     float y = c.Bar1.Bottom - MeterBallistics.Iec(db) * c.Bar1.Height;

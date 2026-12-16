@@ -117,14 +117,14 @@ namespace Mischpult.UI
             {
                 var f = Theme.Ui(15f, FontStyle.Bold);
                 float h = g.MeasureString(Heading, f, (int)r.Width).Height;
-                using (var b = new SolidBrush(Theme.Text)) Theme.Str(g, Heading, f, b, new RectangleF(r.X, y, r.Width, h + 2), Theme.Wrap);
+                using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, Heading, f, b, new RectangleF(r.X, y, r.Width, h + 2), Theme.Wrap);
                 y += h + Theme.F(6);
             }
             if (!string.IsNullOrEmpty(Body))
             {
                 var f = Theme.Ui(10.5f);
                 float h = g.MeasureString(Body, f, (int)r.Width).Height;
-                using (var b = new SolidBrush(Theme.TextDim)) Theme.Str(g, Body, f, b, new RectangleF(r.X, y, r.Width, h + 2), Theme.Wrap);
+                using (var b = Theme.Solid580(Theme.TextDim)) Theme.Str(g, Body, f, b, new RectangleF(r.X, y, r.Width, h + 2), Theme.Wrap);
                 y += h + Theme.F(10);
             }
             if (List != null && List.Length > 0)
@@ -134,7 +134,7 @@ namespace Mischpult.UI
                 for (int i = 0; i < List.Length; i++)
                 {
                     float cx = r.X + (i % 2) * (cw + Theme.F(10)), cy = y + (i / 2) * Theme.F(19);
-                    using (var dot = new SolidBrush(Theme.Accent)) g.FillEllipse(dot, cx + Theme.F(2), cy + Theme.F(7), Theme.F(5), Theme.F(5));
+                    using (var dot = Theme.Solid580(Theme.Accent)) g.FillEllipse(dot, cx + Theme.F(2), cy + Theme.F(7), Theme.F(5), Theme.F(5));
                     Label(g, List[i], new RectangleF(cx + Theme.F(13), cy, cw - Theme.F(13), Theme.F(19)), Theme.Text, 10f, false, VCenter);
                 }
                 y += (int)Math.Ceiling(List.Length / 2.0) * Theme.F(19) + Theme.F(8);

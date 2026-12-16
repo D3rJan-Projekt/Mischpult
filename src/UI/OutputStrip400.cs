@@ -53,7 +53,7 @@ namespace Mischpult.UI
             float pad = Theme.F(5), labelH = Theme.F(11);
             float bw = (r.Width - 2 * pad) / n;
             float top = r.Y + pad, bottom = r.Bottom - pad - labelH;
-            using (var grid = new Pen(Theme.Alpha(Theme.Grid, 160), 1f))
+            using (var grid = Theme.Pen580(Theme.Alpha(Theme.Grid, 160), 1f))
                 foreach (float db in new[] { -6f, -18f, -36f })
                 {
                     float y = bottom - (db + 54f) / 54f * (bottom - top);
@@ -65,8 +65,8 @@ namespace Mischpult.UI
                 float h = _sur[i] * (bottom - top);
                 Color c = _sur[i] > (54f - 6f) / 54f ? Theme.MeterRed : _sur[i] > (54f - 18f) / 54f ? Theme.SoloAmber : Theme.LedGreen;
                 if (Dimmed) c = Theme.Darken(c, 0.5f);
-                using (var b = new SolidBrush(Theme.Alpha(c, 60))) g.FillRectangle(b, x, top, w, bottom - top);
-                if (h > 0.5f) using (var b = new SolidBrush(c)) g.FillRectangle(b, x, bottom - h, w, h);
+                using (var b = Theme.Solid580(Theme.Alpha(c, 60))) g.FillRectangle(b, x, top, w, bottom - top);
+                if (h > 0.5f) using (var b = Theme.Solid580(c)) g.FillRectangle(b, x, bottom - h, w, h);
                 Theme.Label(g, names != null && i < names.Length ? names[i] : (i + 1).ToString(), new RectangleF(r.X + pad + i * bw - Theme.F(4), bottom + Theme.F(1), bw + Theme.F(8), labelH),
                     Theme.Center, Theme.TextDim, n > 6 ? 6.5f : 7f);
             }

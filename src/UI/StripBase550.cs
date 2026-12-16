@@ -64,7 +64,7 @@ namespace Mischpult.UI
             {
                 // so klein, dass es in zwei Zeilen passt (hoechstens bis 7 pt)
                 while (size > 7f && g.MeasureString(t, font, (int)Math.Max(10f, inner.Width), sf).Height > inner.Height + Theme.F(1)) { size -= 0.5f; font = Theme.Ui(size, FontStyle.Bold); }
-                using (var b = new SolidBrush(Dimmed ? Theme.TextFaint : Theme.Text))
+                using (var b = Theme.Solid580(Dimmed ? Theme.TextFaint : Theme.Text))
                     Theme.Str(g, t, font, b, inner, sf);
             }
         }

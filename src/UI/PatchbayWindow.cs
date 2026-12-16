@@ -89,7 +89,7 @@ namespace Mischpult.UI
             Theme.Setup(g);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var area = _canvas.ClientRectangle;
-            using (var b = new SolidBrush(MixerForm.BodyColor)) g.FillRectangle(b, area);
+            using (var b = Theme.Solid580(MixerForm.BodyColor)) g.FillRectangle(b, area);
             var chs = _channels();
             var devs = _devices();
             float pad = Theme.F(16), top = Theme.F(40), rowH = Theme.F(34);
@@ -97,14 +97,14 @@ namespace Mischpult.UI
             var left = new RectangleF(pad, top, colW, area.Height - top - pad);
             var right = new RectangleF(area.Width - pad - colW, top, colW, area.Height - top - pad);
             var cap = Theme.UiSemi(9.5f);
-            using (var b = new SolidBrush(Theme.BodyText))
+            using (var b = Theme.Solid580(Theme.BodyText))
             {
                 Theme.Str(g, "KANÄLE", cap, b, new RectangleF(left.X, Theme.F(12), left.Width, Theme.F(18)), Theme.Left);
                 Theme.Str(g, "AUSGÄNGE", cap, b, new RectangleF(right.X, Theme.F(12), right.Width, Theme.F(18)), Theme.Right);
             }
             bool ok = _supported();
             if (!ok)
-                using (var b = new SolidBrush(Theme.WarnText))
+                using (var b = Theme.Solid580(Theme.WarnText))
                     Theme.Str(g, "App-Umleitung wird von diesem Windows nicht unterstützt – nur Ansicht.", Theme.Ui(9f), b, new RectangleF(left.Right, Theme.F(12), right.X - left.Right, Theme.F(18)), Theme.Center);
             // Felder (Steckfeld-Blech)
             float lh = Math.Max(rowH, chs.Count * rowH) + Theme.F(10), rh = Math.Max(rowH, devs.Count * rowH) + Theme.F(10);
@@ -122,7 +122,7 @@ namespace Mischpult.UI
                 var row = new RectangleF(lPanel.X + Theme.F(8), y + Theme.F(4), lPanel.Width - Theme.F(36), rowH - Theme.F(8));
                 Color col = Color.FromArgb(c.Color);
                 Theme.FillRound(g, Theme.Darken(col, 0.15f), row, Theme.F(3));
-                using (var b = new SolidBrush(Theme.TextOn(col)))
+                using (var b = Theme.Solid580(Theme.TextOn(col)))
                 using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, c.Name, font, b, RectangleF.Inflate(row, -Theme.F(6), 0), sf);
                 var jack = new PointF(lPanel.Right - Theme.F(14), y + rowH / 2f);
@@ -136,7 +136,7 @@ namespace Mischpult.UI
                 if (y + rowH > rPanel.Bottom + 1) break;
                 var row = new RectangleF(rPanel.X + Theme.F(28), y + Theme.F(4), rPanel.Width - Theme.F(36), rowH - Theme.F(8));
                 Theme.FillRound(g, Color.FromArgb(0x22, 0x25, 0x2b), row, Theme.F(3));
-                using (var b = new SolidBrush(Theme.Text))
+                using (var b = Theme.Solid580(Theme.Text))
                 using (var sf = new StringFormat(Theme.Left) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, (d.IsDefault ? "★ " : "") + (d.Name ?? d.FullName), font, b, RectangleF.Inflate(row, -Theme.F(6), 0), sf);
                 var jack = new PointF(rPanel.X + Theme.F(14), y + rowH / 2f);
@@ -158,7 +158,7 @@ namespace Mischpult.UI
                 var from = _chJacks.FirstOrDefault(k => k.Key == _drag);
                 if (from.Key != null) DrawCable(g, from.Value, _dragPt, Color.FromArgb(_drag.Color), false);
             }
-            using (var b = new SolidBrush(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.TextDim))
                 Theme.Str(g, ok ? "Kabel von einer Kanal-Buchse auf einen Ausgang ziehen · auf ★ = Standard (folgt Windows) · gestrichelt = Standard"
                                 : "gestrichelt = Standard (folgt Windows)", Theme.Ui(8.5f), b,
                     new RectangleF(pad, area.Height - Theme.F(20), area.Width - pad * 2, Theme.F(16)), Theme.Center);
@@ -167,11 +167,11 @@ namespace Mischpult.UI
         private static void DrawJack(Graphics g, PointF c, Color ring)
         {
             float r = Theme.F(7.5f);
-            using (var b = new LinearGradientBrush(new RectangleF(c.X - r, c.Y - r, r * 2, r * 2), Color.FromArgb(0xe0, 0xe3, 0xe8), Color.FromArgb(0x4a, 0x4e, 0x55), LinearGradientMode.ForwardDiagonal))
+            using (var b = Theme.Grad580(new RectangleF(c.X - r, c.Y - r, r * 2, r * 2), Color.FromArgb(0xe0, 0xe3, 0xe8), Color.FromArgb(0x4a, 0x4e, 0x55), LinearGradientMode.ForwardDiagonal))
                 g.FillEllipse(b, c.X - r, c.Y - r, r * 2, r * 2);
             using (var pen = new Pen(ring, Math.Max(1.5f, Theme.F(2)))) g.DrawEllipse(pen, c.X - r + Theme.F(1), c.Y - r + Theme.F(1), r * 2 - Theme.F(2), r * 2 - Theme.F(2));
             float h = r * 0.45f;
-            using (var b = new SolidBrush(Color.FromArgb(0x05, 0x05, 0x06))) g.FillEllipse(b, c.X - h, c.Y - h, h * 2, h * 2);
+            using (var b = Theme.Solid580(Color.FromArgb(0x05, 0x05, 0x06))) g.FillEllipse(b, c.X - h, c.Y - h, h * 2, h * 2);
         }
 
         private static void DrawCable(Graphics g, PointF a, PointF b, Color col, bool dashed)
@@ -189,7 +189,7 @@ namespace Mischpult.UI
             using (var pen = new Pen(Color.FromArgb(70, 255, 255, 255), Math.Max(1f, Theme.F(1))) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 g.DrawBezier(pen, a.X, a.Y - Theme.F(1), c1.X, c1.Y - Theme.F(1), c2.X, c2.Y - Theme.F(1), b.X, b.Y - Theme.F(1));
             float s = Theme.F(4);
-            using (var br = new SolidBrush(Theme.Darken(col, 0.2f)))
+            using (var br = Theme.Solid580(Theme.Darken(col, 0.2f)))
             {
                 g.FillEllipse(br, a.X - s, a.Y - s, s * 2, s * 2);
                 g.FillEllipse(br, b.X - s, b.Y - s, s * 2, s * 2);

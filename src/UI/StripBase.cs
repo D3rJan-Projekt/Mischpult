@@ -242,9 +242,9 @@ namespace Mischpult.UI
             if (float.IsNaN(m) || m >= 0.999f) return;
             float y = (float)Math.Round(PosToY(Math.Max(0f, Math.Min(1f, m)))) + 0.5f;
             float x1 = SlotX - Theme.F(10), x2 = SlotX + Theme.F(10);
-            using (var pen = new Pen(Theme.MeterRed, Math.Max(1.5f, Theme.F(2f))))
+            using (var pen = Theme.Pen580(Theme.MeterRed, Math.Max(1.5f, Theme.F(2f))))
                 g.DrawLine(pen, x1, y, x2, y);
-            using (var pen = new Pen(Theme.Alpha(Theme.MeterRed, 120), Math.Max(1f, Theme.F(1f))))
+            using (var pen = Theme.Pen580(Theme.Alpha(Theme.MeterRed, 120), Math.Max(1f, Theme.F(1f))))
             {
                 g.DrawLine(pen, x1, y - Theme.F(3), x1, y + Theme.F(3));
                 g.DrawLine(pen, x2, y - Theme.F(3), x2, y + Theme.F(3));
@@ -261,7 +261,7 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float bw = r.Width * 0.8f, bh = r.Height * 0.52f;
             var body = new RectangleF(r.X + (r.Width - bw) / 2f, r.Bottom - bh, bw, bh);
-            using (var pen = new Pen(c, Math.Max(1.2f, r.Width * 0.14f)))
+            using (var pen = Theme.Pen580(c, Math.Max(1.2f, r.Width * 0.14f)))
                 g.DrawArc(pen, r.X + r.Width * 0.27f, r.Y + r.Height * 0.04f, r.Width * 0.46f, r.Height * 0.66f, 180, 180);
             Theme.FillRound(g, c, body, Math.Max(1f, bw * 0.15f));
             g.SmoothingMode = sm;
@@ -440,7 +440,9 @@ namespace Mischpult.UI
             finally
             {
                 _updN = -1;   // gilt nur fuer dieses WM_PAINT (z. B. nicht fuer DrawToBitmap)
-                FrameStats.AddPaint(System.Diagnostics.Stopwatch.GetTimestamp() - t0);
+                long dt580 = System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+                FrameStats.AddPaint(dt580, Perf580.Strips);
+                Perf580.StripPaint(this, dt580);   // 5.8: langsamster Zug
             }
         }
 
@@ -466,8 +468,7 @@ namespace Mischpult.UI
 
         private void PaintStrip(PaintEventArgs e)
         {
-            if (!_chrome.Fits(Width, Height) || _chromeDirty)
-                RenderChrome();
+            EnsureChrome580();   // 5.8: ganz oder nur den geaenderten Teil
 
             var g = e.Graphics;
             var clip = e.ClipRectangle;
@@ -523,16 +524,16 @@ namespace Mischpult.UI
                 var pr = RectangleF.Inflate(PanelRect, -Theme.F(0.75f), -Theme.F(0.75f));
                 using (var path = Theme.Round(pr, Theme.PanelRad))
                 {
-                    using (var b = new SolidBrush(Theme.IsLight ? Color.FromArgb(16, PanelTint) : Color.FromArgb(10, 255, 255, 255)))
+                    using (var b = Theme.Solid580(Theme.IsLight ? Color.FromArgb(16, PanelTint) : Color.FromArgb(10, 255, 255, 255)))
                         g.FillPath(b, path);
-                    using (var pen = new Pen(Theme.Alpha(Theme.IsLight ? Theme.Darken(PanelTint, 0.1f) : Theme.Lighten(PanelTint, 0.15f), 150), Theme.F(1.5f)))
+                    using (var pen = Theme.Pen580(Theme.Alpha(Theme.IsLight ? Theme.Darken(PanelTint, 0.1f) : Theme.Lighten(PanelTint, 0.15f), 150), Theme.F(1.5f)))
                         g.DrawPath(pen, path);
                 }
             }
             if (_moving)
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var pen = new Pen(Theme.Accent, Theme.F(2)))
+                using (var pen = Theme.Pen580(Theme.Accent, Theme.F(2)))
                 using (var path = Theme.Round(RectangleF.Inflate(PanelRect, -Theme.F(1), -Theme.F(1)), Theme.PanelRad))
                     g.DrawPath(pen, path);
             }
@@ -548,13 +549,16 @@ namespace Mischpult.UI
             if ((Theme.LampOn || Theme.BgImage != null || Theme.TiltOn || Theme.SunOn) && Theme.FormOrigin(this) != _lampOrigin) InvalidateChrome();
         }
 
-        private void RenderChrome()
+        /// <summary>Zug-Bild zeichnen – ganz (clip leer) oder nur im Ausschnitt clip (5.8).</summary>
+        private void RenderChrome(Rectangle clip)
         {
-            _chrome.Ensure(Width, Height);   // unter Windows eine echte Windows-Zeichenflaeche: dort wird die Schrift richtig gemischt
-            _chromeDirty = false;
+            bool fresh = _chrome.Ensure(Width, Height);   // unter Windows eine echte Windows-Zeichenflaeche: dort wird die Schrift richtig gemischt
+            if (fresh) clip = Rectangle.Empty;   // neu angelegt = leer: alles zeichnen
+            if (clip.IsEmpty) _chromeDirty = false;
             ChromeVer420++;   // 4.2: Spiegelung im Tisch neu
             _chrome.Render(g =>
             {
+                if (!clip.IsEmpty) g.SetClip(clip);   // 5.8: ausserhalb bleibt alles, wie es war
                 Theme.Setup(g);
                 Theme.FillBody(g, new RectangleF(0, 0, Width, Height), Theme.FormOrigin(this), MixerForm.BodyColor);   // Pult-Grund (auch eigenes Bild)
                 // abends: Flaeche dunkler, leuchtende Tasten bleiben hell (Pegel, LEDs und Zeiger kommen ohnehin live darueber);
@@ -582,7 +586,7 @@ namespace Mischpult.UI
                 }
                 finally { Theme.ExtraDim = 0; }
             });
-            RenderLit();
+            if (clip.IsEmpty || clip.IntersectsWith(Rectangle.Inflate(Rectangle.Ceiling(MeterArea), 3, 3))) RenderLit();
         }
 
         /// <summary>Bildspeicher mit allen LEDs leuchtend (Untergrund = derselbe Zug, damit die Luecken stimmen).</summary>
@@ -691,9 +695,9 @@ namespace Mischpult.UI
             if (KnobView && _knobR > 0f) { DrawKnobSection(g, LiveFaderPos >= 0f); return; }   // 4.0
             // Skala
             var font = Theme.Ui(8.5f, FontStyle.Bold);
-            using (var tickPen = new Pen(Theme.ScaleTick, Theme.F(1)))
-            using (var labelBrush = new SolidBrush(Theme.ScaleLabel))
-            using (var zeroBrush = new SolidBrush(Theme.Text))
+            using (var tickPen = Theme.Pen580(Theme.ScaleTick, Theme.F(1)))
+            using (var labelBrush = Theme.Solid580(Theme.ScaleLabel))
+            using (var zeroBrush = Theme.Solid580(Theme.Text))
             {
                 foreach (var m in ScaleMarks)
                 {
@@ -736,12 +740,12 @@ namespace Mischpult.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Color c = Theme.IsLight ? Theme.Darken(AccentColor, 0.15f) : Theme.Lighten(AccentColor, 0.1f);
             float s = Theme.F(4.2f), x1 = SlotX - Theme.F(14), x2 = SlotX + Theme.F(14);
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
             {
                 g.FillPolygon(b, new[] { new PointF(x1 - s, y - s), new PointF(x1 + Theme.F(0.5f), y), new PointF(x1 - s, y + s) });
                 g.FillPolygon(b, new[] { new PointF(x2 + s, y - s), new PointF(x2 - Theme.F(0.5f), y), new PointF(x2 + s, y + s) });
             }
-            using (var pen = new Pen(Theme.Alpha(c, 150), Math.Max(1f, Theme.F(1f))))
+            using (var pen = Theme.Pen580(Theme.Alpha(c, 150), Math.Max(1f, Theme.F(1f))))
                 g.DrawLine(pen, x1 + Theme.F(1), y, x2 - Theme.F(1), y);
             g.SmoothingMode = sm;
         }
@@ -752,7 +756,7 @@ namespace Mischpult.UI
             float capY = PosToY(pos);
             var fill = new RectangleF(SlotX - Theme.F(1), capY, Theme.F(2), TravelBottom - capY + Theme.F(3));
             if (fill.Height > 0)
-                using (var b = new SolidBrush(Theme.Alpha(AccentColor, Dimmed ? 60 : 150))) g.FillRectangle(b, fill);
+                using (var b = Theme.Solid580(Theme.Alpha(AccentColor, Dimmed ? 60 : 150))) g.FillRectangle(b, fill);
         }
 
         private void DrawFaderCap(Graphics g, float pos)
@@ -826,12 +830,12 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var track = new RectangleF(bb.X, bb.Y + Theme.F(1.5f), bb.Width, Theme.F(2));
-            using (var b = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(b, track);
+            using (var b = Theme.Solid580(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(b, track);
             float cx = bb.X + bb.Width / 2f;
-            using (var p = new Pen(Theme.ScaleTick, 1f)) g.DrawLine(p, cx, bb.Y, cx, bb.Bottom);
+            using (var p = Theme.Pen580(Theme.ScaleTick, 1f)) g.DrawLine(p, cx, bb.Y, cx, bb.Bottom);
             float x = cx + (_balShown == int.MinValue ? 0 : _balShown);
             Color c = Math.Abs(_bal) > 0.5f ? Theme.SoloAmber : Theme.LedGreen;
-            using (var b = new SolidBrush(c)) g.FillEllipse(b, x - Theme.F(2.5f), bb.Y, Theme.F(5), Theme.F(5));
+            using (var b = Theme.Solid580(c)) g.FillEllipse(b, x - Theme.F(2.5f), bb.Y, Theme.F(5), Theme.F(5));
             g.SmoothingMode = sm;
         }
 
@@ -1266,6 +1270,7 @@ namespace Mischpult.UI
             float a = _glowStep / (float)GlowSteps;
             Color col = Theme.IsLight ? Theme.Darken(PanelTint, 0.05f) : Theme.Lighten(PanelTint, 0.1f);
             var pr = PlateArea;
+            if (Theme.Pool580) { DrawGlowRings580(g, pr, col, a); g.SmoothingMode = sm; return; }
             // Ringe um das Schild (innen frei, damit die Schrift nicht verwaschen wird)
             using (var inner = Theme.Round(RectangleF.Inflate(pr, Theme.F(1), Theme.F(1)), Theme.F(4.5f)))
                 for (int i = 4; i >= 1; i--)
@@ -1275,7 +1280,7 @@ namespace Mischpult.UI
                     if (alpha <= 0) continue;
                     using (var outer = Theme.Round(RectangleF.Inflate(pr, d + Theme.F(1), d + Theme.F(1)), Theme.F(4.5f) + d))
                     using (var ring = new GraphicsPath(FillMode.Alternate))
-                    using (var b = new SolidBrush(Theme.Alpha(col, alpha)))
+                    using (var b = Theme.Solid580(Theme.Alpha(col, alpha)))
                     {
                         ring.AddPath(outer, false);
                         ring.AddPath(inner, false);
@@ -1316,7 +1321,7 @@ namespace Mischpult.UI
             Color fg = Theme.PlateText(plate);
             Theme.FillRound(g, Theme.Alpha(fg, Theme.Style == Theme.StyleNeon ? 60 : 225), r, Theme.F(3));
             g.SmoothingMode = sm;
-            using (var b = new SolidBrush(Theme.DymoPlates ? Theme.DymoTape(plate) : Theme.TapePlates ? Theme.TapeColor : Theme.DigitalPlates ? Theme.DigitalPlateBg : Theme.Style == Theme.StyleNeon ? fg : plate))
+            using (var b = Theme.Solid580(Theme.DymoPlates ? Theme.DymoTape(plate) : Theme.TapePlates ? Theme.TapeColor : Theme.DigitalPlates ? Theme.DigitalPlateBg : Theme.Style == Theme.StyleNeon ? fg : plate))
                 Theme.Str(g, t, Theme.Ui(10f, FontStyle.Bold), b, r, Theme.Center);
         }
 
@@ -1798,7 +1803,7 @@ namespace Mischpult.UI
                 g.SetClip(RectangleF.Inflate(ReadoutRect, -Theme.F(2), -Theme.F(1)), System.Drawing.Drawing2D.CombineMode.Intersect);
                 Theme.LcdColors(out _, out var fg);
                 float th = font.GetHeight(g);
-                using (var b = new SolidBrush(fg))
+                using (var b = Theme.Solid580(fg))
                     Theme.Str(g, text, font, b, (float)Math.Round(lx), (float)Math.Round(ReadoutRect.Y + (ReadoutRect.Height - th) / 2f), StringFormat.GenericTypographic);
             }
             g.Restore(st);
@@ -1819,8 +1824,8 @@ namespace Mischpult.UI
             {
                 // 3.4.6: K-Skala – Zahlen relativ zu 0 K (= −14 bzw. −20 dBFS)
                 int refDb = KScale == 1 ? 14 : 20;
-                using (var b = new SolidBrush(Theme.ScaleLabel))
-                using (var z = new SolidBrush(Theme.Text))
+                using (var b = Theme.Solid580(Theme.ScaleLabel))
+                using (var z = Theme.Solid580(Theme.Text))
                     foreach (int k in KScale == 1 ? new[] { 14, 8, 4, 0, -4, -10, -20 } : new[] { 20, 12, 4, 0, -6, -12, -20 })
                     {
                         float y = MeterL.Bottom - MeterBallistics.Iec(k - refDb) * MeterL.Height;
@@ -1828,7 +1833,7 @@ namespace Mischpult.UI
                     }
                 return;
             }
-            using (var b = new SolidBrush(Theme.ScaleLabel))
+            using (var b = Theme.Solid580(Theme.ScaleLabel))
                 foreach (int db in new[] { -6, -12, -18, -30, -40, -60 })
                 {
                     float y = MeterL.Bottom - MeterBallistics.Iec(db) * MeterL.Height;
@@ -1845,9 +1850,9 @@ namespace Mischpult.UI
             Theme.LcdColors(out var lbg, out var lfg);
             Theme.FillRound(g, _peakClip ? Theme.MeterRed : lbg, r, Theme.F(2));
             bool none = _peakShown == int.MinValue;
-            string t = _peakShown == int.MaxValue ? "88" : none ? "–" : (_peakShown > 0 ? "+" : "") + _peakShown.ToString();
+            string t = _peakShown == int.MaxValue ? "88" : none ? "–" : Theme.Pool580 ? PeakText580(_peakShown) : (_peakShown > 0 ? "+" : "") + _peakShown.ToString();
             Color c = _peakClip ? Color.White : none ? Theme.LcdOffText() : lfg;
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 Theme.Str(g, t, Theme.Mono(8.5f), b, new RectangleF(r.X, r.Y + Theme.F(0.5f), r.Width, r.Height), Theme.Center);
             g.SmoothingMode = sm;
         }
@@ -2039,7 +2044,7 @@ namespace Mischpult.UI
                 string was = HoverZone;
                 HoverZone = z;
                 Cursor = z != null && IsClickable(z) ? Cursors.Hand : Cursors.Default;
-                if (HoverMatters560(was, z)) InvalidateChrome();   // 5.6: ueber Pegel und Skala nicht alles neu zeichnen
+                if (HoverMatters560(was, z)) InvalidateHover580(was, z);   // 5.6/5.8: ueber Pegel und Skala nichts, sonst nur die Taste neu
                 HideTip();
                 _tipZone = z;
                 if (z != null) _tipTimer.Start();
@@ -2152,9 +2157,10 @@ namespace Mischpult.UI
             if (!inside) SetHot(false);
             if (HoverZone != null && !_dragging)
             {
+                string was = HoverZone;
                 HoverZone = null;
                 Cursor = Cursors.Default;
-                InvalidateChrome();
+                if (HoverMatters560(was, null)) InvalidateHover580(was, null);   // 5.8: nur die Taste
             }
         }
 
@@ -2230,6 +2236,7 @@ namespace Mischpult.UI
                 _tip.Dispose();
                 _chrome.Dispose();
                 _lit.Dispose();
+                if (_rings580 != null) foreach (var p in _rings580) p?.Dispose();   // 5.8
             }
             base.Dispose(disposing);
         }

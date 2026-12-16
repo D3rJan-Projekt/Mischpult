@@ -122,7 +122,7 @@ namespace Mischpult.UI
             var inner = RectangleF.Inflate(r, -Theme.F(3), -Theme.F(3));
             Theme.FillRound(g, c, inner, Theme.F(5));
             if (i >= MixerSettings.Palette.Length)
-                using (var p = new Pen(Theme.PlateText(c), Math.Max(1f, Theme.F(1.4f)))) { g.DrawLine(p, inner.X + Theme.F(5), inner.Bottom - Theme.F(5), inner.Right - Theme.F(5), inner.Y + Theme.F(5)); }
+                using (var p = Theme.Pen580(Theme.PlateText(c), Math.Max(1f, Theme.F(1.4f)))) { g.DrawLine(p, inner.X + Theme.F(5), inner.Bottom - Theme.F(5), inner.Right - Theme.F(5), inner.Y + Theme.F(5)); }
             if (sel || hov) Theme.StrokeRound(g, sel ? Theme.Text : Theme.TextDim, Theme.F(sel ? 2f : 1f), RectangleF.Inflate(r, -Theme.F(1), -Theme.F(1)), Theme.F(6));
         }
 
@@ -134,7 +134,7 @@ namespace Mischpult.UI
             if (sel) Theme.StrokeRound(g, Theme.Accent, Theme.F(1.5f), inner, Theme.F(5));
             if (i == 0)
             {
-                using (var p = new Pen(Theme.TextDim, Math.Max(1f, Theme.F(1.4f))))
+                using (var p = Theme.Pen580(Theme.TextDim, Math.Max(1f, Theme.F(1.4f))))
                 {
                     float s = Theme.F(8), cx = inner.X + inner.Width / 2f, cy = inner.Y + inner.Height / 2f;
                     g.DrawEllipse(p, cx - s, cy - s, s * 2, s * 2);
@@ -159,7 +159,7 @@ namespace Mischpult.UI
             {
                 var g = e.Graphics;
                 Theme.Setup(g);
-                using (var b = new SolidBrush(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
+                using (var b = Theme.Solid580(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
                 var v = _w.Value;
                 var plate = new RectangleF(Theme.F(2), Theme.F(4), Theme.F(170), Theme.F(26));
                 Color c = v.HasColor || v.OwnColor ? v.Color : v.DefColor;
@@ -173,12 +173,12 @@ namespace Mischpult.UI
                     tr.Width -= s + Theme.F(4);
                 }
                 string name = string.IsNullOrWhiteSpace(v.Name) ? "–" : v.Name.Trim();
-                using (var b = new SolidBrush(Theme.PlateText(c))) Theme.Str(g, name, Theme.FitPlate(g, name, tr.Width - Theme.F(4), 12.5f, 8f), b, tr, Theme.Center);
+                using (var b = Theme.Solid580(Theme.PlateText(c))) Theme.Str(g, name, Theme.FitPlate(g, name, tr.Width - Theme.F(4), 12.5f, 8f), b, tr, Theme.Center);
                 string d = v.DescOn && !string.IsNullOrWhiteSpace(v.Desc) ? v.Desc.Trim() : v.DescOn ? "(keine Beschreibung)" : "";
-                using (var b = new SolidBrush(string.IsNullOrWhiteSpace(v.Desc) ? Theme.TextFaint : Theme.TextDim))
+                using (var b = Theme.Solid580(string.IsNullOrWhiteSpace(v.Desc) ? Theme.TextFaint : Theme.TextDim))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord })
                     Theme.Str(g, d, Theme.Ui(10.5f), b, new RectangleF(plate.Right + Theme.F(12), Theme.F(2), Width - plate.Right - Theme.F(14), Height - Theme.F(4)), sf);
-                using (var b = new SolidBrush(Theme.TextFaint))
+                using (var b = Theme.Solid580(Theme.TextFaint))
                     Theme.Str(g, v.Kind ?? "", Theme.Ui(9f), b, new RectangleF(plate.X, plate.Bottom + Theme.F(2), plate.Width, Theme.F(16)), Theme.Center);
             }
         }
@@ -211,7 +211,7 @@ namespace Mischpult.UI
                 var g = e.Graphics;
                 Theme.Setup(g);
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var b = new SolidBrush(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
+                using (var b = Theme.Solid580(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
                 for (int i = 0; i < _n; i++) Draw?.Invoke(g, Cell(i), i, i == Selected, i == _hover);
             }
 
@@ -354,7 +354,7 @@ namespace Mischpult.UI
         {
             var g = e.Graphics;
             Theme.Setup(g);
-            using (var b = new SolidBrush(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
+            using (var b = Theme.Solid580(Theme.MenuBg)) g.FillRectangle(b, ClientRectangle);
             _rects.Clear();
             float pad = Theme.F(10), total = pad * 2;
             foreach (var r in _cur) total += r.Kind == 2 ? HeadH : RowH;
@@ -379,16 +379,16 @@ namespace Mischpult.UI
                     var pts = r.Folded ? new[] { new PointF(cx - s * 0.6f, cy - s), new PointF(cx + s * 0.8f, cy), new PointF(cx - s * 0.6f, cy + s) }
                                        : new[] { new PointF(cx - s, cy - s * 0.6f), new PointF(cx + s, cy - s * 0.6f), new PointF(cx, cy + s * 0.8f) };
                     g.SmoothingMode = SmoothingMode.AntiAlias;
-                    using (var b = new SolidBrush(hc)) g.FillPolygon(b, pts);
+                    using (var b = Theme.Solid580(hc)) g.FillPolygon(b, pts);
                     Theme.DrawSpaced(g, (r.Name ?? "") + "  ·  " + r.Count, Theme.UiSemi(10f), hc, rr.X + Theme.F(20), rr.Y + Theme.F(10), Theme.F(1.4f));
                     continue;
                 }
                 bool hov = !_dragOn && _hover != null && _hover.Length > 2 && _hover.Substring(2) == r.Key;
-                if (_dragOn && _drag == r) using (var b = new SolidBrush(Theme.Alpha(Theme.Accent, 60))) Theme.FillRound(g, b, rr, Theme.F(5));
-                else if (hov) using (var b = new SolidBrush(Theme.Alpha(Theme.Text, 18))) Theme.FillRound(g, b, rr, Theme.F(5));
+                if (_dragOn && _drag == r) using (var b = Theme.Solid580(Theme.Alpha(Theme.Accent, 60))) Theme.FillRound(g, b, rr, Theme.F(5));
+                else if (hov) using (var b = Theme.Solid580(Theme.Alpha(Theme.Text, 18))) Theme.FillRound(g, b, rr, Theme.F(5));
                 // ≡ Griff
                 var grip = new RectangleF(rr.X + Theme.F(4), rr.Y, Theme.F(16), rr.Height);
-                using (var p = new Pen(Theme.Alpha(Theme.TextDim, hov ? 220 : 110), Math.Max(1f, Theme.F(1.4f))))
+                using (var p = Theme.Pen580(Theme.Alpha(Theme.TextDim, hov ? 220 : 110), Math.Max(1f, Theme.F(1.4f))))
                     for (int i = -1; i <= 1; i++) g.DrawLine(p, grip.X + Theme.F(2), grip.Y + grip.Height / 2f + i * Theme.F(4), grip.Right - Theme.F(3), grip.Y + grip.Height / 2f + i * Theme.F(4));
                 // Farbe
                 Theme.FillRound(g, r.Hidden ? Theme.Alpha(r.Color, 90) : r.Color, new RectangleF(grip.Right + Theme.F(4), rr.Y + Theme.F(7), Theme.F(5), rr.Height - Theme.F(14)), Theme.F(2));
@@ -401,22 +401,22 @@ namespace Mischpult.UI
                 Glyphs560.Eye(g, eye, !r.Hidden, _hover == "e:" + r.Key ? Theme.Text : Theme.Alpha(Theme.Text, r.Hidden ? 110 : 160), 1.3f);
                 Glyphs560.Pencil(g, pen, _hover == "p:" + r.Key ? Theme.Text : Theme.Alpha(Theme.Text, hov ? 170 : 90), 1.3f);
                 float nameW = Math.Min(Theme.F(190), (pen.X - tx) * 0.42f);
-                using (var b = new SolidBrush(r.Hidden ? Theme.TextFaint : Theme.Text))
+                using (var b = Theme.Solid580(r.Hidden ? Theme.TextFaint : Theme.Text))
                 using (var sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, r.Name ?? "", nameF, b, new RectangleF(tx, rr.Y, nameW, rr.Height), sf);
-                using (var b = new SolidBrush(string.IsNullOrEmpty(r.Desc) ? Theme.TextFaint : Theme.TextDim))
+                using (var b = Theme.Solid580(string.IsNullOrEmpty(r.Desc) ? Theme.TextFaint : Theme.TextDim))
                 using (var sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, string.IsNullOrEmpty(r.Desc) ? (r.Hidden ? "ausgeblendet" : "") : r.Desc + (r.Hidden ? "  · ausgeblendet" : ""), descF, b,
                         new RectangleF(tx + nameW + Theme.F(10), rr.Y, pen.X - tx - nameW - Theme.F(14), rr.Height), sf);
-                using (var p = new Pen(Theme.Alpha(Theme.TextFaint, 40), 1f)) g.DrawLine(p, rr.X + Theme.F(26), rr.Bottom - 0.5f, rr.Right - Theme.F(4), rr.Bottom - 0.5f);
+                using (var p = Theme.Pen580(Theme.Alpha(Theme.TextFaint, 40), 1f)) g.DrawLine(p, rr.X + Theme.F(26), rr.Bottom - 0.5f, rr.Right - Theme.F(4), rr.Bottom - 0.5f);
             }
             if (_dragOn && _dropY >= 0)
-                using (var p = new Pen(Theme.Accent, Math.Max(2f, Theme.F(2.5f)))) g.DrawLine(p, x + Theme.F(4), _dropY, x + w - Theme.F(4), _dropY);
+                using (var p = Theme.Pen580(Theme.Accent, Math.Max(2f, Theme.F(2.5f)))) g.DrawLine(p, x + Theme.F(4), _dropY, x + w - Theme.F(4), _dropY);
             if (_max > 0)
             {
                 float th = Math.Max(Theme.F(30), Height * Height / (Height + _max));
                 float ty = Theme.F(2) + (Height - Theme.F(4) - th) * (_scroll / _max);
-                using (var b = new SolidBrush(Theme.Alpha(Theme.Text, 60))) Theme.FillRound(g, b, new RectangleF(Width - Theme.F(7), ty, Theme.F(4), th), Theme.F(2));
+                using (var b = Theme.Solid580(Theme.Alpha(Theme.Text, 60))) Theme.FillRound(g, b, new RectangleF(Width - Theme.F(7), ty, Theme.F(4), th), Theme.F(2));
             }
         }
 
@@ -534,13 +534,13 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, w = Theme.F(11) * scale, h = Theme.F(6.5f) * scale;
-            using (var p = new Pen(c, Math.Max(1f, Theme.F(1.2f) * scale)))
+            using (var p = Theme.Pen580(c, Math.Max(1f, Theme.F(1.2f) * scale)))
             using (var path = new GraphicsPath())
             {
                 path.AddBezier(cx - w / 2, cy, cx - w / 4, cy - h * 0.75f, cx + w / 4, cy - h * 0.75f, cx + w / 2, cy);
                 path.AddBezier(cx + w / 2, cy, cx + w / 4, cy + h * 0.75f, cx - w / 4, cy + h * 0.75f, cx - w / 2, cy);
                 g.DrawPath(p, path);
-                if (open) using (var b = new SolidBrush(c)) g.FillEllipse(b, cx - Theme.F(1.9f) * scale, cy - Theme.F(1.9f) * scale, Theme.F(3.8f) * scale, Theme.F(3.8f) * scale);
+                if (open) using (var b = Theme.Solid580(c)) g.FillEllipse(b, cx - Theme.F(1.9f) * scale, cy - Theme.F(1.9f) * scale, Theme.F(3.8f) * scale, Theme.F(3.8f) * scale);
                 else g.DrawLine(p, cx - w / 2 + Theme.F(1), cy + h / 2 + Theme.F(0.5f), cx + w / 2 - Theme.F(1), cy - h / 2 - Theme.F(0.5f));
             }
             g.SmoothingMode = sm;
@@ -553,7 +553,7 @@ namespace Mischpult.UI
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, s = Theme.F(4.5f) * scale;
             using (var p = new Pen(c, Math.Max(1.2f, Theme.F(2f) * scale)) { StartCap = LineCap.Round })
                 g.DrawLine(p, cx + s, cy - s, cx - s * 0.55f, cy + s * 0.55f);
-            using (var b = new SolidBrush(c))
+            using (var b = Theme.Solid580(c))
                 g.FillPolygon(b, new[] { new PointF(cx - s * 0.7f, cy + s * 0.25f), new PointF(cx - s * 0.25f, cy + s * 0.7f), new PointF(cx - s * 1.05f, cy + s * 1.05f) });
             g.SmoothingMode = sm;
         }

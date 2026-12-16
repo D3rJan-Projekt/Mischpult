@@ -126,7 +126,7 @@ namespace Mischpult.UI
                         var st = g.Save();
                         g.SetClip(path, CombineMode.Intersect);
                         g.SmoothingMode = SmoothingMode.None;
-                        using (var pen = new Pen(Color.FromArgb(16, 0, 0, 0), 1f))
+                        using (var pen = Theme.Pen580(Color.FromArgb(16, 0, 0, 0), 1f))
                         {
                             float step = Math.Max(2f, F(2));
                             for (float x = r.X + 1; x < r.Right; x += step) g.DrawLine(pen, x, r.Y, x, r.Bottom);
@@ -135,8 +135,8 @@ namespace Mischpult.UI
                         g.Restore(st);
                         g.SmoothingMode = SmoothingMode.AntiAlias;
                     }
-                    using (var b = new SolidBrush(Alpha(fg, 45))) Str(g, text, font, b, new RectangleF(r.X + F(1), r.Y + F(1), r.Width, r.Height), Center);
-                    using (var b = new SolidBrush(fg)) Str(g, text, font, b, r, Center);
+                    using (var b = Theme.Solid580(Alpha(fg, 45))) Str(g, text, font, b, new RectangleF(r.X + F(1), r.Y + F(1), r.Width, r.Height), Center);
+                    using (var b = Theme.Solid580(fg)) Str(g, text, font, b, r, Center);
                     break;
                 case 2:   // rote LED: schwarz, unbeleuchtete Segmente schimmern dunkelrot, Ziffern gluehen
                 case 4:   // VFD: dunkles Glas, feines Punktraster, tuerkis leuchtend
@@ -146,7 +146,7 @@ namespace Mischpult.UI
                         var st = g.Save();
                         using (var path = Round(r, rad)) g.SetClip(path, CombineMode.Intersect);
                         g.SmoothingMode = SmoothingMode.None;
-                        using (var b = new SolidBrush(Alpha(fg, 14)))
+                        using (var b = Theme.Solid580(Alpha(fg, 14)))
                         {
                             float step = Math.Max(2f, F(2));
                             for (float y = r.Y + 1; y < r.Bottom; y += step)
@@ -155,8 +155,8 @@ namespace Mischpult.UI
                         g.Restore(st);
                         g.SmoothingMode = SmoothingMode.AntiAlias;
                     }
-                    using (var b = new SolidBrush(Mix(bg, fg, 0.11f))) Str(g, GhostText(text), font, b, r, Center);
-                    using (var glow = new SolidBrush(Alpha(fg, 34)))
+                    using (var b = Theme.Solid580(Mix(bg, fg, 0.11f))) Str(g, GhostText(text), font, b, r, Center);
+                    using (var glow = Theme.Solid580(Alpha(fg, 34)))
                     {
                         float d = F(1.2f);
                         Str(g, text, font, glow, new RectangleF(r.X - d, r.Y, r.Width, r.Height), Center);
@@ -164,7 +164,7 @@ namespace Mischpult.UI
                         Str(g, text, font, glow, new RectangleF(r.X, r.Y - d, r.Width, r.Height), Center);
                         Str(g, text, font, glow, new RectangleF(r.X, r.Y + d, r.Width, r.Height), Center);
                     }
-                    using (var b = new SolidBrush(fg)) Str(g, text, font, b, r, Center);
+                    using (var b = Theme.Solid580(fg)) Str(g, text, font, b, r, Center);
                     break;
                 case 3:   // Nixie: dunkles Rauchglas mit Gitter, warm gluehende Ziffern
                     FillRound(g, bg, r, rad);
@@ -178,7 +178,7 @@ namespace Mischpult.UI
                     {
                         var st = g.Save();
                         using (var path = Round(r, rad)) g.SetClip(path, CombineMode.Intersect);
-                        using (var pen = new Pen(Color.FromArgb(46, 0, 0, 0), 1f))
+                        using (var pen = Theme.Pen580(Color.FromArgb(46, 0, 0, 0), 1f))
                         {
                             float step = Math.Max(3f, F(3.5f));
                             for (float x = r.X - r.Height; x < r.Right; x += step)
@@ -189,13 +189,13 @@ namespace Mischpult.UI
                         }
                         g.Restore(st);
                     }
-                    using (var glow = new SolidBrush(Alpha(fg, 40)))
+                    using (var glow = Theme.Solid580(Alpha(fg, 40)))
                     {
                         float d = F(1.4f);
                         foreach (var o in new[] { new PointF(-d, 0), new PointF(d, 0), new PointF(0, -d), new PointF(0, d), new PointF(-d, -d), new PointF(d, d) })
                             Str(g, text, font, glow, new RectangleF(r.X + o.X, r.Y + o.Y, r.Width, r.Height), Center);
                     }
-                    using (var b = new SolidBrush(dim ? fg : Mix(fg, Color.FromArgb(0xff, 0xe2, 0xa8), 0.45f))) Str(g, text, font, b, r, Center);
+                    using (var b = Theme.Solid580(dim ? fg : Mix(fg, Color.FromArgb(0xff, 0xe2, 0xa8), 0.45f))) Str(g, text, font, b, r, Center);
                     break;
                 case 5:   // 3.3 Punktmatrix: bernsteinfarbene Leuchtpunkte, dazwischen dunkel
                     DrawDotMatrix(g, r, text, bg, fg, rad, font);
@@ -225,7 +225,7 @@ namespace Mischpult.UI
                 }
             }
             StrokeRound(g, EffLcd == 1 ? Darken(bg, 0.55f) : Color.FromArgb(0x02, 0x02, 0x03), F(1), r, rad);
-            using (var pen = new Pen(Color.FromArgb(24, 255, 255, 255), F(1)))
+            using (var pen = Theme.Pen580(Color.FromArgb(24, 255, 255, 255), F(1)))
                 g.DrawLine(pen, r.X + rad, r.Bottom + F(0.5f), r.Right - rad, r.Bottom + F(0.5f));
             g.SmoothingMode = sm;
         }
@@ -261,7 +261,7 @@ namespace Mischpult.UI
                 if (ch == ':' || ch == '.')
                 {
                     float cw = h * 0.28f, dot = t * 1.05f;
-                    using (var b = new SolidBrush(on))
+                    using (var b = Theme.Solid580(on))
                     {
                         if (ch == ':')
                         {
@@ -282,7 +282,7 @@ namespace Mischpult.UI
                     var pts = SegPoly(seg, x + (h * 0.56f - w) / 2f, y, w, h, t, gap, slant);
                     if (isOn && glow)
                         using (var pen = new Pen(Alpha(on, 46), t * 1.6f) { LineJoin = LineJoin.Round }) g.DrawPolygon(pen, pts);
-                    using (var b = new SolidBrush(isOn ? on : ghost)) g.FillPolygon(b, pts);
+                    using (var b = Theme.Solid580(isOn ? on : ghost)) g.FillPolygon(b, pts);
                 }
                 x += h * 0.56f;
             }
@@ -350,7 +350,7 @@ namespace Mischpult.UI
             {
                 FillRound(g, Color.FromArgb(0x06, 0x05, 0x05), r, F(5));
                 StrokeRound(g, Color.FromArgb(0x24, 0x22, 0x22), F(1), r, F(5));
-                using (var b = new SolidBrush(ClockGhost))
+                using (var b = Theme.Solid580(ClockGhost))
                     for (int i = 0; i < 60; i++)
                     {
                         double a = (i * 6 - 90) * Math.PI / 180.0;
@@ -361,9 +361,9 @@ namespace Mischpult.UI
             else
             {
                 // Stundenmarken immer an (schwach), Sekunden bis jetzt hell
-                using (var hour = new SolidBrush(Alpha(ClockRed, 110)))
-                using (var on = new SolidBrush(ClockRed))
-                using (var glow = new SolidBrush(Alpha(ClockRed, 50)))
+                using (var hour = Theme.Solid580(Alpha(ClockRed, 110)))
+                using (var on = Theme.Solid580(ClockRed))
+                using (var glow = Theme.Solid580(Alpha(ClockRed, 50)))
                     for (int i = 0; i < 60; i++)
                     {
                         bool lit = i <= now.Second;

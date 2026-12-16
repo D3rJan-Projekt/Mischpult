@@ -101,19 +101,19 @@ namespace Mischpult.UI
                 shade.CloseFigure();
                 using (var b = new LinearGradientBrush(new RectangleF(p.X - w / 2, top - 1, w, h + 4), Color.FromArgb(0x5a, 0x5e, 0x66), Color.FromArgb(0x1c, 0x1e, 0x22), 20f))
                     g.FillPath(b, shade);
-                using (var pen = new Pen(Color.FromArgb(0x0c, 0x0d, 0x0f), F(1))) g.DrawPath(pen, shade);
+                using (var pen = Theme.Pen580(Color.FromArgb(0x0c, 0x0d, 0x0f), F(1))) g.DrawPath(pen, shade);
             }
             // Glanzlicht auf dem Schirm
-            using (var pen = new Pen(Color.FromArgb(90, 255, 255, 255), F(1)))
+            using (var pen = Theme.Pen580(Color.FromArgb(90, 255, 255, 255), F(1)))
                 g.DrawLine(pen, p.X - F(3), top + F(1.5f), p.X - w / 2 + F(3.5f), p.Y - F(1.5f));
             // leuchtende Oeffnung
             var open = new RectangleF(p.X - w / 2 + F(1.5f), p.Y - F(1.8f), w - F(3), F(3.6f));
             if (LampOn)
             {
-                using (var b = new SolidBrush(Color.FromArgb(0xff, 0xf4, 0xd8))) g.FillEllipse(b, open);
-                using (var pen = new Pen(Color.FromArgb(0xff, 0xc8, 0x84), F(1))) g.DrawEllipse(pen, open);
+                using (var b = Theme.Solid580(Color.FromArgb(0xff, 0xf4, 0xd8))) g.FillEllipse(b, open);
+                using (var pen = Theme.Pen580(Color.FromArgb(0xff, 0xc8, 0x84), F(1))) g.DrawEllipse(pen, open);
             }
-            else using (var b = new SolidBrush(Color.FromArgb(0x30, 0x2c, 0x26))) g.FillEllipse(b, open);
+            else using (var b = Theme.Solid580(Color.FromArgb(0x30, 0x2c, 0x26))) g.FillEllipse(b, open);
             g.SmoothingMode = sm;
         }
 

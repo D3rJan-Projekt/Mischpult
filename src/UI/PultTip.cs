@@ -52,11 +52,11 @@ namespace Mischpult.UI
             var g = e.Graphics;
             var r = e.Bounds;
             if (!_on) { e.DrawBackground(); e.DrawBorder(); e.DrawText(); return; }
-            using (var b = new LinearGradientBrush(new Rectangle(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0x2a, 0x2d, 0x33), Color.FromArgb(0x17, 0x19, 0x1c), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new Rectangle(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0x2a, 0x2d, 0x33), Color.FromArgb(0x17, 0x19, 0x1c), LinearGradientMode.Vertical))
                 g.FillRectangle(b, r);
-            using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, r.X, r.Y, Math.Max(2, Theme.Px(3)), r.Height);
-            using (var pen = new Pen(Color.FromArgb(0x05, 0x05, 0x06))) g.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
-            using (var pen = new Pen(Color.FromArgb(40, 255, 255, 255))) g.DrawLine(pen, r.X + Theme.Px(3), r.Y + 1, r.Right - 2, r.Y + 1);
+            using (var b = Theme.Solid580(Theme.Accent)) g.FillRectangle(b, r.X, r.Y, Math.Max(2, Theme.Px(3)), r.Height);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x05, 0x05, 0x06))) g.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
+            using (var pen = Theme.Pen580(Color.FromArgb(40, 255, 255, 255))) g.DrawLine(pen, r.X + Theme.Px(3), r.Y + 1, r.Right - 2, r.Y + 1);
             var tr = new Rectangle(r.X + Theme.Px(9), r.Y + Theme.Px(4), r.Width - Theme.Px(12), r.Height - Theme.Px(6));
             TextRenderer.DrawText(g, e.ToolTipText, e.Font, tr, Color.FromArgb(0xe8, 0xea, 0xee),
                 TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);

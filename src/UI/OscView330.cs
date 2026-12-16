@@ -32,10 +32,10 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             // Geraet: dunkles Blech, darin der Bildschirm mit gewoelbtem Glas
-            using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0x2a, 0x2d, 0x31), Color.FromArgb(0x14, 0x15, 0x18), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.FromArgb(0x2a, 0x2d, 0x31), Color.FromArgb(0x14, 0x15, 0x18), LinearGradientMode.Vertical))
                 Theme.FillRound(g, b, r, Theme.F(5));
             Theme.StrokeRound(g, Color.FromArgb(0x08, 0x08, 0x09), Theme.F(1), r, Theme.F(5));
-            using (var b = new SolidBrush(Color.FromArgb(0xa8, 0xb0, 0xb8)))
+            using (var b = Theme.Solid580(Color.FromArgb(0xa8, 0xb0, 0xb8)))
                 Theme.Str(g, "OSZILLOSKOP", Theme.Fit(g, "OSZILLOSKOP", r.Width - Theme.F(16), 8.5f, 7f), b, new RectangleF(r.X + Theme.F(8), r.Y + Theme.F(4), r.Width - Theme.F(16), Theme.F(14)), Theme.Left);
             var scr = RectangleF.Inflate(_plot, Theme.F(3), Theme.F(3));
             using (var path = new GraphicsPath())
@@ -53,7 +53,7 @@ namespace Mischpult.UI
                 for (int i = 1; i < 8; i++) { float x = (float)Math.Round(_plot.X + _plot.Width * i / 8f) + 0.5f; g.DrawLine(pen, x, _plot.Y, x, _plot.Bottom); }
                 for (int i = 1; i < 4; i++) { float y = (float)Math.Round(_plot.Y + _plot.Height * i / 4f) + 0.5f; g.DrawLine(pen, _plot.X, y, _plot.Right, y); }
             }
-            using (var pen = new Pen(Color.FromArgb(110, 0x6a, 0xd8, 0x98), 1f))
+            using (var pen = Theme.Pen580(Color.FromArgb(110, 0x6a, 0xd8, 0x98), 1f))
             {
                 float cy = (float)Math.Round(_plot.Y + _plot.Height / 2f) + 0.5f, cx = (float)Math.Round(_plot.X + _plot.Width / 2f) + 0.5f;
                 g.DrawLine(pen, _plot.X, cy, _plot.Right, cy);

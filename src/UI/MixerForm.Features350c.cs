@@ -100,8 +100,8 @@ namespace Mischpult.UI
             var col = Theme.Accent;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.None;
-            using (var b = new LinearGradientBrush(new RectangleF(0, top - 1, Math.Max(10, h.ClientSize.Width), hh + 2), Color.FromArgb(70, col), Color.FromArgb(10, col), LinearGradientMode.Vertical))
-            using (var pk = new SolidBrush(Color.FromArgb(90, col)))
+            using (var b = Theme.Grad580(new RectangleF(0, top - 1, Math.Max(10, h.ClientSize.Width), hh + 2), Color.FromArgb(70, col), Color.FromArgb(10, col), LinearGradientMode.Vertical))
+            using (var pk = Theme.Solid580(Color.FromArgb(90, col)))
                 for (int i = 0; i < n; i++)
                 {
                     float v = Math.Max(0f, Math.Min(1f, _sbL[i])), p = Math.Max(0f, Math.Min(1f, _sbP[i]));

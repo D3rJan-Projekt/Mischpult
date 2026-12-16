@@ -234,12 +234,16 @@ namespace Mischpult.UI
 
         private string _songCand;
         private float _songCandSec;
+        private string _songA580, _songT580;
 
         /// <summary>Ein Titel kommt in den Verlauf, wenn er 10 Sekunden lief (uebersprungene nicht).</summary>
         private void TrackSong(NowPlayingInfo np, float dt)
         {
             if (_settings.SongsOff || np == null || !np.Playing || string.IsNullOrEmpty(np.Title)) { _songCandSec = 0f; return; }
-            string key = (np.Artist ?? "") + "\u0001" + np.Title;
+            // 5.8: Schluessel nur neu bauen, wenn sich Kuenstler oder Titel geaendert haben
+            string key = Theme.Pool580 && ReferenceEquals(np.Artist, _songA580) && ReferenceEquals(np.Title, _songT580) && _songCand != null
+                ? _songCand : (np.Artist ?? "") + "\u0001" + np.Title;
+            _songA580 = np.Artist; _songT580 = np.Title;
             if (key != _songCand) { _songCand = key; _songCandSec = 0f; return; }
             if (_songCandSec < 0f) return;   // schon eingetragen
             _songCandSec += dt;
@@ -370,10 +374,10 @@ namespace Mischpult.UI
                 float sr = size * 0.26f, cx = size / 2f, cy = size * 0.55f;
                 using (var b = new LinearGradientBrush(new RectangleF(cx - sr, cy - sr, sr * 2, sr * 2), Color.FromArgb(0xff, 0xe0, 0x6a), Color.FromArgb(0xff, 0x4d, 0x8d), LinearGradientMode.Vertical))
                     g.FillPie(b, cx - sr, cy - sr, sr * 2, sr * 2, 180, 180);
-                using (var b = new SolidBrush(Color.FromArgb(0x5a, 0x1a, 0x7a)))
+                using (var b = Theme.Solid580(Color.FromArgb(0x5a, 0x1a, 0x7a)))
                     for (int i = 0; i < 5; i++) { float y = cy - sr * 0.12f - i * sr * 0.18f; g.FillRectangle(b, cx - sr, y, sr * 2, sr * 0.05f + i * 0.4f); }
                 // Gitter
-                using (var pen = new Pen(Color.FromArgb(200, 0x3d, 0xe8, 0xff), Math.Max(1f, size / 200f)))
+                using (var pen = Theme.Pen580(Color.FromArgb(200, 0x3d, 0xe8, 0xff), Math.Max(1f, size / 200f)))
                 {
                     for (int i = 0; i < 7; i++) { float y = cy + (size - cy) * (float)Math.Pow(i / 6.0, 1.7); g.DrawLine(pen, 0, y, size, y); }
                     for (int i = -8; i <= 8; i++) g.DrawLine(pen, cx + i * size * 0.02f, cy, cx + i * size * 0.18f, size);

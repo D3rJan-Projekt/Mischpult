@@ -25,6 +25,17 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.8 – Sparsamer zeichnen und Leistungsanzeige
+
+- **Nur Geändertes neu zeichnen**: Fährt die Maus über Tasten, Felder oder den Fader, wird nur diese Stelle des Zugs neu gezeichnet statt der ganze Zug – rund dreimal schneller. Genauso der dB-Wert beim Fader-Ziehen. Sieht gleich aus.
+- **Studio-Leiste als fertiges Bild**: Die Leiste rechts wird einmal gezeichnet und dann nur noch hingesetzt; neu gezeichnet wird nur die Liste der Züge oder was sich wirklich ändert – etwa fünfmal schneller.
+- **Weniger Speicher-Müll**: Pinsel, Stifte, runde Formen, Farbverläufe, Schriften und Puffer werden wiederverwendet statt bei jedem Bild neu angelegt – .NET muss seltener aufräumen, das vermeidet kurzes Ruckeln. Dazu schickt die Meterbridge pro Bild nur noch einen Neuzeichnen-Auftrag, und die ZG01-Züge zeichnen nur neu, wenn sich bei ihnen etwas ändert.
+- **Leistungsanzeige**: Die Bild-Statistik (OPTIONEN → Allgemein → „Bild-Statistik einblenden“) zeigt jetzt, wo die Zeit hingeht – Zeichenzeit für Züge, Meterbridge, Kopfleiste und Studio-Leiste, ganze und teilweise neu gezeichnete Züge, den langsamsten Zug, Speicher, Speicher-Müll pro Sekunde, wie oft aufgeräumt wird und wie lange der Start gedauert hat. Mit **Kopier-Knopf** (neben dem × oder Rechtsklick), um die Werte in eine Nachricht einzufügen.
+- **Extras zum Sparen** (zuerst aus): **Bei Stille weniger Bilder** (nichts spielt, keine Eingabe → 20 Bilder/s, sofort wieder voll), **Verdecktes Pult nicht zeichnen** (ein anderes Fenster liegt ganz darüber) und **Speicher freigeben, wenn versteckt** (nach einer Minute im Hintergrund; plus Knopf „Speicher jetzt freigeben“).
+- Alles einzeln abschaltbar: OPTIONEN → Allgemein → „Sparsamer zeichnen“.
+
+![Sparsamer zeichnen](bilder/sparsamer-zeichnen.png)
+
 ## Neu in 5.7 – Mehr Yamaha ZG01 im Pult
 
 - **Zug „ZG01 FX“** (Effekte & Szenen) gleich hinter dem Mikro – für alle mit Yamaha ZG01 und ZGDeck (ab 0.19.1):
@@ -392,6 +403,8 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.8** | Sparsamer zeichnen (nur die geänderte Stelle eines Zugs, Studio-Leiste als fertiges Bild), weniger Speicher-Müll, Bild-Statistik „Wo die Zeit hingeht“ mit Kopier-Knopf, Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben |
+| **5.7** | Zug „ZG01 FX“ (Effekte & Szenen aus ZGDeck, Fader = Hall), „Im Stream stumm“ für ZG01 MIC, VOICE und GAME |
 | **5.6** | Zug bearbeiten (Name, Farbe, Icon, Beschreibung) für alle Züge, 19 Icons im Namensschild, in der Liste und in der Meterbridge, Fenster „Alle Züge“, Liste auf- und zuklappen, flüssigeres Fader-Ziehen |
 | **5.5** | Ausgänge verschieben wie die Kanäle (auch Stream, Mikro, ZG01), Studio-Leiste mit ANSICHT (alle / Eingänge / Ausgänge) und Liste aller Züge, Beschreibung für jeden Zug, ZG01-Züge wie die anderen Ausgänge |
 | **5.4.1** | Schnittstelle `mix` (Kanäle mit Farbe und Pegel) – ZGDeck zeigt alle Mischpult-Kanäle |

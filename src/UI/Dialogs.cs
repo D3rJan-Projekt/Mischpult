@@ -124,9 +124,9 @@ namespace Mischpult.UI
             g.Clear(Theme.MenuBg);
             var r = new RectangleF(0, 0, Width - 1, Height - 1);
             Theme.StrokeRound(g, Theme.MenuBorder, Theme.F(1), r, Theme.F(12));
-            using (var b = new SolidBrush(_accent)) g.FillRectangle(b, Theme.F(14), Theme.F(14), Theme.F(4), Height - Theme.F(28));
+            using (var b = Theme.Solid580(_accent)) g.FillRectangle(b, Theme.F(14), Theme.F(14), Theme.F(4), Height - Theme.F(28));
             Theme.Label(g, _title.ToUpperInvariant(), new RectangleF(Theme.F(28), Theme.F(10), Width - Theme.F(40), Theme.F(18)), Theme.Left, Theme.TextDim, 10f);
-            using (var b = new SolidBrush(Theme.Text))
+            using (var b = Theme.Solid580(Theme.Text))
                 Theme.Str(g, _value, Theme.Ui(19f, FontStyle.Bold), b, new RectangleF(Theme.F(26), Theme.F(26), Width - Theme.F(40), Theme.F(28)), Theme.Left);
             if (_bar >= 0)
             {
@@ -601,13 +601,13 @@ namespace Mischpult.UI
                     int st = State(i);
                     if (st >= 2)
                     {
-                        using (var glow = new SolidBrush(Theme.Alpha(amber, 70))) g.FillEllipse(glow, cx - d, cy - d, d * 2, d * 2);
-                        using (var b = new SolidBrush(amber)) g.FillEllipse(b, dot);
+                        using (var glow = Theme.Solid580(Theme.Alpha(amber, 70))) g.FillEllipse(glow, cx - d, cy - d, d * 2, d * 2);
+                        using (var b = Theme.Solid580(amber)) g.FillEllipse(b, dot);
                     }
                     else if (st == 1)
-                        using (var p = new Pen(Theme.Alpha(amber, 170), Math.Max(1.2f, Theme.F(1.5f)))) g.DrawEllipse(p, dot);
+                        using (var p = Theme.Pen580(Theme.Alpha(amber, 170), Math.Max(1.2f, Theme.F(1.5f)))) g.DrawEllipse(p, dot);
                     else
-                        using (var b = new SolidBrush(Theme.Alpha(Theme.TextFaint, 70))) g.FillEllipse(b, dot);
+                        using (var b = Theme.Solid580(Theme.Alpha(Theme.TextFaint, 70))) g.FillEllipse(b, dot);
                 }
             }
         }
@@ -646,7 +646,7 @@ namespace Mischpult.UI
                 bool over = LevelDb > ThresholdDb;
                 Theme.FillRound(g, over ? Theme.SoloAmber : Theme.StatusGreen, new RectangleF(r.X, r.Y, Math.Max(0, r.Width * lv), r.Height), Theme.F(3));
                 float tx = r.X + r.Width * frac(ThresholdDb);
-                using (var pen = new Pen(Theme.IsLight ? Theme.Text : Color.White, Theme.F(2))) g.DrawLine(pen, tx, 0, tx, Height);
+                using (var pen = Theme.Pen580(Theme.IsLight ? Theme.Text : Color.White, Theme.F(2))) g.DrawLine(pen, tx, 0, tx, Height);
             }
         }
     }

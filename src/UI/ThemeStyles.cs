@@ -283,22 +283,22 @@ namespace Mischpult.UI
             if (Style == StyleNeon)
             {
                 using (var path = RoundTopBand(panel, rad, F(16)))
-                using (var b = new LinearGradientBrush(new RectangleF(panel.X, panel.Y - 1, panel.Width, F(16) + 2), Alpha(col, 80), Alpha(col, 0), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(panel.X, panel.Y - 1, panel.Width, F(16) + 2), Alpha(col, 80), Alpha(col, 0), LinearGradientMode.Vertical))
                     g.FillPath(b, path);
                 using (var path = RoundTopBand(panel, rad, F(2)))
-                using (var b = new SolidBrush(col)) g.FillPath(b, path);
+                using (var b = Theme.Solid580(col)) g.FillPath(b, path);
             }
             else
             {
                 using (var path = RoundTopBand(panel, rad, F(Style == StyleModern ? 3 : 4)))
-                using (var b = new SolidBrush(col)) g.FillPath(b, path);
+                using (var b = Theme.Solid580(col)) g.FillPath(b, path);
             }
             if (striped)
             {
                 // Streifen nur im geraden Teil (ohne die runden Ecken) – dort reicht ein rechteckiger Ausschnitt
                 var st = g.Save();
                 g.SetClip(new RectangleF(panel.X + rad, panel.Y, panel.Width - rad * 2, F(12)), CombineMode.Intersect);
-                using (var pen = new Pen(Alpha(col, 70), F(2)))
+                using (var pen = Theme.Pen580(Alpha(col, 70), F(2)))
                     for (float sx = panel.X - F(10); sx < panel.Right; sx += F(9))
                         g.DrawLine(pen, sx, panel.Y + F(10), sx + F(6), panel.Y + F(4));
                 g.Restore(st);
@@ -321,7 +321,7 @@ namespace Mischpult.UI
         public static void DrawNameGloss(Graphics g, RectangleF nr)
         {
             if (TapePlates || DigitalPlates || DymoPlates || (Style != StyleStudio && Style != StyleClassic)) return;
-            using (var b = new LinearGradientBrush(new RectangleF(nr.X, nr.Y, nr.Width, nr.Height / 2 + 1), Color.FromArgb(60, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
+            using (var b = Theme.Grad580(new RectangleF(nr.X, nr.Y, nr.Width, nr.Height / 2 + 1), Color.FromArgb(60, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
                 FillRound(g, b, new RectangleF(nr.X + F(1), nr.Y + F(1), nr.Width - F(2), nr.Height / 2), F(3));
         }
 
@@ -350,12 +350,12 @@ namespace Mischpult.UI
                     break;
                 case StyleLight:
                     FillRound(g, Slot, RectangleF.Inflate(r, -F(0.5f), 0), F(3));
-                    using (var pen = new Pen(Color.FromArgb(220, 255, 255, 255), F(1)))
+                    using (var pen = Theme.Pen580(Color.FromArgb(220, 255, 255, 255), F(1)))
                         g.DrawLine(pen, r.X + F(1), r.Bottom + F(0.5f), r.Right - F(1), r.Bottom + F(0.5f));
                     break;
                 default:
                     FillRound(g, Slot, r, F(3));
-                    using (var pen = new Pen(Color.FromArgb(28, 255, 255, 255), F(1)))
+                    using (var pen = Theme.Pen580(Color.FromArgb(28, 255, 255, 255), F(1)))
                         g.DrawLine(pen, r.X + F(1), r.Bottom + F(0.5f), r.Right - F(1), r.Bottom + F(0.5f));
                     break;
             }
@@ -396,7 +396,7 @@ namespace Mischpult.UI
                         FillRound(g, Color.FromArgb(11, 0, 0, 0), new RectangleF(r.X - i * 0.5f, r.Y + i, r.Width + i, r.Height + i * 0.5f), rad + i);
                     FillVertical(g, r, PanelTop, PanelBottom, rad);
                     StrokeRound(g, PanelEdge, F(1), RectangleF.Inflate(r, -F(0.5f), -F(0.5f)), rad - F(0.5f));
-                    using (var pen = new Pen(Color.FromArgb(230, 255, 255, 255), F(1)))
+                    using (var pen = Theme.Pen580(Color.FromArgb(230, 255, 255, 255), F(1)))
                         g.DrawLine(pen, r.X + rad, r.Y + F(1.5f), r.Right - rad, r.Y + F(1.5f));
                     break;
             }
@@ -406,15 +406,15 @@ namespace Mischpult.UI
         {
             if (Style == StyleLight)
             {
-                using (var dark = new Pen(Color.FromArgb(34, 0, 0, 0), F(1)))
-                using (var light = new Pen(Color.FromArgb(220, 255, 255, 255), F(1)))
+                using (var dark = Theme.Pen580(Color.FromArgb(34, 0, 0, 0), F(1)))
+                using (var light = Theme.Pen580(Color.FromArgb(220, 255, 255, 255), F(1)))
                 {
                     g.DrawLine(dark, x1, y, x2, y);
                     g.DrawLine(light, x1, y + F(1), x2, y + F(1));
                 }
                 return;
             }
-            using (var pen = new Pen(Alpha(Text, Style == StyleNeon ? 18 : 22), F(1)))
+            using (var pen = Theme.Pen580(Alpha(Text, Style == StyleNeon ? 18 : 22), F(1)))
                 g.DrawLine(pen, x1, y, x2, y);
         }
 
@@ -428,7 +428,7 @@ namespace Mischpult.UI
                     {
                         FillVertical(g, r, Lighten(lit, 0.18f), Darken(lit, 0.12f), rad);
                         StrokeRound(g, Darken(lit, 0.45f), F(1), r, rad);
-                        using (var pen = new Pen(Color.FromArgb(70, 255, 255, 255), F(1)))
+                        using (var pen = Theme.Pen580(Color.FromArgb(70, 255, 255, 255), F(1)))
                             g.DrawLine(pen, r.X + rad, r.Y + F(1.5f), r.Right - rad, r.Y + F(1.5f));
                         Label(g, text, r, Center, TextOn(lit), KeyPx(g, text, r.Width));
                     }
@@ -436,7 +436,7 @@ namespace Mischpult.UI
                     {
                         FillVertical(g, r, hover ? KeyHoverTop : KeyTop, hover ? KeyHoverBottom : KeyBottom, rad);
                         StrokeRound(g, KeyEdge, F(1), r, rad);
-                        using (var pen = new Pen(Color.FromArgb(30, 255, 255, 255), F(1)))
+                        using (var pen = Theme.Pen580(Color.FromArgb(30, 255, 255, 255), F(1)))
                             g.DrawLine(pen, r.X + rad, r.Y + F(1.5f), r.Right - rad, r.Y + F(1.5f));
                         if (half) StrokeRound(g, Alpha(lit, 170), F(1.2f), RectangleF.Inflate(r, -F(1.5f), -F(1.5f)), rad - 1);
                         Label(g, text, r, Center, half ? Mix(TextDim, lit, 0.75f) : hover ? Text : TextDim, KeyPx(g, text, r.Width));
@@ -486,30 +486,30 @@ namespace Mischpult.UI
             {
                 case StyleModern:
                     FillRound(g, LcdBg, r, F(5));
-                    using (var b = new SolidBrush(c)) Theme.Str(g, text, font, b, r, Center);
+                    using (var b = Theme.Solid580(c)) Theme.Str(g, text, font, b, r, Center);
                     break;
                 case StyleNeon:
                 {
                     FillRound(g, LcdBg, r, F(4));
                     StrokeRound(g, Alpha(c, 110), F(1), r, F(4));
-                    using (var glow = new SolidBrush(Alpha(c, 36)))
+                    using (var glow = Theme.Solid580(Alpha(c, 36)))
                     {
                         float d = F(1f);
                         Theme.Str(g, text, font, glow, new RectangleF(r.X - d, r.Y, r.Width, r.Height), Center);
                         Theme.Str(g, text, font, glow, new RectangleF(r.X + d, r.Y, r.Width, r.Height), Center);
                     }
-                    using (var b = new SolidBrush(Lighten(c, 0.2f))) Theme.Str(g, text, font, b, r, Center);
+                    using (var b = Theme.Solid580(Lighten(c, 0.2f))) Theme.Str(g, text, font, b, r, Center);
                     break;
                 }
                 default: // Klassisch, Hell
                 {
                     float rad = Style == StyleLight ? F(4) : F(3);
                     FillRound(g, LcdBg, r, rad);
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, F(5) + 2), Color.FromArgb(110, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), LinearGradientMode.Vertical))
+                    using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, F(5) + 2), Color.FromArgb(110, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), LinearGradientMode.Vertical))
                         FillRound(g, b, new RectangleF(r.X, r.Y, r.Width, F(5)), rad);
-                    using (var b = new SolidBrush(c)) Theme.Str(g, text, font, b, r, Center);
+                    using (var b = Theme.Solid580(c)) Theme.Str(g, text, font, b, r, Center);
                     StrokeRound(g, Style == StyleLight ? Darken(PanelBottom, 0.35f) : Color.FromArgb(0x02, 0x02, 0x03), F(1), r, rad);
-                    using (var pen = new Pen(Style == StyleLight ? Color.FromArgb(220, 255, 255, 255) : Color.FromArgb(20, 255, 255, 255), F(1)))
+                    using (var pen = Theme.Pen580(Style == StyleLight ? Color.FromArgb(220, 255, 255, 255) : Color.FromArgb(20, 255, 255, 255), F(1)))
                         g.DrawLine(pen, r.X + rad, r.Bottom + F(0.5f), r.Right - rad, r.Bottom + F(0.5f));
                     break;
                 }
@@ -548,7 +548,7 @@ namespace Mischpult.UI
             {
                 case StyleNeon:
                     FillEllipse(g, C(0x0a, 0x0b, 0x0d), c.X, c.Y, radius);
-                    using (var pen = new Pen(Alpha(led, hover ? 230 : 150), F(1.2f))) g.DrawEllipse(pen, outer);
+                    using (var pen = Theme.Pen580(Alpha(led, hover ? 230 : 150), F(1.2f))) g.DrawEllipse(pen, outer);
                     using (var pen = new Pen(Alpha(led, 80), F(4f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                         g.DrawLine(pen, c.X + ca * radius * 0.25f, c.Y + sa * radius * 0.25f, c.X + ca * radius * 0.78f, c.Y + sa * radius * 0.78f);
                     using (var pen = new Pen(Lighten(led, 0.4f), F(1.6f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
@@ -562,16 +562,16 @@ namespace Mischpult.UI
                     break;
                 case StyleLight:
                     FillEllipse(g, Color.FromArgb(50, 0, 0, 0), c.X, c.Y + F(1.4f), radius + F(0.4f));
-                    using (var b = new LinearGradientBrush(outer, Color.White, hover ? C(0xeef1f4) : Darken(PanelBottom, 0.06f), 70f))
+                    using (var b = Theme.Grad580(outer, Color.White, hover ? C(0xeef1f4) : Darken(PanelBottom, 0.06f), 70f))
                         g.FillEllipse(b, outer);
-                    using (var pen = new Pen(Darken(PanelBottom, 0.3f), F(1))) g.DrawEllipse(pen, outer);
+                    using (var pen = Theme.Pen580(Darken(PanelBottom, 0.3f), F(1))) g.DrawEllipse(pen, outer);
                     using (var pen = new Pen(Text, F(2f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                         g.DrawLine(pen, c.X + ca * radius * 0.3f, c.Y + sa * radius * 0.3f, c.X + ca * radius * 0.8f, c.Y + sa * radius * 0.8f);
                     break;
                 default: // Modern
                     FillEllipse(g, Color.FromArgb(60, 0, 0, 0), c.X, c.Y + F(1f), radius + F(0.3f));
                     FillEllipse(g, hover ? Lighten(PanelBottom, 0.2f) : Lighten(PanelBottom, 0.13f), c.X, c.Y, radius);
-                    using (var pen = new Pen(Lighten(PanelBottom, 0.24f), F(1))) g.DrawEllipse(pen, outer);
+                    using (var pen = Theme.Pen580(Lighten(PanelBottom, 0.24f), F(1))) g.DrawEllipse(pen, outer);
                     using (var pen = new Pen(Text, F(2f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                         g.DrawLine(pen, c.X + ca * radius * 0.3f, c.Y + sa * radius * 0.3f, c.X + ca * radius * 0.8f, c.Y + sa * radius * 0.8f);
                     break;
@@ -583,13 +583,13 @@ namespace Mischpult.UI
         {
             FillEllipse(g, Color.FromArgb(90, 0, 0, 0), c.X, c.Y + F(1.5f), radius + F(0.5f));
             var outer = new RectangleF(c.X - radius, c.Y - radius, radius * 2, radius * 2);
-            using (var b = new LinearGradientBrush(outer, hover ? C(0x9a, 0x9f, 0xa7) : C(0x84, 0x8a, 0x93), C(0x2a, 0x2d, 0x32), 60f))
+            using (var b = Theme.Grad580(outer, hover ? C(0x9a, 0x9f, 0xa7) : C(0x84, 0x8a, 0x93), C(0x2a, 0x2d, 0x32), 60f))
                 g.FillEllipse(b, outer);
             float ir = radius * 0.8f;
             var inner = new RectangleF(c.X - ir, c.Y - ir, ir * 2, ir * 2);
-            using (var b = new LinearGradientBrush(inner, hover ? C(0x3a, 0x3e, 0x45) : C(0x2e, 0x32, 0x38), C(0x15, 0x17, 0x1a), 90f))
+            using (var b = Theme.Grad580(inner, hover ? C(0x3a, 0x3e, 0x45) : C(0x2e, 0x32, 0x38), C(0x15, 0x17, 0x1a), 90f))
                 g.FillEllipse(b, inner);
-            using (var pen = new Pen(Color.FromArgb(0x05, 0x05, 0x06), F(1))) g.DrawEllipse(pen, outer);
+            using (var pen = Theme.Pen580(Color.FromArgb(0x05, 0x05, 0x06), F(1))) g.DrawEllipse(pen, outer);
             double a = (-135 + 270.0 * Math.Max(0f, Math.Min(1f, pos)) - 90) * Math.PI / 180.0;
             float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a);
             using (var pen = new Pen(C(0xf2, 0xf4, 0xf6), F(1.8f)) { StartCap = LineCap.Round, EndCap = LineCap.Round })
@@ -606,8 +606,8 @@ namespace Mischpult.UI
                 FillRound(g, Alpha(col, 34), RectangleF.Inflate(r, F(2.5f), F(2.5f)), rad + F(2));
                 FillRound(g, hover ? C(0x1a, 0x1c, 0x21) : C(0x10, 0x12, 0x15), r, rad);
                 StrokeRound(g, col, F(1.4f), RectangleF.Inflate(r, -F(0.7f), -F(0.7f)), rad);
-                using (var pen = new Pen(Alpha(col, 90), F(5))) g.DrawLine(pen, r.X + F(4), cy, r.Right - F(4), cy);
-                using (var pen = new Pen(Lighten(col, 0.4f), F(1.8f))) g.DrawLine(pen, r.X + F(4), cy, r.Right - F(4), cy);
+                using (var pen = Theme.Pen580(Alpha(col, 90), F(5))) g.DrawLine(pen, r.X + F(4), cy, r.Right - F(4), cy);
+                using (var pen = Theme.Pen580(Lighten(col, 0.4f), F(1.8f))) g.DrawLine(pen, r.X + F(4), cy, r.Right - F(4), cy);
                 return;
             }
             bool light = Style == StyleLight;
@@ -615,7 +615,7 @@ namespace Mischpult.UI
             Color face = master ? C(0xe2, 0x4d, 0x41) : light ? Color.White : C(0xdc, 0xdf, 0xe3);
             if (hover) face = Lighten(face, master ? 0.1f : 0.35f);
             if (light && !master)
-                using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.White, hover ? C(0xf4f6f8) : C(0xe4e7eb), LinearGradientMode.Vertical))
+                using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Color.White, hover ? C(0xf4f6f8) : C(0xe4e7eb), LinearGradientMode.Vertical))
                     FillRound(g, b, r, rad);
             else FillRound(g, face, r, rad);
             StrokeRound(g, master ? Darken(face, 0.4f) : light ? C(0x9a, 0xa1, 0xab) : Darken(face, 0.45f), F(1), r, rad);
@@ -643,7 +643,7 @@ namespace Mischpult.UI
                     float rad = F(5);
                     FillRound(g, Alpha(bg, 30), RectangleF.Inflate(r, F(2), F(2)), rad + F(2));
                     FillRound(g, Darken(bg, 0.82f), r, rad);
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Alpha(bg, 70), Alpha(bg, 10), LinearGradientMode.Vertical))
+                    using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Alpha(bg, 70), Alpha(bg, 10), LinearGradientMode.Vertical))
                         FillRound(g, b, r, rad);
                     StrokeRound(g, bg, F(1.3f), RectangleF.Inflate(r, -F(0.6f), -F(0.6f)), rad);
                     break;
@@ -664,7 +664,7 @@ namespace Mischpult.UI
             FillRound(g, Hole, r, rad);
             if (Style == StyleNeon) StrokeRound(g, Alpha(Text, 24), F(1), r, rad);
             else if (Style == StyleLight)
-                using (var pen = new Pen(Color.FromArgb(220, 255, 255, 255), F(1)))
+                using (var pen = Theme.Pen580(Color.FromArgb(220, 255, 255, 255), F(1)))
                     g.DrawLine(pen, r.X + F(2), r.Bottom + F(0.5f), r.Right - F(2), r.Bottom + F(0.5f));
         }
 
@@ -676,24 +676,24 @@ namespace Mischpult.UI
             switch (Style)
             {
                 case StyleModern:
-                    using (var b = new SolidBrush(BarBg)) g.FillRectangle(b, r);
-                    using (var pen = new Pen(Alpha(Text, 24), F(1))) g.DrawLine(pen, r.X, r.Bottom - F(1), r.Right, r.Bottom - F(1));
+                    using (var b = Theme.Solid580(BarBg)) g.FillRectangle(b, r);
+                    using (var pen = Theme.Pen580(Alpha(Text, 24), F(1))) g.DrawLine(pen, r.X, r.Bottom - F(1), r.Right, r.Bottom - F(1));
                     break;
                 case StyleNeon:
-                    using (var b = new SolidBrush(BarBg)) g.FillRectangle(b, r);
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Bottom - F(12) - 1, r.Width, F(12) + 2), Alpha(Accent, 0), Alpha(Accent, 60), LinearGradientMode.Vertical))
+                    using (var b = Theme.Solid580(BarBg)) g.FillRectangle(b, r);
+                    using (var b = Theme.Grad580(new RectangleF(r.X, r.Bottom - F(12) - 1, r.Width, F(12) + 2), Alpha(Accent, 0), Alpha(Accent, 60), LinearGradientMode.Vertical))
                         g.FillRectangle(b, r.X, r.Bottom - F(12), r.Width, F(12));
-                    using (var b = new SolidBrush(Accent)) g.FillRectangle(b, r.X, r.Bottom - F(1.5f), r.Width, F(1.5f));
+                    using (var b = Theme.Solid580(Accent)) g.FillRectangle(b, r.X, r.Bottom - F(1.5f), r.Width, F(1.5f));
                     break;
                 case StyleLight:
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), PanelTop, BarBg, LinearGradientMode.Vertical)) g.FillRectangle(b, r);
-                    using (var pen = new Pen(Color.White, F(1))) g.DrawLine(pen, r.X, F(0.5f), r.Right, F(0.5f));
-                    using (var pen = new Pen(PanelEdge, F(1))) g.DrawLine(pen, r.X, r.Bottom - F(1), r.Right, r.Bottom - F(1));
+                    using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), PanelTop, BarBg, LinearGradientMode.Vertical)) g.FillRectangle(b, r);
+                    using (var pen = Theme.Pen580(Color.White, F(1))) g.DrawLine(pen, r.X, F(0.5f), r.Right, F(0.5f));
+                    using (var pen = Theme.Pen580(PanelEdge, F(1))) g.DrawLine(pen, r.X, r.Bottom - F(1), r.Right, r.Bottom - F(1));
                     break;
                 default: // Klassisch
-                    using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Lighten(PanelTop, 0.02f), BarBg, LinearGradientMode.Vertical)) g.FillRectangle(b, r);
-                    using (var pen = new Pen(Alpha(PanelHighlight, 130), F(1))) g.DrawLine(pen, r.X, F(0.5f), r.Right, F(0.5f));
-                    using (var pen = new Pen(Color.FromArgb(0x03, 0x03, 0x04), F(1))) g.DrawLine(pen, r.X, r.Bottom - F(1), r.Right, r.Bottom - F(1));
+                    using (var b = Theme.Grad580(new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2), Lighten(PanelTop, 0.02f), BarBg, LinearGradientMode.Vertical)) g.FillRectangle(b, r);
+                    using (var pen = Theme.Pen580(Alpha(PanelHighlight, 130), F(1))) g.DrawLine(pen, r.X, F(0.5f), r.Right, F(0.5f));
+                    using (var pen = Theme.Pen580(Color.FromArgb(0x03, 0x03, 0x04), F(1))) g.DrawLine(pen, r.X, r.Bottom - F(1), r.Right, r.Bottom - F(1));
                     break;
             }
         }
@@ -720,7 +720,7 @@ namespace Mischpult.UI
                 default:
                     FillVertical(g, r, hover ? BtnHoverTop : BtnTop, hover ? BtnHoverBottom : BtnBottom, rad);
                     StrokeRound(g, BtnEdge, F(1), r, rad);
-                    using (var pen = new Pen(Color.FromArgb(26, 255, 255, 255), F(1)))
+                    using (var pen = Theme.Pen580(Color.FromArgb(26, 255, 255, 255), F(1)))
                         g.DrawLine(pen, r.X + rad, r.Y + F(1.5f), r.Right - rad, r.Y + F(1.5f));
                     break;
             }
