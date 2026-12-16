@@ -218,6 +218,7 @@ namespace Mischpult.UI
                 () => !_settings.LowLatencyOff, v => SetLowLatency(v));
             p.Toggle("Kanal-Pegel so schnell wie die Ausgänge", "Die Pegel der Kanäle kommen aus einer Messung der Apps. Die wurde bisher nur alle 15 ms abgeholt und erst danach weitergegeben – die Kanäle zuckten so im Schnitt 15–20 ms nach dem MASTER und in ungleichen Schüben. Jetzt geht jedes neue Stück Ton sofort weiter, die Kanäle laufen gleich schnell wie die Ausgänge. Braucht „Pegel lückenlos übernehmen“ (Hardware-Beschleunigung). Aus = wie bis 3.1.1.",
                 () => !_settings.ChannelFastOff, v => SetChannelFast(v)).Enabled = () => SeamlessOn;
+            AddPegel581(p);   // 5.8.1: Pegel im Gleichschritt
         }
 
         private void SetChannelFast(bool on) { _settings.ChannelFastOff = !on; LevelFlow.ChannelFast = on; ScheduleSave(); }

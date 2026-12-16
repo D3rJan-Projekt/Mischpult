@@ -233,6 +233,7 @@ namespace Mischpult.UI
             Init550();   // 5.5: Ausgaenge verschiebbar, Zeile fuer Beschreibungen
             Init560();   // 5.6: Zuege bearbeiten, fluessiges Ziehen
             Init580();   // 5.8: Optimierungen
+            Init581();   // 5.8.1: Pegel im Gleichschritt
             BuildChannelStrips();
             PushPolicy();
 
@@ -1165,6 +1166,7 @@ namespace Mischpult.UI
                 var d4 = Theme.Pool580 ? DevicePeak580(def) : DevicePeak(def);
                 _master.UpdateMeter(d4[0], d4[1], d4[2], d4[3], dt);
             }
+            Tick581(now);   // 5.8.1: Abstand der Pegel messen, Gleichschritt
             if (visible && _bridge.Visible) _bridge.Tick();
             if (bridgeWin) _bridgeWin.Bridge.Tick();
         }

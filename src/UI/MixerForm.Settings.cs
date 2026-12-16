@@ -376,6 +376,8 @@ namespace Mischpult.UI
                     ? "Aus (Standard): die Pegel zeigen sofort, was gemessen wird. Kopfhörer per Funk oder Bluetooth spielen den Ton später ab – dann laufen die Pegel voraus; hier lässt sich das ausgleichen."
                     : "Pegel, VU-Meter und Spektrum zeigen den Ton " + MixerSettings.MeterDelayValues[_settings.MeterDelay] + " ms später – passend zu Funk-Kopfhörern (ca. 40–80 ms) oder Bluetooth (ca. 150–250 ms). Das Mikro bleibt in Echtzeit.",
                 MeterDelayNames, () => _settings.MeterDelay, i => SetMeterDelay(i));
+            p.Toggle("ZG01-Pegel auch verzögern", "Die ZG01-Züge bekommen ihre Pegel über ZGDeck aus dem Gerät selbst – die kommen ohnehin etwas später. Darum verzögert „Pegel an den Ton anpassen“ sie seit 5.8.1 nicht noch einmal. An = wie bis 5.8 auch die ZG01-Pegel verzögern.",
+                () => _settings.Zg01DelayToo, v => SetZgDelayToo581(v)).Enabled = () => _settings.MeterDelay > 0 && _settings.Zg01On;
             // MASTER und Ausgaenge: eigene Einstellung (Index 0 = wie die Kanaele)
             p.Choice("MASTER zeigt", () => _settings.MeterOutMode == null ? "Pegel im MASTER und an den Ausgängen: wie bei den Kanälen (Standard). Auch per Rechtsklick auf den MASTER-Pegel."
                     : "Pegel im MASTER und an den Ausgängen: " + MeterModeText(_settings.MeterOutMode.Value) + ".",

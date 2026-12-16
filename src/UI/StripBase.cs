@@ -970,15 +970,18 @@ namespace Mischpult.UI
         private readonly float[] _dlyV = new float[DelayCap * 4];
         private int _dlyHead, _dlyCount;
 
-        /// <summary>Werte merken und die von vor MeterDelayMs zurueckgeben.</summary>
-        private void DelayPeaks(ref float l, ref float r, ref float pl, ref float pr)
+        /// <summary>5.8.1: zusaetzlich so viele ms spaeter zeigen – „Pegel im Gleichschritt“ (0 = aus).</summary>
+        public int SyncDelayMs581;
+
+        /// <summary>Werte merken und die von vor ms zurueckgeben.</summary>
+        private void DelayPeaks(ref float l, ref float r, ref float pl, ref float pr, int ms)
         {
             double now = DelayClock.Elapsed.TotalMilliseconds;
             int w = (_dlyHead + _dlyCount) % DelayCap;
             if (_dlyCount == DelayCap) { _dlyHead = (_dlyHead + 1) % DelayCap; _dlyCount--; }
             _dlyT[w] = now; _dlyV[w * 4] = l; _dlyV[w * 4 + 1] = r; _dlyV[w * 4 + 2] = pl; _dlyV[w * 4 + 3] = pr;
             _dlyCount++;
-            double target = now - MeterDelayMs;
+            double target = now - ms;
             // neuesten Eintrag nehmen, der alt genug ist; aeltere verwerfen
             int use = -1;
             for (int k = 0; k < _dlyCount; k++)
@@ -1001,7 +1004,8 @@ namespace Mischpult.UI
         /// <summary>Pegel nach (farbig) und vor Fader/Stumm (grau hinterlegt).</summary>
         public void UpdateMeter(float peakL, float peakR, float preL, float preR, float dt)
         {
-            if (MeterDelayMs > 0 && !NoMeterDelay) DelayPeaks(ref peakL, ref peakR, ref preL, ref preR);
+            int dly = (MeterDelayMs > 0 && !NoMeterDelay ? MeterDelayMs : 0) + SyncDelayMs581;   // 5.8.1: plus Gleichschritt
+            if (dly > 0) DelayPeaks(ref peakL, ref peakR, ref preL, ref preR, dly);
             if (PowerOffT >= 0f) { peakL = peakR = preL = preR = 0f; }   // 3.3: Ausschalt-Show – alles faellt
             OnMeterLevel(Math.Max(peakL, peakR), dt);   // 2.17: z. B. Pegel-Verlauf im Anzeigefeld
             OnPreLevel(Math.Max(Math.Max(preL, preR), Math.Max(peakL, peakR)), dt);   // 3.4.6: z. B. Reserve am Ausgang

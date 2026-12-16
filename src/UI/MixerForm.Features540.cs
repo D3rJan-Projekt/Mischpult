@@ -1,4 +1,5 @@
 using System;
+using Mischpult.Audio;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -28,7 +29,9 @@ namespace Mischpult.UI
         {
             if (_settings.Zg01On)
             {
-                if (_zg540 == null) { _zg540 = new ZgDeckClient(); _zg540.Changed += () => _zgDirty540 = true; }
+                // 5.8.1: eine Zustands-Nachricht zeichnet nur noch die Zuege neu, bei denen sich etwas geaendert hat
+                // („Nur Geaendertes neu zeichnen“ aus = wie bis 5.8 alle ZG01-Zuege)
+                if (_zg540 == null) { _zg540 = new ZgDeckClient(); _zg540.Changed += () => { if (!StripBase.PartialChrome) _zgDirty540 = true; }; }
                 int port = _settings.Zg01PortOrDefault;
                 if (_zg540.Running && _zg540.Port != port) _zg540.Stop();
                 _zg540.Port = port;
@@ -63,6 +66,8 @@ namespace Mischpult.UI
         private void UpdateZg540(float dt)
         {
             if (!_settings.Zg01On || _zg540 == null) return;
+            _zg540.Take581(LevelFlow.Seamless);   // 5.8.1: Pegel lueckenlos (hoechste Spitze seit dem letzten Bild)
+            Note581(_zg540);                      // 5.8.1: Takt fuer die Bild-Statistik
             foreach (var s in _zgStrips540) s.Feed(dt);
             var z = _zg540;
             // 5.6: Zahl statt Text – jedes Bild, ohne Muell fuer den Speicher

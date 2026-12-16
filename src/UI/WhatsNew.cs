@@ -11,6 +11,12 @@ namespace Mischpult.UI
         /// <summary>5.8: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections58 =
         {
+            new[] { "Pegel laufen zusammen (5.8.1)",
+                "Pegel im Gleichschritt", "Ausgänge und Mikro misst Windows direkt, die Kanäle kommen aus einer Messung der Apps etwas später und die ZG01-Züge über ZGDeck noch etwas später. An: Mischpult misst laufend, wie weit sie auseinander liegen, und zeigt die schnelleren Pegel genau so viel später – dann laufen alle zusammen. Standard aus.",
+                "Pegel lückenlos übernehmen", "Gilt jetzt auch für die ZG01-Züge: kommen zwischen zwei Bildern mehrere Pegel von ZGDeck, zählt die höchste Spitze – vorher nur der letzte Wert, Spitzen gingen verloren.",
+                "ZG01-Pegel auch verzögern", "„Pegel an den Ton anpassen“ (für Funk- und Bluetooth-Kopfhörer) verzögert die ZG01-Züge nicht mehr zusätzlich – ihre Pegel kommen aus dem Gerät selbst und sind ohnehin etwas später. Mit dem Schalter wieder wie bis 5.8.",
+                "Nur Geändertes neu zeichnen", "Schickt ZGDeck einen neuen Zustand, zeichnet Mischpult nur noch die ZG01-Züge neu, bei denen sich etwas geändert hat – bisher alle, bei jeder Nachricht. Das entlastet das Pult, gerade wenn ZGDeck oft Nachrichten schickt.",
+                "Genaue Messwerte in der Bild-Statistik", "Neuer Teil PEGEL: woher die Pegel kommen, wie oft ZGDeck Pegel schickt und wie alt sie sind, und wie viel später Kanäle und ZG01 als die Ausgänge laufen." },
             new[] { "Sparsamer zeichnen",
                 "Nur Geändertes neu zeichnen", "Fährt die Maus über Tasten, Felder oder den Fader, wird nur diese Stelle des Zugs neu gezeichnet statt der ganze Zug mit Schildern, Knöpfen, Skala und Schrift – rund dreimal schneller. Genauso der dB-Wert beim Fader-Ziehen. Sieht gleich aus.",
                 "Studio-Leiste als fertiges Bild", "Die Leiste rechts im Studio-Design wird einmal gezeichnet und danach nur noch hingesetzt. Neu gezeichnet wird nur die Liste der Züge oder was sich wirklich ändert – etwa fünfmal schneller.",
@@ -505,7 +511,7 @@ namespace Mischpult.UI
                     Theme.Str(g, part == -8 ? "Neu in Mischpult " + Program.Version : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -8 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
                     y += Theme.F(part == -8 ? 38 : 32);
                     string sub = part == -8
-                        ? "Das Pult läuft sparsamer: beim Überfahren von Tasten und beim Fader-Ziehen wird nur noch die Stelle neu gezeichnet, die sich ändert, die Studio-Leiste kommt als fertiges Bild, und pro Bild fällt viel weniger Speicher-Müll an. Die Bild-Statistik zeigt jetzt, wo die Zeit hingeht – mit Kopier-Knopf. Dazu drei Extras zum Sparen, die zuerst aus sind." +
+                        ? "5.8.1: Die Pegel laufen zusammen – „Pegel im Gleichschritt“ gleicht aus, dass Kanäle und ZG01 etwas später kommen als die Ausgänge, die ZG01-Pegel kommen lückenlos und werden nicht doppelt verzögert. 5.8: Das Pult läuft sparsamer: beim Überfahren von Tasten und beim Fader-Ziehen wird nur noch die Stelle neu gezeichnet, die sich ändert, die Studio-Leiste kommt als fertiges Bild, und pro Bild fällt viel weniger Speicher-Müll an. Die Bild-Statistik zeigt jetzt, wo die Zeit hingeht – mit Kopier-Knopf. Dazu drei Extras zum Sparen, die zuerst aus sind." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
                         : part == -7
                         ? "Mehr vom Yamaha ZG01 direkt im Pult: ein eigener Zug für Effekte und Szenen aus ZGDeck – Effekt wählen und an/aus, Szenen laden, Verwandler, Radio und Hall einzeln, der Fader regelt den Hall. Dazu „Im Stream stumm“ für Mikro, Voice und Game." +

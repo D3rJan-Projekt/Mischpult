@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Mischpult.Audio;
+using Mischpult.Native;
+
+namespace Mischpult.UI
+{
+    /// <summary>
+    /// 5.8.1: Misst, wie viel spaeter ein Pegel b laeuft als ein Pegel a (Huellkurven in dB, 10-ms-Schritte, Korrelation).
+    /// Gebraucht fuer „Pegel im Gleichschritt“: Kanaele (Mess-Aufnahme der Apps) und ZG01 (ueber ZGDeck) kommen etwas
+    /// spaeter als die Ausgaenge (Windows misst die direkt).
+    /// </summary>
+    internal sealed class LagMeter581
+    {
+        public const int Bins = 400;   // 4 s in 10-ms-Schritten
+        private readonly float[] _a = new float[Bins], _b = new float[Bins];
+        private int _pos, _filled;
+        private long _bin = long.MinValue;
+        private float _curA, _curB, _lastA = -70f, _lastB = -70f;
+
+        public static float Db(float lin) => lin <= 0.000316f ? -70f : Math.Max(-70f, 20f * (float)Math.Log10(lin));
+
+        public void Reset() { _pos = 0; _filled = 0; _bin = long.MinValue; }
+
+        /// <summary>Ein Wert pro Bild (linear). sec = Zeit in Sekunden.</summary>
+        public void Add(double sec, float aLin, float bLin)
+        {
+            long bin = (long)Math.Floor(sec * 100.0);
+            float a = Db(aLin), b = Db(bLin);
+            if (_bin == long.MinValue || bin < _bin || bin - _bin > 50) { Reset(); _bin = bin; _curA = a; _curB = b; _lastA = a; _lastB = b; return; }
+            if (bin == _bin) { _curA = Math.Max(_curA, a); _curB = Math.Max(_curB, b); }
+            else
+            {
+                Push(_curA, _curB);
+                for (long k = _bin + 1; k < bin; k++) Push(_lastA, _lastB);   // dazwischen kein Bild: letzten Wert halten
+                _bin = bin; _curA = a; _curB = b;
+            }
+            _lastA = a; _lastB = b;
+        }
+
+        private void Push(float a, float b)
+        {
+            _a[_pos] = a; _b[_pos] = b;
+            _pos = (_pos + 1) % Bins;
+            if (_filled < Bins) _filled++;
+        }
+
+        private float A(int t) => _a[(_pos + t) % Bins];
+        private float B(int t) => _b[(_pos + t) % Bins];
+
+        /// <summary>Wie viele 10-ms-Schritte b nach a kommt (negativ = vorher). null = gerade nicht messbar
+        /// (zu wenig Bewegung im Ton oder die beiden passen nicht zusammen).</summary>
+        public int? Estimate(int minLag, int maxLag, out double quality)
+        {
+            quality = 0;
+            if (_filled < Bins) return null;
+            double sa = 0, sb = 0, saa = 0, sbb = 0;
+            for (int t = 0; t < Bins; t++) { double a = A(t), b = B(t); sa += a; sb += b; saa += a * a; sbb += b * b; }
+            double va = saa / Bins - (sa / Bins) * (sa / Bins), vb = sbb / Bins - (sb / Bins) * (sb / Bins);
+            if (va < 9.0 || vb < 9.0) return null;   // weniger als 3 dB Bewegung: nichts zu vergleichen
+            int best = 0; double bestR = double.MinValue;
+            for (int k = minLag; k <= maxLag; k++)
+            {
+                int t0 = Math.Max(0, k), t1 = Math.Min(Bins, Bins + k);
+                int n = t1 - t0;
+                if (n < Bins / 2) continue;
+                double xa = 0, xb = 0, xaa = 0, xbb = 0, xab = 0;
+                for (int t = t0; t < t1; t++)
+                {
+                    double a = A(t - k), b = B(t);
+                    xa += a; xb += b; xaa += a * a; xbb += b * b; xab += a * b;
+                }
+                double cva = xaa / n - (xa / n) * (xa / n), cvb = xbb / n - (xb / n) * (xb / n);
+                if (cva < 1e-6 || cvb < 1e-6) continue;
+                double r = (xab / n - (xa / n) * (xb / n)) / Math.Sqrt(cva * cvb);
+                if (r > bestR) { bestR = r; best = k; }
+            }
+            quality = bestR;
+            return bestR >= 0.6 ? best : (int?)null;
+        }
+    }
+
+    internal sealed partial class MixerForm
+    {
+        // ================================================================ 5.8.1 Pegel im Gleichschritt
+
+        private readonly LagMeter581 _lagCh581 = new LagMeter581(), _lagZg581 = new LagMeter581();
+        private readonly List<int> _estCh581 = new List<int>(), _estZg581 = new List<int>();
+        /// <summary>Gemessener Abstand zu den Ausgaengen in ms (NaN = noch nicht gemessen).</summary>
+        private double _lagChMs581 = double.NaN, _lagZgMs581 = double.NaN;
+        private double _nextEst581;
+        private int _syncOut581 = -1, _syncCh581 = -1, _syncZg581 = -1;
+
+        // ZG01-Takt fuer die Bild-Statistik
+        private int _zgMsgs0581, _zgAgeN581;
+        private double _zgAgeSum581, _zgRate581 = double.NaN, _zgAge581 = double.NaN;
+
+        private void Init581()
+        {
+            if (_demo && DemoOn("METERSYNC")) _settings.MeterSyncOn = true;
+            Zg01Strip.DelayToo581 = _settings.Zg01DelayToo;
+        }
+
+        /// <summary>Aus UpdateZg540 (jedes Bild): wie alt die ZG01-Pegel gerade sind.</summary>
+        private void Note581(ZgDeckClient z)
+        {
+            double age = (DateTime.UtcNow - z.MetersAt).TotalMilliseconds;
+            if (age >= 0 && age < 1500) { _zgAgeSum581 += age; _zgAgeN581++; }
+        }
+
+        private static bool IsZgDevice581(DeviceState d) =>
+            d != null && ((d.FullName ?? "").IndexOf("ZG01", StringComparison.OrdinalIgnoreCase) >= 0 || (d.Name ?? "").IndexOf("ZG01", StringComparison.OrdinalIgnoreCase) >= 0);
+
+        /// <summary>Am Ende des Takts (alle Zuege haben ihre Pegel): messen und – wenn an – Verzoegerungen setzen.</summary>
+        private void Tick581(double now)
+        {
+            bool measure = _settings.MeterSyncOn || Perf580.On;
+            if (!measure) { if (_syncOut581 >= 0) ApplySync581(0, 0, 0); return; }
+
+            float outLin = 0f, zgDevLin = 0f;
+            bool anyZgDev = false;
+            if (_snap?.Devices != null)
+                foreach (var d in _snap.Devices)
+                {
+                    float v = Math.Max(d.PeakL, d.PeakR);
+                    outLin = Math.Max(outLin, v);
+                    if (IsZgDevice581(d)) { anyZgDev = true; zgDevLin = Math.Max(zgDevLin, v); }
+                }
+            float chLin = 0f;
+            foreach (var c in _settings.Channels)
+                if (_channelPeak.TryGetValue(c.Id, out var pk) && pk != null && pk.Length >= 2) chLin = Math.Max(chLin, Math.Max(pk[0], pk[1]));
+            _lagCh581.Add(now, outLin, chLin);
+
+            var z = _zg540;
+            bool zgOn = _settings.Zg01On && z != null && z.Connected && (DateTime.UtcNow - z.MetersAt).TotalSeconds < 1.5;
+            if (zgOn)
+            {
+                float zgDb = Math.Max(Math.Max(z.FrameVoice[0], z.FrameVoice[1]), Math.Max(z.FrameGame[0], z.FrameGame[1]));
+                _lagZg581.Add(now, anyZgDev ? zgDevLin : outLin, zgDb <= -90f ? 0f : (float)Math.Pow(10.0, zgDb / 20.0));
+            }
+
+            if (now < _nextEst581) return;
+            _nextEst581 = now + 1.0;
+            // ZG01-Takt (pro Sekunde)
+            if (z != null)
+            {
+                int m = z.MeterMsgs581;
+                _zgRate581 = zgOn ? m - _zgMsgs0581 : double.NaN;
+                _zgMsgs0581 = m;
+                _zgAge581 = _zgAgeN581 > 0 ? _zgAgeSum581 / _zgAgeN581 : double.NaN;
+                _zgAgeSum581 = 0; _zgAgeN581 = 0;
+            }
+            _lagChMs581 = Track581(_lagCh581, _estCh581, _lagChMs581);
+            _lagZgMs581 = zgOn ? Track581(_lagZg581, _estZg581, _lagZgMs581) : double.NaN;
+
+            if (!_settings.MeterSyncOn) { if (_syncOut581 >= 0) ApplySync581(0, 0, 0); return; }
+            double ch = double.IsNaN(_lagChMs581) ? 0 : Math.Max(0, _lagChMs581);
+            double zg = double.IsNaN(_lagZgMs581) ? 0 : Math.Max(0, _lagZgMs581);
+            double latest = Math.Min(250, Math.Max(ch, zg));
+            ApplySync581((int)latest, (int)Math.Max(0, latest - ch), (int)Math.Max(0, latest - zg));
+        }
+
+        /// <summary>Neue Messung in die Liste der letzten fuenf, Mittel (Median) davon zurueck.</summary>
+        private static double Track581(LagMeter581 m, List<int> est, double old)
+        {
+            var k = m.Estimate(-10, 25, out double q);
+            if (k == null) return old;
+            est.Add(k.Value * 10);
+            if (est.Count > 5) est.RemoveAt(0);
+            var s = new List<int>(est);
+            s.Sort();
+            return s[s.Count / 2];
+        }
+
+        /// <summary>Verzoegerung je Gruppe setzen (Werte aendern sich erst ab 8 ms Unterschied). Wird jede Sekunde
+        /// neu verteilt – so bekommen auch neu angelegte Zuege ihren Wert.</summary>
+        private void ApplySync581(int outMs, int chMs, int zgMs)
+        {
+            bool off = outMs == 0 && chMs == 0 && zgMs == 0;
+            if (!off && _syncOut581 >= 0 && Math.Abs(outMs - _syncOut581) < 8 && Math.Abs(chMs - _syncCh581) < 8 && Math.Abs(zgMs - _syncZg581) < 8)
+            { outMs = _syncOut581; chMs = _syncCh581; zgMs = _syncZg581; }
+            _syncOut581 = off ? -1 : outMs; _syncCh581 = chMs; _syncZg581 = zgMs;
+            foreach (var s in BridgeStrips()) SyncOne581(s, outMs, chMs, zgMs);
+            foreach (var s in _channelStrips) SyncOne581(s, outMs, chMs, zgMs);
+            foreach (var s in _groupStrips) SyncOne581(s, outMs, chMs, zgMs);
+            foreach (var s in _outputStrips.Values) SyncOne581(s, outMs, chMs, zgMs);
+            foreach (var s in _zgStrips540) SyncOne581(s, outMs, chMs, zgMs);
+            SyncOne581(_mic, outMs, chMs, zgMs);
+            SyncOne581(_master, outMs, chMs, zgMs);
+            SyncOne581(_streamStrip, outMs, chMs, zgMs);
+            SyncOne581(_noiseStrip, outMs, chMs, zgMs);
+        }
+
+        private static void SyncOne581(StripBase s, int outMs, int chMs, int zgMs)
+        {
+            if (s == null) return;
+            if (s is Zg01Strip) s.SyncDelayMs581 = zgMs;
+            else if (s is ChannelStrip || s is GroupStrip || s is StreamStrip || s is NoiseStrip) s.SyncDelayMs581 = chMs;
+            else s.SyncDelayMs581 = outMs;   // Ausgaenge, MASTER, Mikro
+        }
+
+        private void SetMeterSync581(bool on)
+        {
+            _settings.MeterSyncOn = on;
+            if (!on) ApplySync581(0, 0, 0);
+            ScheduleSave();
+        }
+
+        private void SetZgDelayToo581(bool on)
+        {
+            _settings.Zg01DelayToo = on;
+            Zg01Strip.DelayToo581 = on;
+            ScheduleSave();
+        }
+
+        private static string Ms581(double v) => double.IsNaN(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.Abs(v).ToString("0", CultureInfo.InvariantCulture) + " ms";
+
+        /// <summary>Zeilen fuer die Bild-Statistik: woher die Pegel kommen und wie weit sie auseinander liegen.</summary>
+        private IEnumerable<string> PegelLines581()
+        {
+            bool fast = Backend is AudioEngine ae && ae.FastLevelsRunning;
+            string src = "Ausgänge/Mikro " + (fast ? "schnell (alle 4 ms)" : "mit der Ton-Messung");
+            var z = _zg540;
+            if (_settings.Zg01On && z != null)
+                src += " · ZG01 " + (double.IsNaN(_zgRate581) ? "keine Pegel" : _zgRate581.ToString("0", CultureInfo.InvariantCulture) + "×/s, Ø " + (double.IsNaN(_zgAge581) ? "–" : _zgAge581.ToString("0", CultureInfo.InvariantCulture) + " ms") + " alt");
+            yield return src;
+            bool zgShown = _settings.Zg01On && z != null;
+            string lag = "Später als die Ausgänge: Kanäle " + Ms581(_lagChMs581);
+            if (zgShown) lag += " · ZG01 " + Ms581(_lagZgMs581);
+            yield return lag;
+            if (double.IsNaN(_lagChMs581) || (zgShown && double.IsNaN(_lagZgMs581))) yield return "(– = misst noch, braucht Ton mit Bewegung)";
+            if (_settings.MeterSyncOn)
+                yield return _syncOut581 < 0 ? "Gleichschritt: an, alles gleich (nichts zu verzögern)"
+                    : "Gleichschritt: Ausgänge +" + _syncOut581 + " ms · Kanäle +" + _syncCh581 + " ms" + (_settings.Zg01On ? " · ZG01 +" + _syncZg581 + " ms" : "");
+            if (StripBase.MeterDelayMs > 0)
+                yield return "Pegel an den Ton angepasst: +" + StripBase.MeterDelayMs + " ms (nicht Mikro" + (Zg01Strip.DelayToo581 ? ")" : ", ZG01)");
+        }
+
+        private void AddPegel581(SPage p)
+        {
+            p.Toggle("Pegel im Gleichschritt", () =>
+                "Die Pegel kommen aus verschiedenen Quellen: Ausgänge und Mikro misst Windows direkt, die Kanäle kommen aus einer Messung der Apps " +
+                "(etwas später) und die ZG01-Züge über ZGDeck (noch etwas später). An: Mischpult misst laufend, wie weit sie auseinander liegen, " +
+                "und zeigt die schnelleren Pegel genau so viel später – dann laufen alle zusammen. Gemessen wird, während Ton läuft. Standard aus." +
+                "\nGerade gemessen: Kanäle " + (double.IsNaN(_lagChMs581) ? "–" : Ms581(_lagChMs581)) +
+                (_settings.Zg01On ? " · ZG01 " + (double.IsNaN(_lagZgMs581) ? "–" : Ms581(_lagZgMs581)) : "") +
+                " (gegenüber den Ausgängen; misst nur, solange die Bild-Statistik oder der Gleichschritt an ist)",
+                () => _settings.MeterSyncOn, v => SetMeterSync581(v));
+        }
+    }
+}

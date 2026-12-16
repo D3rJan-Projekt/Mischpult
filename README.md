@@ -25,6 +25,14 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.8.1 – Pegel laufen zusammen
+
+- **Pegel im Gleichschritt** (OPTIONEN → Allgemein, bei „Kanal-Pegel so schnell wie die Ausgänge“; Standard aus): Ausgänge und Mikro misst Windows direkt, die Kanäle kommen aus einer Messung der Apps etwas später und die ZG01-Züge über ZGDeck noch etwas später. Mischpult misst laufend, wie weit sie auseinander liegen, und zeigt die schnelleren Pegel genau so viel später – dann laufen alle zusammen.
+- **ZG01-Pegel lückenlos**: Kommen zwischen zwei Bildern mehrere Pegel von ZGDeck, zählt die höchste Spitze (wie bei den Windows-Pegeln).
+- **ZG01-Pegel nicht doppelt verzögert**: „Pegel an den Ton anpassen“ (Funk/Bluetooth) verzögert die ZG01-Züge nicht mehr zusätzlich. Schalter „ZG01-Pegel auch verzögern“ = wie bis 5.8.
+- **ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu** statt jedes Mal alle ZG01-Züge.
+- **Bild-Statistik → PEGEL**: woher die Pegel kommen, wie oft ZGDeck Pegel schickt und wie alt sie sind, und wie viel später Kanäle und ZG01 als die Ausgänge laufen – mit dem Kopier-Knopf zum Weitergeben.
+
 ## Neu in 5.8 – Sparsamer zeichnen und Leistungsanzeige
 
 - **Nur Geändertes neu zeichnen**: Fährt die Maus über Tasten, Felder oder den Fader, wird nur diese Stelle des Zugs neu gezeichnet statt der ganze Zug – rund dreimal schneller. Genauso der dB-Wert beim Fader-Ziehen. Sieht gleich aus.
@@ -403,6 +411,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.8.1** | Pegel im Gleichschritt (Kanäle, Ausgänge und ZG01 laufen zusammen), ZG01-Pegel lückenlos und nicht doppelt verzögert, ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu, Bild-Statistik mit Teil PEGEL |
 | **5.8** | Sparsamer zeichnen (nur die geänderte Stelle eines Zugs, Studio-Leiste als fertiges Bild), weniger Speicher-Müll, Bild-Statistik „Wo die Zeit hingeht“ mit Kopier-Knopf, Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben |
 | **5.7** | Zug „ZG01 FX“ (Effekte & Szenen aus ZGDeck, Fader = Hall), „Im Stream stumm“ für ZG01 MIC, VOICE und GAME |
 | **5.6** | Zug bearbeiten (Name, Farbe, Icon, Beschreibung) für alle Züge, 19 Icons im Namensschild, in der Liste und in der Meterbridge, Fenster „Alle Züge“, Liste auf- und zuklappen, flüssigeres Fader-Ziehen |

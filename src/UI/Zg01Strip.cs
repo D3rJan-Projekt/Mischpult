@@ -161,22 +161,29 @@ namespace Mischpult.UI
         public void Feed(float dt)
         {
             bool fresh = (DateTime.UtcNow - _zg.MetersAt).TotalSeconds < 1.5;
-            float[] db;
+            // 5.8.1: Werte fuers Bild (Take581) – lueckenlos, ohne neue Felder pro Bild
+            float dl, dr;
             switch (What)
             {
-                case Kind.Fx: { float mo = _zg.MicOutDb; db = new[] { mo, mo }; break; }   // 5.7: Mikro nach den Effekten
-                case Kind.Mic: db = _zg.SelfDb; break;
-                case Kind.Voice: db = _zg.VoiceDb; break;
-                case Kind.Game: db = _zg.GameDb; break;
+                case Kind.Fx: dl = dr = _zg.FrameMicOut; break;   // 5.7: Mikro nach den Effekten
+                case Kind.Mic: dl = _zg.FrameSelf[0]; dr = _zg.FrameSelf[1]; break;
+                case Kind.Voice: dl = _zg.FrameVoice[0]; dr = _zg.FrameVoice[1]; break;
+                case Kind.Game: dl = _zg.FrameGame[0]; dr = _zg.FrameGame[1]; break;
                 default:
-                    db = new[] { Math.Max(_zg.SelfDb[0], Math.Max(_zg.VoiceDb[0], _zg.GameDb[0])), Math.Max(_zg.SelfDb[1], Math.Max(_zg.VoiceDb[1], _zg.GameDb[1])) };
+                    dl = Math.Max(_zg.FrameSelf[0], Math.Max(_zg.FrameVoice[0], _zg.FrameGame[0]));
+                    dr = Math.Max(_zg.FrameSelf[1], Math.Max(_zg.FrameVoice[1], _zg.FrameGame[1]));
                     break;
             }
-            float l = fresh ? Lin(db[0]) : 0f, r = fresh ? Lin(db[1]) : 0f;
+            float l = fresh ? Lin(dl) : 0f, r = fresh ? Lin(dr) : 0f;
             UpdateMeter(l, r, dt);
         }
 
         private static float Lin(float db) => db <= -90f ? 0f : (float)Math.Pow(10.0, db / 20.0);
+
+        /// <summary>5.8.1: ZG01-Pegel kommen aus dem Geraet selbst (schon spaeter als die Windows-Pegel) – „Pegel an den Ton anpassen“
+        /// verzoegert sie nicht noch einmal, ausser es ist eingestellt.</summary>
+        public static bool DelayToo581;
+        protected override bool NoMeterDelay => !DelayToo581;
 
         // ---------------------------------------------------------------- Oberteil (5.5: aufgebaut wie die anderen Ausgaenge)
         private RectangleF _stateBtn, _hintRect, _dimBtn, _vuRect, _hpBtn, _spBtn;

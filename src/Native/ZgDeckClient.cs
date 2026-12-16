@@ -49,6 +49,39 @@ namespace Mischpult.Native
         /// <summary>Zaehlt bei jeder Zustands-Nachricht hoch (fuer „neu zeichnen?“).</summary>
         public int StateSerial;
         public DateTime MetersAt = DateTime.MinValue;
+
+        // ---- 5.8.1: Pegel lueckenlos – hoechste Spitze aller Nachrichten seit dem letzten Bild (wie bei den Windows-Pegeln)
+        private readonly object _acc581 = new object();
+        private readonly float[] _aSelf = { -127f, -127f }, _aVoice = { -127f, -127f }, _aGame = { -127f, -127f };
+        private float _aMicOut = -127f;
+        private bool _aNew;
+        /// <summary>Pegel fuer das aktuelle Bild (aus Take581) – die Zuege lesen nur diese.</summary>
+        public readonly float[] FrameSelf = { -127f, -127f }, FrameVoice = { -127f, -127f }, FrameGame = { -127f, -127f };
+        public float FrameMicOut = -127f;
+        /// <summary>Zaehlt jede Pegel-Nachricht (Bild-Statistik: wie oft ZGDeck Pegel schickt).</summary>
+        public int MeterMsgs581;
+
+        /// <summary>Einmal pro Bild: Pegel fuer die Zuege uebernehmen. seamless = hoechste Spitze seit dem letzten Bild,
+        /// sonst wie bis 5.8 der zuletzt gekommene Wert. Kam nichts Neues, bleiben die letzten Werte stehen.</summary>
+        public void Take581(bool seamless)
+        {
+            if (!seamless)
+            {
+                Copy581(SelfDb, FrameSelf); Copy581(VoiceDb, FrameVoice); Copy581(GameDb, FrameGame);
+                FrameMicOut = MicOutDb;
+                return;
+            }
+            lock (_acc581)
+            {
+                if (!_aNew) return;
+                Copy581(_aSelf, FrameSelf); Copy581(_aVoice, FrameVoice); Copy581(_aGame, FrameGame);
+                FrameMicOut = _aMicOut;
+                _aNew = false;
+            }
+        }
+
+        private static void Copy581(float[] a, float[] b) { b[0] = a[0]; b[1] = a[1]; }
+        private static void Max581(float[] into, float[] v, bool first) { into[0] = first ? v[0] : Math.Max(into[0], v[0]); into[1] = first ? v[1] : Math.Max(into[1], v[1]); }
         /// <summary>Zustand hat sich geaendert – aus einem Hintergrund-Thread.</summary>
         public event Action Changed;
 
@@ -205,6 +238,14 @@ namespace Mischpult.Native
                     if (mon != null) { Pair(mon, "self", SelfDb); Pair(mon, "voice", VoiceDb); Pair(mon, "game", GameDb); }
                     else { SelfDb[0] = SelfDb[1] = (float)Num(o, "micOut", -127); }
                     MetersAt = DateTime.UtcNow;
+                    lock (_acc581)
+                    {
+                        bool first = !_aNew;
+                        Max581(_aSelf, SelfDb, first); Max581(_aVoice, VoiceDb, first); Max581(_aGame, GameDb, first);
+                        _aMicOut = first ? MicOutDb : Math.Max(_aMicOut, MicOutDb);
+                        _aNew = true;
+                    }
+                    Interlocked.Increment(ref MeterMsgs581);
                     break;
                 }
             }

@@ -320,6 +320,8 @@ namespace Mischpult.UI
                 if (_settings.OccludedPauseOn) on.Add("verdeckt-Pause");
                 if (_settings.TrimMemoryOn) on.Add("Speicher frei");
                 if (on.Count > 0) l.Add(new StatsOverlay.Line("An: " + string.Join(" · ", on), 4));
+                l.Add(new StatsOverlay.Line("PEGEL", 1));   // 5.8.1: woher die Pegel kommen, wie weit sie auseinander liegen
+                foreach (var t in PegelLines581()) l.Add(new StatsOverlay.Line(t));
             }
             if (_statsCopied580 >= 0 && _clock.Elapsed.TotalSeconds - _statsCopied580 < 2.5)
                 l.Add(new StatsOverlay.Line("✓ Messwerte in die Zwischenablage kopiert", 2));

@@ -1,6 +1,12 @@
-**Mischpult 5.8** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.8.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.8.1 – Pegel laufen zusammen
+- **Pegel im Gleichschritt** (Standard aus): misst, wie viel später Kanäle und ZG01 als die Ausgänge laufen, und zeigt die schnelleren Pegel so viel später – alle laufen zusammen.
+- **ZG01-Pegel lückenlos** (höchste Spitze seit dem letzten Bild) und **nicht doppelt verzögert** durch „Pegel an den Ton anpassen“.
+- **ZGDeck-Nachrichten zeichnen nur den geänderten ZG01-Zug neu** statt alle.
+- **Bild-Statistik → PEGEL**: Quellen, ZGDeck-Takt, Abstand der Pegel.
 
 ### Neu in 5.8 – Sparsamer zeichnen und Leistungsanzeige
 - **Nur Geändertes neu zeichnen**: Maus über Tasten/Fader und dB-Wert beim Ziehen zeichnen nur noch diese Stelle neu – rund dreimal schneller, sieht gleich aus.

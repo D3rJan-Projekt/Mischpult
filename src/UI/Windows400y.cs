@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.8.1", "Pegel im Gleichschritt: misst, wie viel später Kanäle und ZG01 als die Ausgänge laufen, und gleicht es aus · ZG01-Pegel lückenlos und nicht doppelt verzögert · ZGDeck-Nachrichten zeichnen nur den geänderten Zug neu · Bild-Statistik mit Teil PEGEL." },
             new[] { "5.8", "Sparsamer zeichnen: nur die geänderte Stelle eines Zugs neu (Tasten-Hover, dB-Wert beim Ziehen) · Studio-Leiste als fertiges Bild · weniger Speicher-Müll pro Bild · Bild-Statistik zeigt, wo die Zeit hingeht, mit Kopier-Knopf · Extras: bei Stille weniger Bilder, verdecktes Pult nicht zeichnen, Speicher freigeben, wenn versteckt." },
             new[] { "5.7", "Zug „ZG01 FX“: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D), Stimm-Verwandler / Radio / Hall einzeln, Fader = Hall-Anteil · „Im Stream stumm“ für ZG01 MIC, VOICE und GAME." },
             new[] { "5.6", "Zug bearbeiten: Name, Farbe, Icon und Beschreibung für jeden Zug (auch Ausgänge, MASTER, Stream, Mikro, ZG01) · 19 Icons im Namensschild, in der Liste und in der Meterbridge · Fenster „Alle Züge“ · Liste auf- und zuklappen · flüssigeres Fader-Ziehen." },
