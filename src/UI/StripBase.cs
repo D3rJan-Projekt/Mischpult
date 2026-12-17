@@ -1662,6 +1662,10 @@ namespace Mischpult.UI
         public virtual string DisplayName => "";
         /// <summary>2.16.2: fester Schluessel fuer die Meterbridge (Pegel ein-/ausblenden), null = immer zeigen.</summary>
         public virtual string BridgeKey => null;
+        /// <summary>5.9: Zustand fuer die Meterbridge (ZG01): 1 = stumm, 2 = geht in den Stream, 4 = nicht im Stream.</summary>
+        public virtual int BridgeBadges590 => 0;
+        /// <summary>5.9: Hinweis beim Zeigen auf die Spalte in der Meterbridge (null = der allgemeine).</summary>
+        public virtual string BridgeTip590 => null;
         public Color DisplayColor => AccentColor;
         public bool IsHot => _hot && HoverLight;
         public bool IsDimmed => Dimmed;

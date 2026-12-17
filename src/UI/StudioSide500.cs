@@ -73,6 +73,7 @@ namespace Mischpult.UI
             if (DesignColors)   // obere Lichtkante wie bei den Kanalzuegen
                 using (var p = Theme.Pen580(Theme.Alpha(Theme.PanelHighlight, 140), 1f)) g.DrawLine(p, r.X + Theme.F(8), r.Y + 1f, r.Right - Theme.F(8), r.Y + 1f);
             _hits.Clear();
+            _zgMeters590.Clear();   // 5.9
             _listRect = RectangleF.Empty;
             float pad = Theme.F(6), x = r.X + pad, w = r.Width - pad * 2, gap = Theme.F(5);
             // Hoehen: alles ausser der Luecke (5.5: die Liste hat eine Mindesthoehe und bekommt den Rest)
@@ -82,6 +83,7 @@ namespace Mischpult.UI
             {
                 if (it.Kind == 6) return listH;
                 if (it.Kind == 2) return Theme.F(tight ? 14 : 16);
+                if (it.Kind == 7) return Theme.F(tight ? 25 : 28) * Big;   // 5.9: ZG01-Zeile (oben Name und Tasten, unten Pegel)
                 float h = it.Kind == 1 ? (tight ? 40 : 50) : it.Kind == 4 ? (tight ? 40 : 46) : it.Kind == 3 ? 0f
                     : it.Short ? (tight ? 22 : 25) : it.Kind == 5 && it.Row != null && it.Row.All(k => k.Icon != null) ? (tight ? 24 : 28)
                     : tight && string.IsNullOrEmpty(it.Small) ? 26 : tight ? 30 : 32;
@@ -128,7 +130,7 @@ namespace Mischpult.UI
                 fixedH += H(more) + gap;
             }
             // 5.5: sehr niedriges Fenster – Unwichtigeres weglassen, damit unten DUCKING, ALLE STUMM und OPTIONEN bleiben
-            foreach (var pfx in new[] { "status", "night", "rec", "replay", "prev", "lay:", "ab", "view:", "edit", "listmore", "undo" })
+            foreach (var pfx in new[] { "status", "night", "rec", "replay", "prev", "lay:", "zgr:", "ab", "view:", "edit", "listmore", "undo" })
             {
                 if (fixedH <= avail) break;
                 for (int k = items.Count - 1; k >= 0; k--)
@@ -178,6 +180,7 @@ namespace Mischpult.UI
                     case 0:
                     case 1: Key(g, ir, it); _hits.Add(new KeyValuePair<RectangleF, string>(ir, it.Id)); break;
                     case 6: if (withList) ListBox(g, ir, it); else ListFrame(g, ir); break;
+                    case 7: ZgRow590(g, ir, it, withList); break;   // 5.9: ZG01 – Pegel live nur ohne fertiges Bild
                 }
             }
         }

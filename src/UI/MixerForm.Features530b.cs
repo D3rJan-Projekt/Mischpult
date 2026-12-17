@@ -14,7 +14,7 @@ namespace Mischpult.UI
     internal sealed partial class MixerForm
     {
         /// <summary>Alle Bausteine in Standard-Reihenfolge.</summary>
-        internal static readonly string[] SideBlocks530 = { "disp", "view", "media", "layers", "edit", "ab", "scenes", "mgroups", "list", "gap", "rec", "replay", "night", "undo", "duck", "mall", "opt" };   // 5.5: view, list
+        internal static readonly string[] SideBlocks530 = { "disp", "view", "media", "layers", "edit", "ab", "scenes", "zg01", "mgroups", "list", "gap", "rec", "replay", "night", "undo", "duck", "mall", "opt" };   // 5.5: view, list
 
         internal static string SideBlockName530(string id)
         {
@@ -25,6 +25,7 @@ namespace Mischpult.UI
                 case "layers": return "Ebenen (mit Gruppen)";
                 case "view": return "ANSICHT: alle / Eingänge / Ausgänge";
                 case "list": return "Liste aller Züge";
+                case "zg01": return "ZG01: Pegel, Stumm, Stream (wenn an)";   // 5.9
                 case "edit": return "EDIT (EQ-Kurve)";
                 case "ab": return "A / B-Vergleich";
                 case "scenes": return "Szenen";
@@ -52,6 +53,13 @@ namespace Mischpult.UI
         {
             var l = OwnSideLayout530 ? _settings.StudioSideLayout.ToList() : DefaultSideLayout530();
             if (TopHidden521 && !l.Contains("opt")) l.Add("opt");
+            if (ZgSideShown590 && !l.Contains("zg01"))   // 5.9: eingeschaltet, aber nicht in der eigenen Reihenfolge – hinter die Szenen
+            {
+                int at = l.IndexOf("scenes");
+                if (at < 0) at = l.IndexOf("list") - 1;
+                if (at < 0) at = Math.Max(-1, l.IndexOf("gap") - 1);
+                l.Insert(Math.Max(0, Math.Min(l.Count, at + 1)), "zg01");
+            }
             return l;
         }
 
@@ -93,6 +101,7 @@ namespace Mischpult.UI
                         l.Add(new StudioSide500.Item { Id = "mg:" + i, Text = _settings.MuteGroups[i].Name ?? "Gruppe", On = _settings.MuteGroups[i].On });
                     break;
                 case "gap": l.Add(new StudioSide500.Item { Kind = 3 }); break;
+                case "zg01": AddZgSide590(l); break;   // 5.9
                 case "rec": l.Add(new StudioSide500.Item { Id = "rec", Text = _top.RecOn ? (_top.RecText ?? "REC") : "AUFNAHME", On = _top.RecOn }); break;
                 case "night": l.Add(new StudioSide500.Item { Id = "night", Text = "NACHT", On = _settings.NightMode }); break;
                 case "replay":

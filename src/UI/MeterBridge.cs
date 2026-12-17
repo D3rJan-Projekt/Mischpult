@@ -489,7 +489,8 @@ namespace Mischpult.UI
             AddItem(s.BridgeKey, RectangleF.Intersect(new RectangleF(sr.X, c.Win.Y, sr.Width, c.Win.Height), clip));
             _sb.Append('|').Append(sr.X).Append(',').Append(sr.Width).Append(',').Append(clip.X).Append(',').Append(clip.Width)
                .Append(',').Append(s.Number).Append(',').Append(s.DisplayName).Append(',').Append(s.DisplayColor.ToArgb())
-               .Append(',').Append(s.IsDimmed).Append(',').Append(s.IsHot).Append(',').Append(s.IconNow550);   // 5.6: Icon
+               .Append(',').Append(s.IsDimmed).Append(',').Append(s.IsHot).Append(',').Append(s.IconNow550)   // 5.6: Icon
+               .Append(',').Append(ZgBadges590 ? s.BridgeBadges590 : 0);   // 5.9: ZG01 stumm / Stream
         }
 
         // ---- 2.16.3: frei anordnen
@@ -1009,6 +1010,7 @@ namespace Mischpult.UI
                         h = h * 31 + s.DisplayColor.ToArgb();
                         h = h * 31 + (s.IsDimmed ? 1 : 0) + (s.IsHot ? 2 : 0);
                         h = h * 31 + s.IconNow550;   // 5.6
+                        h = h * 31 + (ZgBadges590 ? s.BridgeBadges590 : 0);   // 5.9
                     }
                 }
                 return h;
@@ -1531,6 +1533,8 @@ namespace Mischpult.UI
                 numW += Theme.F(4);
             }
             var tr = new RectangleF(nr.X + numW, nr.Y, nr.Width - numW, nr.Height);
+            int badges = ZgBadges590 ? s.BridgeBadges590 : 0;   // 5.9: ZG01 – MUTE und Stream-Licht rechts neben dem Namen
+            if (badges != 0) tr = DrawBadges590(g, tr, badges);
             int icon = s.IconNow550;   // 5.6: Icon vor dem Namen
             if (icon > 0 && tr.Width > Theme.F(46))
             {
@@ -1550,8 +1554,8 @@ namespace Mischpult.UI
                 return;
             }
             // unbeleuchtete Segmente
-            DrawBar(g, c, c.Bar1, c.Segs, true, 0, -1, s.IsDimmed);
-            DrawBar(g, c, c.Bar2, c.Segs, true, 0, -1, s.IsDimmed);
+            DrawBar(g, c, c.Bar1, c.Segs, true, 0, -1, s.IsDimmed || (badges & 1) != 0);
+            DrawBar(g, c, c.Bar2, c.Segs, true, 0, -1, s.IsDimmed || (badges & 1) != 0);
             // Skala
             var font = Theme.Ui(7.5f, FontStyle.Bold);
             using (var b = Theme.Solid580(Color.FromArgb(0x7c, 0x85, 0x91)))
@@ -1780,10 +1784,14 @@ namespace Mischpult.UI
             int over = OverSpectrum(e.Location) ? 1 : !_gonioRect.IsEmpty && _gonioRect.Contains(e.Location) ? 2 : !_loudRect.IsEmpty && _loudRect.Contains(e.Location) ? 3
                      : !_clockRect.IsEmpty && _clockRect.Contains(e.Location) && ClockClicked != null ? 4
                      : !_oscRect.IsEmpty && _oscRect.Contains(e.Location) ? 5 : !_coverRect.IsEmpty && _coverRect.Contains(e.Location) ? 6 : 0;
+            if (over == 0 && ZgBadges590)   // 5.9: ZG01-Spalte – eigener Hinweis (stumm, Stream)
+                for (int i = 0; i < _cols.Count; i++)
+                    if (_cols[i].Win.Contains(e.Location) && _cols[i].Strip.BridgeTip590 != null) { over = 100 + i; break; }
             if (over == _tipOver) return;
             _tipOver = over;
             Cursor = over != 0 ? Cursors.Hand : Cursors.Default;
-            _tip.SetToolTip(this, over == 1 ? "Spektrum – Klick: welcher Ausgang (Standard, ein bestimmtes Gerät oder alle zusammen)" + (DragOn ? "\nZiehen: verschieben" : "") + "\nRechtsklick: Meterbridge-Menü (verschieben, ausblenden)"
+            _tip.SetToolTip(this, over >= 100 && over - 100 < _cols.Count ? _cols[over - 100].Strip.BridgeTip590 + "\nRechtsklick: Menü (Pegel ein-/ausblenden, anordnen)"
+                                : over == 1 ? "Spektrum – Klick: welcher Ausgang (Standard, ein bestimmtes Gerät oder alle zusammen)" + (DragOn ? "\nZiehen: verschieben" : "") + "\nRechtsklick: Meterbridge-Menü (verschieben, ausblenden)"
                                 : over == 2 ? "Stereo-Bild – Klick: welcher Ausgang" + (DragOn ? "\nZiehen: verschieben" : "") + "\nRechtsklick: Meterbridge-Menü (verschieben, ausblenden)"
                                 : over == 3 ? "Lautheits-Verlauf – Klick: Ausgang, Zeitraum, löschen" + (DragOn ? "\nZiehen: verschieben" : "") + "\nRechtsklick: Meterbridge-Menü (verschieben, ausblenden)"
                                 : over == 5 ? "Oszilloskop – die Wellenform live (gleicher Ausgang wie das Stereo-Bild)\nKlick: welcher Ausgang" + (DragOn ? "\nZiehen: verschieben" : "") + "\nRechtsklick: Meterbridge-Menü (verschieben, ausblenden)"
@@ -1796,6 +1804,52 @@ namespace Mischpult.UI
         {
             if (disposing) { _cache.Dispose(); _lit.Dispose(); _comp.Dispose(); _info.Dispose(); _tip.Dispose(); _brush.Dispose(); _clockBmp?.Dispose(); _gonio.Dispose(); }
             base.Dispose(disposing);
+        }
+    }
+}
+
+namespace Mischpult.UI
+{
+    internal sealed partial class MeterBridge
+    {
+        /// <summary>5.9: ZG01-Spalten zeigen MUTE und ob es in den Stream geht (Einstellung „ZG01-Zustand in der Meterbridge“).</summary>
+        public static bool ZgBadges590;
+
+        /// <summary>Rechts in der Namenszeile: rotes MUTE (stumm), Stream-Licht (rot = geht in den Stream,
+        /// Ring mit Strich = nicht im Stream). Gibt den Platz fuer den Namen zurueck.</summary>
+        private static RectangleF DrawBadges590(Graphics g, RectangleF tr, int badges)
+        {
+            float right = tr.Right;
+            float d = Theme.F(8);
+            bool dotOn = ((badges & 2) != 0 && (badges & 1) == 0) || (badges & 4) != 0;   // stumm: kein rotes Licht, nur MUTE
+            if (dotOn && tr.Width > Theme.F(40))
+            {
+                var dot = new RectangleF(right - d - Theme.F(1), tr.Y + (tr.Height - d) / 2f, d, d);
+                if ((badges & 2) != 0)
+                {
+                    using (var b = Theme.Solid580(Color.FromArgb(70, 255, 60, 50))) g.FillEllipse(b, RectangleF.Inflate(dot, Theme.F(1.5f), Theme.F(1.5f)));
+                    using (var b = Theme.Solid580(Color.FromArgb(0xff, 0x3b, 0x30))) g.FillEllipse(b, dot);
+                }
+                else
+                {
+                    using (var p = Theme.Pen580(Color.FromArgb(0xe0, 0xa0, 0x30), Theme.F(1.3f)))
+                    {
+                        g.DrawEllipse(p, dot);
+                        g.DrawLine(p, dot.Left + d * 0.2f, dot.Bottom - d * 0.2f, dot.Right - d * 0.2f, dot.Top + d * 0.2f);
+                    }
+                }
+                right = dot.Left - Theme.F(3);
+            }
+            if ((badges & 1) != 0 && right - tr.X > Theme.F(52))
+            {
+                var f = Theme.Ui(6.5f, FontStyle.Bold);
+                float w = Theme.F(25), h = Theme.F(11);
+                var pill = new RectangleF(right - w, tr.Y + (tr.Height - h) / 2f, w, h);
+                Theme.FillRound(g, Color.FromArgb(0xd8, 0x2c, 0x24), pill, Theme.F(2.5f));
+                using (var b = Theme.Solid580(Color.White)) Theme.Str(g, "MUTE", f, b, pill, Theme.Center);
+                right = pill.Left - Theme.F(3);
+            }
+            return new RectangleF(tr.X, tr.Y, Math.Max(0f, right - tr.X), tr.Height);
         }
     }
 }

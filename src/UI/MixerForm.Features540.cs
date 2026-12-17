@@ -70,6 +70,7 @@ namespace Mischpult.UI
             _zg540.Take581(LevelFlow.Seamless);   // 5.8.1: Pegel lueckenlos (hoechste Spitze seit dem letzten Bild)
             Note581(_zg540);                      // 5.8.1: Takt fuer die Bild-Statistik
             foreach (var s in _zgStrips540) s.Feed(dt);
+            TickSide590();   // 5.9: ZG01-Pegel in der Studio-Leiste
             var z = _zg540;
             // 5.6: Zahl statt Text – jedes Bild, ohne Muell fuer den Speicher
             int f = (z.Connected ? 1 : 0) | (z.Device ? 2 : 0) | (z.Muted ? 4 : 0) | (z.MuteKey ? 8 : 0) | (z.FaderDown ? 16 : 0) | (z.Speaker ? 32 : 0);
@@ -203,6 +204,13 @@ namespace Mischpult.UI
             p.Toggle("ZG01: Effekte & Szenen", "Zusätzlicher Zug „ZG01 FX“ gleich hinter dem Mikro: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D) laden, " +   // 5.7
                     "Stimm-Verwandler, Radio/Tremolo und Hall einzeln schalten, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten. Braucht ZGDeck ab 0.19.1.",
                 () => _settings.Zg01FxOn, v => { _settings.Zg01FxOn = v; ApplyZg540(); _sideSig500 = null; ScheduleSave(); }).Visible = () => _settings.Zg01On;
+            p.Toggle("ZG01 in der Meterbridge", "Die ZG01-Spalten oben in der Meterbridge zeigen rechts neben dem Namen ein rotes MUTE, wenn der Kanal stumm ist, " +   // 5.9
+                    "und ein Stream-Licht: rot = geht in den Stream, Ring mit Strich = im Stream stumm. Beim Zeigen auf die Spalte steht es auch als Text. Standard aus.",
+                () => _settings.Zg01BridgeOn, v => SetZgBridge590(v)).Visible = () => _settings.Zg01On;
+            p.Toggle("ZG01 in der Studio-Leiste", "Baustein „ZG01“ in der Leiste rechts (Studio-Oberfläche): je Kanal (MIC, VOICE, GAME, Kopfhörer) eine Zeile mit Pegel, " +   // 5.9
+                    "M-Taste (stumm an/aus) und Stream-Licht (Klick: im Stream stumm an/aus). Klick auf den Namen springt zum Zug. Steht hinter den Szenen; " +
+                    "in der eigenen Leisten-Reihenfolge kannst du ihn verschieben. Standard aus.",
+                () => _settings.Zg01SideOn, v => SetZgSide590(v)).Visible = () => _settings.Zg01On;
             p.Button("Ausgeblendete ZG01-Züge", "Wieder ins Pult holen, was du per Rechtsklick → „Diesen Zug ausblenden“ weggenommen hast.", "Einblenden", r =>   // 5.5
             {
                 _settings.HiddenStrips.RemoveAll(k => k.StartsWith("zg:", StringComparison.OrdinalIgnoreCase));

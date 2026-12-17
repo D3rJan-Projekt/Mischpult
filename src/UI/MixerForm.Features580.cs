@@ -27,6 +27,7 @@ namespace Mischpult.UI
                 {
                     A(i.Kind); A(S(i.Id)); A(S(i.Text)); A(S(i.Small)); A(S(i.Icon)); A(i.Sym);
                     A((i.On ? 1 : 0) | (i.Act ? 2 : 0) | (i.Off ? 4 : 0) | (i.Warn ? 8 : 0) | (i.Short ? 16 : 0));
+                    A(i.Color.ToArgb());   // 5.9
                     if (i.Row != null) foreach (var k in i.Row) { A(S(k.Id)); A(S(k.Icon)); A(S(k.Text)); A((k.On ? 1 : 0) | (k.Act ? 2 : 0) | (k.Off ? 4 : 0)); }
                     if (i.Entries != null)
                         foreach (var k in i.Entries) { A(k.Kind); A(S(k.Id)); A(S(k.Text)); A(k.Color.ToArgb()); A(k.Sym); A(S(k.Grp)); A((k.On ? 1 : 0) | (k.Off ? 4 : 0)); }

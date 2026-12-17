@@ -234,6 +234,7 @@ namespace Mischpult.UI
             Init560();   // 5.6: Zuege bearbeiten, fluessiges Ziehen
             Init580();   // 5.8: Optimierungen
             Init581();   // 5.8.1: Pegel im Gleichschritt
+            Init590();   // 5.9: ZG01 in Meterbridge und Studio-Leiste
             BuildChannelStrips();
             PushPolicy();
 

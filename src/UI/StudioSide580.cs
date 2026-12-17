@@ -73,10 +73,12 @@ namespace Mischpult.UI
             _hits.Clear();
             _hits.AddRange(_baseHits580);
             _listRect = _baseList580;
+            var g = e.Graphics;
+            if (_zgMeters590.Count > 0) { Theme.Setup(g); DrawZgLive590(g, e.ClipRectangle); }   // 5.9: ZG01-Pegel ueber dem fertigen Bild
             if (_listRect.IsEmpty) return;
+            if (!e.ClipRectangle.IntersectsWith(Rectangle.Inflate(Rectangle.Ceiling(_listRect), 2, 2))) return;   // 5.9: nur Pegel neu – Liste bleibt stehen
             var li = items.FirstOrDefault(i => i.Kind == 6);
             if (li == null) return;
-            var g = e.Graphics;
             Theme.Setup(g);
             ListBox(g, _listRect, li);
             ListRenders580++;
@@ -116,6 +118,7 @@ namespace Mischpult.UI
                 {
                     A(it.Kind); A(S(it.Id)); A(S(it.Text)); A(S(it.Small)); A(S(it.Icon));
                     A((it.On ? 1 : 0) | (it.Act ? 2 : 0) | (it.Off ? 4 : 0) | (it.Warn ? 8 : 0) | (it.Short ? 16 : 0));
+                    A(it.Color.ToArgb());   // 5.9: ZG01-Zeilen haben eine Farbe
                     if (it.Row != null)
                         foreach (var k in it.Row) { A(S(k.Id)); A(S(k.Text)); A(S(k.Icon)); A((k.On ? 1 : 0) | (k.Act ? 2 : 0) | (k.Off ? 4 : 0)); A(k.Weight.GetHashCode()); }
                 }
