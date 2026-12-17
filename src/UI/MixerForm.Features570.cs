@@ -79,6 +79,7 @@ namespace Mischpult.UI
         {
             m.Items.Add(new ToolStripMenuItem("ZGDeck: " + (_zg540?.Status ?? "aus")) { Enabled = false });
             m.Items.Add(new ToolStripMenuItem("Einstellungen …", null, (o, e) => ShowSettings("Fenster & Verbindungen")));
+            AddZgShow590(m.Items);   // 5.9.1
             AddDescItem550(m.Items, strip);
             AddOutputMoveItems550(m.Items, strip);
             m.Items.Add(new ToolStripMenuItem("Diesen Zug ausblenden", null, (o, e) => ToggleHidden550(strip.BridgeKey)));

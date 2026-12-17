@@ -30,7 +30,7 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **ZG01 in der Meterbridge**: Über jeder ZG01-Spalte steht rechts neben dem Namen ein rotes **MUTE**, wenn der Kanal stumm ist, und ein **Stream-Licht** – rot = geht in den Stream, Ring mit Strich = im Stream stumm. Beim Zeigen auf die Spalte steht es auch als Text.
 - **ZG01 in der Studio-Leiste**: neuer Baustein „ZG01“ in der Leiste rechts – je Kanal (MIC, VOICE, GAME, Kopfhörer) eine Zeile mit **eigenem Pegel**, **M-Taste** (stumm an/aus) und **Stream-Licht** (Klick: im Stream stumm an/aus). Klick auf den Namen springt zum Zug. Steht hinter den Szenen und lässt sich in der eigenen Leisten-Reihenfolge verschieben.
 - Bewegen sich nur die ZG01-Pegel, zeichnet die Studio-Leiste nur diese neu – die Liste aller Züge bleibt stehen.
-- Beides ist zuerst aus: OPTIONEN → Fenster & Verbindungen → ZG01 → „ZG01 in der Meterbridge“ und „ZG01 in der Studio-Leiste“.
+- Beides ist zuerst aus: OPTIONEN → Fenster & Verbindungen → ZG01 → „ZG01 in der Meterbridge“ und „ZG01 in der Studio-Leiste“ – seit 5.9.1 auch per **Rechtsklick auf einen ZG01-Zug** (ist die Meterbridge aus, geht sie gleich mit an) oder Rechtsklick auf eine freie Stelle der Studio-Leiste.
 
 ![ZG01 in Meterbridge und Studio-Leiste](bilder/zg01-bridge-leiste.png)
 
@@ -431,6 +431,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.9.1** | ZG01 in Studio-Leiste und Meterbridge auch per Rechtsklick an/aus |
 | **5.9** | ZG01 in der Meterbridge (MUTE und Stream-Licht) und in der Studio-Leiste (je Kanal Pegel, M-Taste, Stream-Licht zum Umschalten) |
 | **5.8.3** | ZG01-Pegel weich: jede Messung mit Zeit, in jedem Bild der passende Zwischenwert – die ZG01-Züge laufen flüssig (am besten mit ZGDeck 0.19.2) |
 | **5.8.2** | Pegel im Gleichschritt gleicht auch aus, wenn die Ausgänge hinter den Kanälen herhängen (EQ-Weg), bis 250 ms in beide Richtungen |

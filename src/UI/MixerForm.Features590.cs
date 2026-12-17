@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Forms;
 
 namespace Mischpult.UI
 {
@@ -95,6 +96,27 @@ namespace Mischpult.UI
             if (_side500 == null || !ZgSideShown590) return;
             if (_side500.ZgStrip590 == null) _side500.ZgStrip590 = id => ZgStripFor590(id);
             _side500.TickZg590();
+        }
+
+        /// <summary>5.9.1: im Rechtsklick-Menue jedes ZG01-Zugs – Leiste und Meterbridge direkt an/aus, ohne zu suchen.</summary>
+        private void AddZgShow590(ToolStripItemCollection items)
+        {
+            items.Add(new ToolStripMenuItem("In der Studio-Leiste zeigen (Pegel, M, Stream)", null, (o, e) => SetZgSide590(!_settings.Zg01SideOn))
+            {
+                Checked = _settings.Zg01SideOn,
+                Enabled = _settings.StudioUiOn,
+                ToolTipText = _settings.StudioUiOn ? "Baustein „ZG01“ in der Leiste rechts, unter SZENEN" : "Braucht die Studio-Oberfläche (Leiste rechts)",
+            });
+            items.Add(new ToolStripMenuItem("MUTE und Stream-Licht in der Meterbridge", null, (o, e) =>
+            {
+                bool on = !_settings.Zg01BridgeOn;
+                SetZgBridge590(on);
+                if (on && _settings.BridgeOff) SetBridge(true);   // ohne Meterbridge saehe man nichts
+            })
+            {
+                Checked = _settings.Zg01BridgeOn,
+                ToolTipText = _settings.BridgeOff ? "Schaltet auch die Meterbridge (große Pegel oben) ein" : "Über den ZG01-Spalten der Meterbridge oben",
+            });
         }
     }
 }

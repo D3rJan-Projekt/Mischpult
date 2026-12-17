@@ -14,7 +14,8 @@ namespace Mischpult.UI
             new[] { "ZG01 in Meterbridge und Studio-Leiste",
                 "ZG01 in der Meterbridge", "Die ZG01-Spalten oben in der Meterbridge zeigen rechts neben dem Namen ein rotes MUTE, wenn der Kanal stumm ist, und ein Stream-Licht: rot = geht in den Stream, Ring mit Strich = im Stream stumm. Beim Zeigen auf die Spalte steht es auch als Text. Standard aus.",
                 "ZG01 in der Studio-Leiste", "Neuer Baustein „ZG01“ in der Leiste rechts: je Kanal (MIC, VOICE, GAME, Kopfhörer) eine Zeile mit eigenem Pegel, M-Taste (stumm an/aus) und Stream-Licht (Klick: im Stream stumm an/aus). Klick auf den Namen springt zum Zug. Steht hinter den Szenen und lässt sich in der eigenen Leisten-Reihenfolge verschieben. Standard aus.",
-                "Liste bleibt stehen", "Bewegen sich nur die ZG01-Pegel, zeichnet die Studio-Leiste nur diese Pegel neu – die Liste aller Züge bleibt, wie sie ist." },
+                "Liste bleibt stehen", "Bewegen sich nur die ZG01-Pegel, zeichnet die Studio-Leiste nur diese Pegel neu – die Liste aller Züge bleibt, wie sie ist.",
+                "Per Rechtsklick (5.9.1)", "Rechtsklick auf einen ZG01-Zug: „In der Studio-Leiste zeigen“ und „MUTE und Stream-Licht in der Meterbridge“ direkt an/aus – ist die Meterbridge aus, geht sie gleich mit an. Rechtsklick auf eine freie Stelle der Studio-Leiste: „ZG01 in der Leiste“." },
         };
 
         internal static int Count59

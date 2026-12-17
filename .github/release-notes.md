@@ -1,11 +1,11 @@
-**Mischpult 5.9** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.9.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
 
 ### Neu in 5.9 – ZG01 in Meterbridge und Studio-Leiste
 - **ZG01 in der Meterbridge**: rotes MUTE und ein Stream-Licht (rot = geht in den Stream, Ring mit Strich = im Stream stumm) über jeder ZG01-Spalte.
 - **ZG01 in der Studio-Leiste**: je Kanal (MIC, VOICE, GAME, Kopfhörer) Pegel, M-Taste und Stream-Licht zum Umschalten; Klick auf den Namen springt zum Zug.
-- Beides zuerst aus: OPTIONEN → Fenster & Verbindungen → ZG01.
+- Beides zuerst aus: OPTIONEN → Fenster & Verbindungen → ZG01 – oder (5.9.1) einfach **Rechtsklick auf einen ZG01-Zug** → „In der Studio-Leiste zeigen“ / „MUTE und Stream-Licht in der Meterbridge“.
 
 ![ZG01 in Meterbridge und Studio-Leiste](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/zg01-bridge-leiste.png)
 

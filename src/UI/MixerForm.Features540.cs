@@ -103,6 +103,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(new ToolStripMenuItem("Einstellungen …", null, (o, e) => ShowSettings("Fenster & Verbindungen")));
             AddZgStream570(m.Items, strip);          // 5.7: im Stream stumm
+            AddZgShow590(m.Items);                   // 5.9.1: Leiste und Meterbridge an/aus
             AddDescItem550(m.Items, strip);          // 5.5: Beschreibung
             AddOutputMoveItems550(m.Items, strip);   // 5.5: nach links/rechts
             m.Items.Add(new ToolStripSeparator());

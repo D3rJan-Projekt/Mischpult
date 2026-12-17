@@ -398,6 +398,8 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripMenuItem("Anpassen …", null, (s, e) => BeginInvoke(new Action(ShowSideEditor530))));
             m.Items.Add(new ToolStripMenuItem("Leiste links", null, (s, e) => { _settings.StudioSideLeft = true; ApplySideDock530(); ScheduleSave(); }) { Checked = _settings.StudioSideLeft });
             m.Items.Add(new ToolStripMenuItem("Leiste rechts", null, (s, e) => { _settings.StudioSideLeft = false; ApplySideDock530(); ScheduleSave(); }) { Checked = !_settings.StudioSideLeft });
+            if (_settings.Zg01On)   // 5.9.1
+                m.Items.Add(new ToolStripMenuItem("ZG01 in der Leiste (Pegel, M, Stream)", null, (s, e) => SetZgSide590(!_settings.Zg01SideOn)) { Checked = _settings.Zg01SideOn });
             if (OwnSideLayout530)
                 m.Items.Add(new ToolStripMenuItem("Wie am Anfang (Standard)", null, (s, e) => { _settings.StudioSideLayout = null; SideChanged530(); }));
             m.Show(Cursor.Position);
