@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.9.2", "ZG01-Pegel sofort: MIC, VOICE und GAME springen mit dem Windows-Pegel desselben Kanals an (Abstand und Lautstärke werden laufend gemessen) – kein sichtbarer Nachlauf mehr." },
             new[] { "5.9.1", "ZG01 in Studio-Leiste und Meterbridge auch per Rechtsklick auf einen ZG01-Zug an/aus (Meterbridge geht mit an) und per Rechtsklick auf eine freie Stelle der Studio-Leiste." },
             new[] { "5.9", "ZG01 in der Meterbridge: MUTE und Stream-Licht über jeder ZG01-Spalte · ZG01 in der Studio-Leiste: je Kanal Pegel, M-Taste und Stream-Licht zum Umschalten · Leiste zeichnet bei bewegten ZG01-Pegeln nur diese neu." },
             new[] { "5.8.3", "ZG01-Pegel weich: Mischpult merkt sich jede ZG01-Messung mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert – keine Treppen mehr (am besten mit ZGDeck 0.19.2, das jede Messung sofort mit Messzeit schickt)." },

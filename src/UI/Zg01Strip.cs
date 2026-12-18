@@ -166,12 +166,13 @@ namespace Mischpult.UI
             switch (What)
             {
                 case Kind.Fx: dl = dr = _zg.FrameMicOut; break;   // 5.7: Mikro nach den Effekten
-                case Kind.Mic: dl = _zg.FrameSelf[0]; dr = _zg.FrameSelf[1]; break;
-                case Kind.Voice: dl = _zg.FrameVoice[0]; dr = _zg.FrameVoice[1]; break;
-                case Kind.Game: dl = _zg.FrameGame[0]; dr = _zg.FrameGame[1]; break;
+                // 5.9.2: Show* = Frame*, mit „ZG01-Pegel sofort“ vom Windows-Pegel vorgezogen
+                case Kind.Mic: dl = _zg.ShowSelf[0]; dr = _zg.ShowSelf[1]; break;
+                case Kind.Voice: dl = _zg.ShowVoice[0]; dr = _zg.ShowVoice[1]; break;
+                case Kind.Game: dl = _zg.ShowGame[0]; dr = _zg.ShowGame[1]; break;
                 default:
-                    dl = Math.Max(_zg.FrameSelf[0], Math.Max(_zg.FrameVoice[0], _zg.FrameGame[0]));
-                    dr = Math.Max(_zg.FrameSelf[1], Math.Max(_zg.FrameVoice[1], _zg.FrameGame[1]));
+                    dl = Math.Max(_zg.ShowSelf[0], Math.Max(_zg.ShowVoice[0], _zg.ShowGame[0]));
+                    dr = Math.Max(_zg.ShowSelf[1], Math.Max(_zg.ShowVoice[1], _zg.ShowGame[1]));
                     break;
             }
             float l = fresh ? Lin(dl) : 0f, r = fresh ? Lin(dr) : 0f;

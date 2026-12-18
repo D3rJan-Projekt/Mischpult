@@ -25,6 +25,11 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.9.2 – ZG01-Pegel ohne Nachlauf
+
+- **ZG01-Pegel sofort** (Standard an): Die ZG01-Pegel kommen über ZGDeck und liefen sichtbar hinter den anderen her. Denselben Ton gibt es am PC früher – am Windows-Gerät des ZG01 (Lautsprecher = GAME, Voice = VOICE, Mikrofon = MIC). Mischpult misst laufend, wie viel später und wie viel leiser der ZG01-Pegel ist, und lässt MIC, VOICE, GAME und Kopfhörer sofort mit anspringen. Was nur am ZG01 ankommt (Line-In, Konsole …), zeigt weiter der ZG01-Pegel. Nach Regler- oder Lautstärke-Änderung wird ein paar Sekunden neu gemessen.
+- Schalter: OPTIONEN → Fenster & Verbindungen → ZG01 → „ZG01-Pegel sofort“ (dort steht auch, was gerade gemessen ist); in der Bild-Statistik unter PEGEL.
+
 ## Neu in 5.9 – ZG01 in Meterbridge und Studio-Leiste
 
 - **ZG01 in der Meterbridge**: Über jeder ZG01-Spalte steht rechts neben dem Namen ein rotes **MUTE**, wenn der Kanal stumm ist, und ein **Stream-Licht** – rot = geht in den Stream, Ring mit Strich = im Stream stumm. Beim Zeigen auf die Spalte steht es auch als Text.
@@ -431,6 +436,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.9.2** | ZG01-Pegel sofort: MIC, VOICE, GAME und Kopfhörer springen mit dem Windows-Pegel an – kein sichtbarer Nachlauf |
 | **5.9.1** | ZG01 in Studio-Leiste und Meterbridge auch per Rechtsklick an/aus |
 | **5.9** | ZG01 in der Meterbridge (MUTE und Stream-Licht) und in der Studio-Leiste (je Kanal Pegel, M-Taste, Stream-Licht zum Umschalten) |
 | **5.8.3** | ZG01-Pegel weich: jede Messung mit Zeit, in jedem Bild der passende Zwischenwert – die ZG01-Züge laufen flüssig (am besten mit ZGDeck 0.19.2) |

@@ -58,6 +58,9 @@ namespace Mischpult.Native
         /// <summary>Pegel fuer das aktuelle Bild (aus Take581) – die Zuege lesen nur diese.</summary>
         public readonly float[] FrameSelf = { -127f, -127f }, FrameVoice = { -127f, -127f }, FrameGame = { -127f, -127f };
         public float FrameMicOut = -127f;
+        /// <summary>5.9.2: was die Zuege zeigen – wie Frame*, oder (ZG01-Pegel sofort) hoeher, wenn der Windows-Pegel
+        /// desselben Kanals schon da ist. Setzt das Pult jedes Bild.</summary>
+        public readonly float[] ShowSelf = { -127f, -127f }, ShowVoice = { -127f, -127f }, ShowGame = { -127f, -127f };
         /// <summary>Zaehlt jede Pegel-Nachricht (Bild-Statistik: wie oft ZGDeck Pegel schickt).</summary>
         public int MeterMsgs581;
 

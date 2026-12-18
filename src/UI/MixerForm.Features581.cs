@@ -49,6 +49,23 @@ namespace Mischpult.UI
         private float A(int t) => _a[(_pos + t) % Bins];
         private float B(int t) => _b[(_pos + t) % Bins];
 
+        /// <summary>5.9.2: Wie viel dB b ueber a liegt (Median), wenn b um lag Schritte spaeter kommt – nur wo beide laufen.
+        /// NaN = zu wenig gemeinsame Werte.</summary>
+        public double OffsetDb(int lag)
+        {
+            if (_filled < Bins) return double.NaN;
+            var d = new List<float>();
+            int t0 = Math.Max(0, lag), t1 = Math.Min(Bins, Bins + lag);
+            for (int t = t0; t < t1; t++)
+            {
+                float a = A(t - lag), b = B(t);
+                if (a > -55f && b > -55f) d.Add(b - a);
+            }
+            if (d.Count < 40) return double.NaN;
+            d.Sort();
+            return d[d.Count / 2];
+        }
+
         /// <summary>Wie viele 10-ms-Schritte b nach a kommt (negativ = vorher). null = gerade nicht messbar
         /// (zu wenig Bewegung im Ton oder die beiden passen nicht zusammen).</summary>
         public int? Estimate(int minLag, int maxLag, out double quality)
@@ -244,6 +261,7 @@ namespace Mischpult.UI
             if (_settings.MeterSyncOn)
                 yield return _syncOut581 < 0 ? "Gleichschritt: an, alles gleich (nichts zu verzögern)"
                     : "Gleichschritt: Ausgänge +" + _syncOut581 + " ms · Kanäle +" + _syncCh581 + " ms" + (_settings.Zg01On ? " · ZG01 +" + _syncZg581 + " ms" : "");
+            if (_settings.Zg01On && z != null) yield return "ZG01 sofort: " + ZgNowText592();   // 5.9.2
             if (StripBase.MeterDelayMs > 0)
                 yield return "Pegel an den Ton angepasst: +" + StripBase.MeterDelayMs + " ms (nicht Mikro" + (Zg01Strip.DelayToo581 ? ")" : ", ZG01)");
         }

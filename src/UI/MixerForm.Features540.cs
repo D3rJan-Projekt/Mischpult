@@ -69,6 +69,7 @@ namespace Mischpult.UI
             if (!_settings.Zg01On || _zg540 == null) return;
             _zg540.Take581(LevelFlow.Seamless);   // 5.8.1: Pegel lueckenlos (hoechste Spitze seit dem letzten Bild)
             Note581(_zg540);                      // 5.8.1: Takt fuer die Bild-Statistik
+            Now592(_clock.Elapsed.TotalSeconds);  // 5.9.2: ZG01-Pegel sofort (vom Windows-Pegel vorgezogen)
             foreach (var s in _zgStrips540) s.Feed(dt);
             TickSide590();   // 5.9: ZG01-Pegel in der Studio-Leiste
             var z = _zg540;
@@ -202,6 +203,11 @@ namespace Mischpult.UI
             p.Toggle("ZG01-Pegel weich", "Die ZG01-Pegel laufen so flüssig wie die anderen: Mischpult merkt sich jede Messung mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert. " +   // 5.8.3
                     "Dafür laufen sie ein paar Millisekunden hinterher (steht oben bei „Zustand“). Am besten mit ZGDeck ab 0.19.2 – das schickt jede Messung sofort mit genauer Zeit.",
                 () => !_settings.Zg01SmoothOff, v => { _settings.Zg01SmoothOff = !v; ZgDeckClient.Smooth583 = v; _zg540?.Subscribe583(); ScheduleSave(); }).Visible = () => _settings.Zg01On;
+            p.Toggle("ZG01-Pegel sofort", () => "Die ZG01-Pegel kommen über ZGDeck und laufen darum sichtbar hinter den Windows-Pegeln her. Denselben Ton gibt es am PC schon früher: am Windows-Gerät des ZG01 " +   // 5.9.2
+                    "(Lautsprecher = GAME, Voice = VOICE, Mikrofon = MIC). Mischpult misst laufend, wie viel später und wie viel lauter oder leiser der ZG01-Pegel ist, und lässt ihn dann sofort " +
+                    "mit dem Windows-Pegel anspringen – was nur am ZG01 ankommt (Line-In, Konsole …), zeigt weiter der ZG01-Pegel. Nur wenn beide sicher zusammenpassen; nach Regler- oder " +
+                    "Lautstärke-Änderung wird ein paar Sekunden neu gemessen (Ton muss laufen). Aus = nur, was ZGDeck schickt.\nGerade: " + ZgNowText592(),
+                () => !_settings.Zg01NowOff, v => SetZgNow592(v)).Visible = () => _settings.Zg01On;
             p.Toggle("ZG01: Effekte & Szenen", "Zusätzlicher Zug „ZG01 FX“ gleich hinter dem Mikro: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D) laden, " +   // 5.7
                     "Stimm-Verwandler, Radio/Tremolo und Hall einzeln schalten, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten. Braucht ZGDeck ab 0.19.1.",
                 () => _settings.Zg01FxOn, v => { _settings.Zg01FxOn = v; ApplyZg540(); _sideSig500 = null; ScheduleSave(); }).Visible = () => _settings.Zg01On;

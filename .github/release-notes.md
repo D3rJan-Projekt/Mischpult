@@ -1,6 +1,10 @@
-**Mischpult 5.9.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.9.2** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.9.2 – ZG01-Pegel ohne Nachlauf
+- **ZG01-Pegel sofort** (Standard an): MIC, VOICE, GAME und Kopfhörer springen mit dem Windows-Pegel desselben Kanals an. Mischpult misst laufend Abstand und Lautstärke; was nur am ZG01 ankommt, zeigt weiter der ZG01-Pegel.
+- Schalter: OPTIONEN → Fenster & Verbindungen → ZG01 → „ZG01-Pegel sofort“.
 
 ### Neu in 5.9 – ZG01 in Meterbridge und Studio-Leiste
 - **ZG01 in der Meterbridge**: rotes MUTE und ein Stream-Licht (rot = geht in den Stream, Ring mit Strich = im Stream stumm) über jeder ZG01-Spalte.
