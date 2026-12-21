@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.10", "Gleichschritt überall: Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop und RGB-Beleuchtung laufen mit derselben Verzögerung wie die Ausgänge. Schneller starten: Startprofil (Multicore-JIT) und Infobereich-Symbol erst nach dem ersten Bild; Startzeit in der Bild-Statistik unter START." },
             new[] { "5.9.2", "ZG01-Pegel sofort: MIC, VOICE und GAME springen mit dem Windows-Pegel desselben Kanals an (Abstand und Lautstärke werden laufend gemessen) – kein sichtbarer Nachlauf mehr." },
             new[] { "5.9.1", "ZG01 in Studio-Leiste und Meterbridge auch per Rechtsklick auf einen ZG01-Zug an/aus (Meterbridge geht mit an) und per Rechtsklick auf eine freie Stelle der Studio-Leiste." },
             new[] { "5.9", "ZG01 in der Meterbridge: MUTE und Stream-Licht über jeder ZG01-Spalte · ZG01 in der Studio-Leiste: je Kanal Pegel, M-Taste und Stream-Licht zum Umschalten · Leiste zeichnet bei bewegten ZG01-Pegeln nur diese neu." },

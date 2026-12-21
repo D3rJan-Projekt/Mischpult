@@ -207,7 +207,7 @@ namespace Mischpult.UI
 
         private float[] DelayedSpectrum(float[] spec)
         {
-            int ms = StripBase.MeterDelayMs;
+            int ms = DisplayDelayMs5100();   // 5.10: auch Gleichschritt
             if (ms <= 0) { _sdCount = 0; return spec; }
             double now = _clock.Elapsed.TotalMilliseconds;
             int cap = _sdT.Length;
@@ -230,7 +230,7 @@ namespace Mischpult.UI
 
         private float[] DelayedVuPeak(float[] pk)
         {
-            int ms = StripBase.MeterDelayMs;
+            int ms = DisplayDelayMs5100();   // 5.10: auch Gleichschritt
             if (ms <= 0 || pk == null) { _vdCount = 0; return pk ?? new float[2]; }
             double now = _clock.Elapsed.TotalMilliseconds;
             int cap = _vdT.Length;

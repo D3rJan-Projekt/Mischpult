@@ -273,7 +273,7 @@ namespace Mischpult.UI
             if (rgb == null || now < _nextRgb) return;
             _nextRgb = now + 1.0 / 30;
             var d = DefaultDevice;
-            float lvl = d == null || d.Mute ? 0f : LevelOf(Math.Max(d.PeakL, d.PeakR));
+            float lvl = LevelOf(DelayedRgbPeak5100(d));   // 5.10: im Gleichschritt mit den Pegeln
             _rgbLevel = lvl > _rgbLevel ? lvl : Math.Max(lvl, _rgbLevel - 1.6f / 30f);   // schnell hoch, weich runter
             Color loud = Theme.Accent; float best = -1f;
             foreach (var c in _settings.Channels)

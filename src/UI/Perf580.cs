@@ -156,7 +156,7 @@ namespace Mischpult.UI
                 + (double.IsNaN(AllocMBs) ? "" : " · Müll " + (AllocMBs < 10 ? AllocMBs.ToString("0.00", De) : N1(AllocMBs)) + " MB/s"));
             l.Add("Aufräumen (GC) in 10 s: " + Gc0In10 + "× klein · " + Gc2In10 + "× groß");
             if (Theme.Pool580) l.Add("Vorrat: " + Theme.PoolCount580 + " Pinsel/Stifte/Formen");
-            if (!double.IsNaN(StartSec)) l.Add("Start bis erstes Bild: " + N1(StartSec) + " s");
+            if (!double.IsNaN(StartSec) && !Start5100.Has("erstes Bild")) l.Add("Start bis erstes Bild: " + N1(StartSec) + " s");
             if (TrimAt != 0)
             {
                 double ago = (Stopwatch.GetTimestamp() - TrimAt) / (double)Stopwatch.Frequency;

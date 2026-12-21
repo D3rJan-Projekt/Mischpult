@@ -8,6 +8,21 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.10: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections5100 =
+        {
+            new[] { "Gleichschritt überall",
+                "Auch Spektrum, VU-Fenster und Stereo-Bild", "Was direkt vom Ton kommt und nicht über einen Zug läuft, war bisher schneller als die Pegel: das Spektrum (oben, hinter den Kanälen, auf WLED und als Wallpaper), das große VU-Fenster, das Stereo-Bild (Goniometer), das Oszilloskop und die RGB-Beleuchtung. Jetzt bekommen sie genau dieselbe Verzögerung wie die Ausgänge – „Pegel an den Ton anpassen“ plus „Pegel im Gleichschritt“. So zuckt alles im selben Moment. Standard an, aus = wie bis 5.9." },
+            new[] { "Schneller starten",
+                "Schneller starten", "Den größten Teil der Startzeit übersetzt .NET das Programm Stück für Stück. Mit Startprofil merkt sich Windows, welche Teile beim Start gebraucht werden, und übersetzt sie beim nächsten Start schon vorab auf den anderen Prozessorkernen – das wirkt ab dem zweiten Start (nach einem Update einmal neu). Das Symbol im Infobereich kommt erst, wenn das Pult zu sehen ist. Das Profil liegt nur auf diesem PC, nie in der Cloud. Standard an, aus = wie bis 5.9.",
+                "Startzeit in der Bild-Statistik", "In der Bild-Statistik steht unter START, wie lange es bis zum ersten Bild gedauert hat und wofür: Einstellungen laden, Pult bauen, sichtbar, erstes Bild – und ob das Startprofil schon geholfen hat. So kannst du vorher und nachher vergleichen." },
+        };
+
+        internal static int Count5100
+        {
+            get { int n = 0; foreach (var s in Sections5100) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.9: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections59 =
         {
@@ -523,13 +538,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -9; part < 5; part++)
+                    for (int part = -10; part < 5; part++)
                     {
-                    // 5.9 oben, darunter 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -9) y += Theme.F(22);
-                    Theme.Str(g, part == -9 ? "Neu in Mischpult " + Program.Version : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -9 ? 38 : 32);
-                    string sub = part == -9
+                    // 5.10 oben, darunter 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -10) y += Theme.F(22);
+                    Theme.Str(g, part == -10 ? "Neu in Mischpult " + Program.Version : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -10 ? 38 : 32);
+                    string sub = part == -10
+                        ? "Alles im selben Moment: Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop und RGB-Beleuchtung laufen jetzt im Gleichschritt mit den Pegeln. Und das Pult startet schneller – mit Startprofil ab dem zweiten Start; wie lange es dauert, steht in der Bild-Statistik unter START. Beides ist gleich an und lässt sich abschalten." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
+                        : part == -9
                         ? "5.9.2: Die ZG01-Pegel laufen nicht mehr hinterher – sie springen mit dem Windows-Pegel desselben Kanals sofort an. 5.9: Der Yamaha ZG01 auch in der Meterbridge und der Studio-Leiste: MUTE und ein Stream-Licht über jeder ZG01-Spalte, dazu in der Leiste je Kanal Pegel, M-Taste und Stream-Licht zum Umschalten. Beides ist zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
                         : part == -8
@@ -571,7 +589,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

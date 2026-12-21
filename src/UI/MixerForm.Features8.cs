@@ -39,8 +39,11 @@ namespace Mischpult.UI
         {
             bool shown = PultShown;
             // Goniometer (Daten kommen mit dem Spektrum-Loopback)
-            if (shown && _bridge.GonioShown) _bridge.FeedGonio(_snap.Scope, _snap.ScopeCorr, dt);
-            if (BridgeWinShown && _bridgeWin.Bridge.GonioShown) _bridgeWin.Bridge.FeedGonio(_snap.Scope, _snap.ScopeCorr, dt);
+            bool g5100 = (shown && _bridge.GonioShown) || (BridgeWinShown && _bridgeWin.Bridge.GonioShown);
+            float[] sc5100 = null; float co5100 = 0f;
+            if (g5100) sc5100 = DelayedScope5100(out co5100);   // 5.10: Stereo-Bild im Gleichschritt
+            if (shown && _bridge.GonioShown) _bridge.FeedGonio(sc5100, co5100, dt);
+            if (BridgeWinShown && _bridgeWin.Bridge.GonioShown) _bridgeWin.Bridge.FeedGonio(sc5100, co5100, dt);
             if (shown) TickAmbilight(dt);
             if (_bgDirty && Environment.TickCount - _bgDirtyAt > 180) RebuildBgImage();
         }

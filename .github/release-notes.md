@@ -1,6 +1,11 @@
-**Mischpult 5.9.2** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.10** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.10 – Gleichschritt überall und schneller starten
+- **Gleichschritt überall** (Standard an): Spektrum (auch hinter den Kanälen, WLED, Wallpaper), großes VU-Fenster, Stereo-Bild, Oszilloskop und RGB-Beleuchtung laufen mit derselben Verzögerung wie die Ausgänge – alles zuckt im selben Moment. Schalter: OPTIONEN → Leuchten & Anzeigen → „Auch Spektrum, VU-Fenster und Stereo-Bild“.
+- **Schneller starten** (Standard an): Startprofil – Windows übersetzt beim nächsten Start vorab auf den anderen Prozessorkernen (wirkt ab dem zweiten Start). Das Symbol im Infobereich kommt erst nach dem ersten Bild. Schalter: OPTIONEN → Allgemein → „Schneller starten“.
+- **Startzeit in der Bild-Statistik** unter START – mit den Abschnitten und ob das Startprofil geholfen hat.
 
 ### Neu in 5.9.2 – ZG01-Pegel ohne Nachlauf
 - **ZG01-Pegel sofort** (Standard an): MIC, VOICE, GAME und Kopfhörer springen mit dem Windows-Pegel desselben Kanals an. Mischpult misst laufend Abstand und Lautstärke; was nur am ZG01 ankommt, zeigt weiter der ZG01-Pegel.

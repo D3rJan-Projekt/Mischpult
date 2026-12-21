@@ -247,7 +247,10 @@ namespace Mischpult.UI
             _uiTimer.Tick += (s, e) => Tick();
             _saveTimer.Tick += (s, e) => { _saveTimer.Stop(); SaveNow(); };
 
-            CreateTray();
+            // 5.10: Schneller starten – das Symbol im Infobereich erst, wenn das Pult zu sehen ist (startet es versteckt, sofort)
+            if (_settings.FastStartOff || _startHidden) CreateTray();
+            else Shown += (s, e) => BeginInvoke((Action)(() => { if (_tray == null && !IsDisposed) CreateTray(); }));
+            Shown += (s, e) => Start5100.Mark("sichtbar");
             if (Win32.IsWindows)
             {
                 try { Application.AddMessageFilter(new LockFilter(this)); } catch { }   // 3.2: Pult sperren (vor dem Mausrad-Umleiter)

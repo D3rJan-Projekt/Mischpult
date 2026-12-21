@@ -25,6 +25,12 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.10 – Gleichschritt überall und schneller starten
+
+- **Gleichschritt überall** (Standard an): Was direkt vom Ton kommt und nicht über einen Zug läuft, war bisher schneller als die Pegel – das Spektrum (oben, hinter den Kanälen, auf WLED und als Wallpaper), das große VU-Fenster, das Stereo-Bild (Goniometer), das Oszilloskop und die RGB-Beleuchtung. Jetzt bekommen sie genau dieselbe Verzögerung wie die Ausgänge („Pegel an den Ton anpassen“ plus „Pegel im Gleichschritt“) – alles zuckt im selben Moment. Schalter: OPTIONEN → Leuchten & Anzeigen → „Auch Spektrum, VU-Fenster und Stereo-Bild“.
+- **Schneller starten** (Standard an): Den größten Teil der Startzeit übersetzt .NET das Programm Stück für Stück. Mit Startprofil merkt sich Windows, welche Teile gebraucht werden, und übersetzt sie beim nächsten Start schon vorab auf den anderen Prozessorkernen – wirkt ab dem zweiten Start (nach einem Update einmal neu). Das Symbol im Infobereich kommt erst, wenn das Pult zu sehen ist. Das Profil liegt nur auf diesem PC (nie in der Cloud). Schalter: OPTIONEN → Allgemein → „Schneller starten“.
+- **Startzeit in der Bild-Statistik**: unter START steht, wie lange es bis zum ersten Bild gedauert hat und wofür (Einstellungen, Pult bauen, sichtbar, erstes Bild) – und ob das Startprofil schon geholfen hat.
+
 ## Neu in 5.9.2 – ZG01-Pegel ohne Nachlauf
 
 - **ZG01-Pegel sofort** (Standard an): Die ZG01-Pegel kommen über ZGDeck und liefen sichtbar hinter den anderen her. Denselben Ton gibt es am PC früher – am Windows-Gerät des ZG01 (Lautsprecher = GAME, Voice = VOICE, Mikrofon = MIC). Mischpult misst laufend, wie viel später und wie viel leiser der ZG01-Pegel ist, und lässt MIC, VOICE, GAME und Kopfhörer sofort mit anspringen. Was nur am ZG01 ankommt (Line-In, Konsole …), zeigt weiter der ZG01-Pegel. Nach Regler- oder Lautstärke-Änderung wird ein paar Sekunden neu gemessen.
@@ -436,6 +442,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.10** | Gleichschritt überall (Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop, RGB) und schneller starten (Startprofil, Startzeit in der Bild-Statistik) |
 | **5.9.2** | ZG01-Pegel sofort: MIC, VOICE, GAME und Kopfhörer springen mit dem Windows-Pegel an – kein sichtbarer Nachlauf |
 | **5.9.1** | ZG01 in Studio-Leiste und Meterbridge auch per Rechtsklick an/aus |
 | **5.9** | ZG01 in der Meterbridge (MUTE und Stream-Licht) und in der Studio-Leiste (je Kanal Pegel, M-Taste, Stream-Licht zum Umschalten) |

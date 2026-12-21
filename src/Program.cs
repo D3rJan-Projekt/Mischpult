@@ -39,7 +39,7 @@ namespace Mischpult
         /// <summary>4.1: zusaetzliche Argumente beim Neustart (z. B. "--abgesichert").</summary>
         public static string RestartArgs;
         public const string Author = "D3r_Jan";
-        public const string Version = "5.9.2";
+        public const string Version = "5.10";
         /// <summary>4.1: GitHub-Projekt fuer "online nach Updates suchen" ("Benutzer/Projekt", leer = keins eingebaut).</summary>
         public const string UpdateRepoDefault = "D3rJan-Projekt/Mischpult";
 
@@ -78,6 +78,7 @@ namespace Mischpult
             bool forcedUpdate = args.Any(a => a.Equals("--update", StringComparison.OrdinalIgnoreCase));
             bool autoUpdate = args.Any(a => a.Equals("--auto-update", StringComparison.OrdinalIgnoreCase));   // 4.2.5: ohne Fenster
             forcedUpdate |= autoUpdate;
+            Start5100.Begin();   // 5.10: Zeitplan des Starts
 
             string cmd = CommandArg(args);
             string openFile = UI.FileAssoc420.OpenArg(args);   // 4.2: Doppelklick auf eine Mischpult-Datei
@@ -155,6 +156,8 @@ namespace Mischpult
                 }
             }
 
+            // 5.10: Startprofil (Multicore-JIT) – erst hier, damit eine zweite, gleich wieder beendete Instanz das Profil nicht ueberschreibt
+            if (!demo && Win32.IsWindows) Start5100.BeginJit();
             InitUi();
             Application.ThreadException += (s, e) => Report(e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Report(e.ExceptionObject as Exception);
@@ -168,6 +171,8 @@ namespace Mischpult
                 MixerSettings.WriteProfilePointer(true, pick, true);
             }
             var settings = demo ? DemoSettings() : MixerSettings.Load();
+            Start5100.Mark("Einstellungen");   // 5.10
+            if (!demo && Win32.IsWindows) Start5100.Sync(!settings.FastStartOff);
             Theme.S = DetectScale(settings);
             if (settings.Zoom.HasValue && settings.Zoom.Value >= 50 && settings.Zoom.Value <= 200)
             {
@@ -193,7 +198,10 @@ namespace Mischpult
             try
             {
                 using (var form = new MixerForm(backend, settings, minimized, demo))
+                {
+                    Start5100.Mark("Pult gebaut");   // 5.10
                     Application.Run(form);
+                }
             }
             finally
             {

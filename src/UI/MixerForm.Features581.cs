@@ -277,6 +277,10 @@ namespace Mischpult.UI
                 (_settings.Zg01On ? " · ZG01 " + (double.IsNaN(_lagZgMs581) ? "–" : Ms581(_lagZgMs581)) : "") +
                 " (gegenüber den Ausgängen; misst nur, solange die Bild-Statistik oder der Gleichschritt an ist)",
                 () => _settings.MeterSyncOn, v => SetMeterSync581(v));
+            p.Toggle("Auch Spektrum, VU-Fenster und Stereo-Bild", "Was direkt vom Ton kommt und nicht über einen Zug läuft – Spektrum (auch hinter den Kanälen, WLED, Wallpaper), großes VU-Fenster, " +   // 5.10
+                    "Stereo-Bild (Goniometer), Oszilloskop und RGB-Beleuchtung – wird genauso verzögert wie die Ausgänge (Gleichschritt und „Pegel an den Ton anpassen“). " +
+                    "Meterbridge-Spalten, Leucht-Effekte und ZG01-Zeilen laufen ohnehin mit ihren Zügen. Aus = wie bis 5.9.",
+                () => !_settings.SyncAllOff, v => SetSyncAll5100(v));
         }
     }
 }

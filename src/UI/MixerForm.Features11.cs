@@ -84,8 +84,12 @@ namespace Mischpult.UI
 
             // ---- Meterbridge: Oszilloskop und Cover
             bool win = BridgeWinShown;
-            if (shown && _bridge.OscShown) _bridge.FeedOsc(_snap.Scope, dt);
-            if (win && _bridgeWin.Bridge.OscShown) _bridgeWin.Bridge.FeedOsc(_snap.Scope, dt);
+            if ((shown && _bridge.OscShown) || (win && _bridgeWin.Bridge.OscShown))
+            {
+                var sc5100 = DelayedScope5100(out _);   // 5.10: Oszilloskop im Gleichschritt
+                if (shown && _bridge.OscShown) _bridge.FeedOsc(sc5100, dt);
+                if (win && _bridgeWin.Bridge.OscShown) _bridgeWin.Bridge.FeedOsc(sc5100, dt);
+            }
             _bridge.SetNow(np);
             if (win) _bridgeWin.Bridge.SetNow(np);
             NowPlayingWatcher.WantCover = coverField || (shown && _bridge.CoverShown) || (win && _bridgeWin.Bridge.CoverShown) || CoverColorWanted || _settings.SongToastOn || CoverWanted400;   // 4.0: Cover-Hintergrund, Mini-Player   // 3.4.6: Cover in der Song-Einblendung   // 3.2: Farbe aus dem Cover
