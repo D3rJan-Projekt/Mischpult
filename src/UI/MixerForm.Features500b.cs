@@ -111,6 +111,8 @@ namespace Mischpult.UI
             if (id.StartsWith("sc:")) return "Szene laden";
             if (id == "scmore") return "Alle Szenen";
             if (id.StartsWith("lay:")) return "Welche Züge im Pult stehen";
+            string t5110 = SideTip5110(id);   // 5.11: Stream-Check
+            if (t5110 != null) return t5110;
             string t590 = SideTip590(id);   // 5.9: ZG01
             if (t590 != null) return t590;
             string t550 = SideTip550(id);   // 5.5
@@ -129,6 +131,7 @@ namespace Mischpult.UI
         {
             if (id == "scmore") { ShowScenesMenu(); return; }
             if (id == "side") { ShowSideMenu530(); return; }   // 5.3: Rechtsklick auf eine freie Stelle
+            if (OnSide5110(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.11: Stream-Check
             if (OnSide590(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.9: ZG01-Zeilen
             if (OnSide550(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.5: ANSICHT, Zug-Liste
             if (OnCustomKey530(id, right)) { _sideSig500 = null; _nextSide500 = 0; return; }   // 5.3: eigene Tasten

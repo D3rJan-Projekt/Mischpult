@@ -240,6 +240,7 @@ namespace Mischpult.UI
         private void OnObsChanged400()
         {
             RefreshTopKeys400();
+            ObsChanged5110();   // 5.11: Stream-Check, wenn der Stream losgeht
             if (_settings.ObsOnAir) { _top.OnAir = OnAirNow; _top.Invalidate(); }
         }
 
@@ -485,6 +486,7 @@ namespace Mischpult.UI
                 () => Math.Max(0, Array.IndexOf(MixerSettings.WledLedValues, _settings.WledLedsNow)), i => { _settings.WledLeds = MixerSettings.WledLedValues[i]; ScheduleSave(); }).Enabled = () => _settings.WledOn;
             p.Choice("Lichter zeigen", () => "Was die LEDs zeigen.", MixerSettings.WledModeNames, () => _settings.WledMode, i => { _settings.WledMode = i; ScheduleSave(); }).Enabled = () => _settings.WledOn;
             p.Slider("Helligkeit der LEDs", "Wie hell die LEDs höchstens werden.", 10, 100, 5, () => _settings.WledBright ?? 70, (v, done) => { _settings.WledBright = (int)v; if (done) ScheduleSave(); }, v => (int)v + " %").Enabled = () => _settings.WledOn;
+            AddStreamCheck5110(p);   // 5.11
         }
 
         private void AskWledHost400()

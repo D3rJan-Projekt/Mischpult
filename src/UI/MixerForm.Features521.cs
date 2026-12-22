@@ -124,6 +124,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripMenuItem("Mini-Ansicht", null, (s, e) => BeginInvoke(new Action(() => SetMini(true)))) { ToolTipText = "Kleines Fenster, immer im Vordergrund" });
             m.Items.Add(new ToolStripMenuItem("Uhr, Sleep-Timer und Countdown …", null, (s, e) => { var p = Cursor.Position; BeginInvoke(new Action(() => ShowClockMenu(p))); }));
             m.Items.Add(new ToolStripMenuItem("Musik …", null, (s, e) => { var p = Cursor.Position; BeginInvoke(new Action(() => ShowMediaMenu400(p))); }));
+            AddMenu5110(m);   // 5.11: Stream-Check
             if (_top.LockButton)
                 m.Items.Add(new ToolStripMenuItem(_top.Locked ? "Pult entsperren" : "Pult sperren", null, (s, e) => ToggleLock()) { Checked = _top.Locked });
             if (_top.ShotButton)

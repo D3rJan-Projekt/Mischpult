@@ -59,7 +59,7 @@ namespace Mischpult.UI
         private bool PultShown => Visible && WindowState != FormWindowState.Minimized && !_covered;
 
         /// <summary>Spiele-Modus spart gerade die Leucht-Effekte.</summary>
-        private bool GameFxSaving => _gaming && !_settings.GameModeOff && !_settings.GameFxOff && (_settings.SmartFxOff || _fxTight);
+        private bool GameFxSaving => (_gaming && !_settings.GameModeOff && !_settings.GameFxOff && (_settings.SmartFxOff || _fxTight)) || BatteryFxSaving5110;   // 5.11: auch Akku-Sparmodus
 
         /// <summary>Takt, Vorrang und schnelle Messung nach den Einstellungen setzen (UI-Faden).</summary>
         private void ApplyPerf()
@@ -115,6 +115,7 @@ namespace Mischpult.UI
             fps = SteadyFps(fps);   // 3.0.2: zu viel Rechenzeit → gleichmaessig weniger statt unregelmaessig
             if (_covered || _bgSaving) fps = Math.Min(fps, 30);   // verdeckt/versteckt: nur Automatik (Push-to-Talk, Ducking …), 30x pro Sekunde reicht
             if (_idleSlow580) fps = Math.Min(fps, 20);   // 5.8: Stille – nichts bewegt sich
+            if (_battery5110) fps = Math.Min(fps, BatteryFps5110);   // 5.11: Akku-Sparmodus
             return Math.Max(20, Math.Min(HighFpsOn ? 240 : 120, fps));
         }
 
@@ -238,6 +239,7 @@ namespace Mischpult.UI
             else if (_gaming && !_settings.GameModeOff) parts.Add("Spiel im Vordergrund" + (GameFxSaving ? " → Leucht-Effekte gespart" : !_settings.GameFxOff && !_settings.SmartFxOff ? " → Leucht-Effekte bleiben (PC kommt hinterher)" : ""));
             string load = FrameStats.Text();
             if (load != null) parts.Add("Rechenzeit " + load);
+            AddBatteryStatus5110(parts);   // 5.11
             AddPerf302Status(parts);
             return "Gerade: " + string.Join(" · ", parts) + ".";
         }

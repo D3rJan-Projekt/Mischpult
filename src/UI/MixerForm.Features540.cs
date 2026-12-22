@@ -208,6 +208,7 @@ namespace Mischpult.UI
                     "mit dem Windows-Pegel anspringen – was nur am ZG01 ankommt (Line-In, Konsole …), zeigt weiter der ZG01-Pegel. Nur wenn beide sicher zusammenpassen; nach Regler- oder " +
                     "Lautstärke-Änderung wird ein paar Sekunden neu gemessen (Ton muss laufen). Aus = nur, was ZGDeck schickt.\nGerade: " + ZgNowText592(),
                 () => !_settings.Zg01NowOff, v => SetZgNow592(v)).Visible = () => _settings.Zg01On;
+            AddZgDuck5110(p);   // 5.11: ZG01 im Ducking
             p.Toggle("ZG01: Effekte & Szenen", "Zusätzlicher Zug „ZG01 FX“ gleich hinter dem Mikro: Effekt aus ZGDeck wählen und an/aus, Szenen 1–16 (Bank A–D) laden, " +   // 5.7
                     "Stimm-Verwandler, Radio/Tremolo und Hall einzeln schalten, Fader = Hall-Anteil, Pegel = Mikro nach den Effekten. Braucht ZGDeck ab 0.19.1.",
                 () => _settings.Zg01FxOn, v => { _settings.Zg01FxOn = v; ApplyZg540(); _sideSig500 = null; ScheduleSave(); }).Visible = () => _settings.Zg01On;

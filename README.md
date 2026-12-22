@@ -25,6 +25,15 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.11 – Stream-Check, ZG01 im Ducking, Akku-Sparmodus
+
+- **Stream-Check** (Standard aus): Vor dem Live-Gehen ein Klick – ist das Mikro stumm? Geht das ZG01-Mikro in den Stream (oder ist es dort stumm)? Ist der Stream-Mix stumm, ein Kanal stumm, Ducking an, der Nacht-Modus an? Kommt vom Mikro nichts an oder übersteuert der Stream-Mix (die letzten 10 Sekunden)? Wichtiges steht oben, jeder Punkt hat einen Knopf zum Beheben, das Fenster läuft live. Zu finden in der Studio-Leiste (mit Zahl, wenn etwas nicht passt), im Schnellmenü (Rechtsklick auf OPTIONEN), unter „⋯“, im Infobereich und in der Befehlssuche. Auf Wunsch **automatisch**, wenn OBS (oder Streamlabs, Twitch Studio, XSplit) startet oder der Stream in OBS losgeht – dann kommt das Fenster nur, wenn etwas nicht passt. Schalter: OPTIONEN → Fenster & Verbindungen → „Stream-Check“.
+- **ZG01 im Ducking** (Standard aus): Spricht jemand, gehen auch GAME und/oder VOICE am ZG01 mit runter (Kopfhörer-Mix, über ZGDeck) – etwas, deutlich oder stark – und danach wieder auf den alten Wert. Drehst du währenddessen selbst am ZG01, bleibt es dabei; stürzt das Pult beim Ducking ab, stellt der nächste Start die Regler zurück. Schalter: OPTIONEN → Fenster & Verbindungen → ZG01 → „ZG01 im Ducking“.
+- **Akku-Sparmodus** (Standard aus): Am Laptop auf Akku – oder nur, wenn Windows-Energiesparen an ist – zeichnet das Pult weniger Bilder pro Sekunde (30, 20 oder 45), spart die Leucht-Effekte und nutzt Stille-Sparen und Verdeckt-Pause mit. Am Netzteil ist wieder alles wie eingestellt; Ton, Ducking und Push-to-Talk laufen normal weiter. Schalter: OPTIONEN → Allgemein → „Akku-Sparmodus“.
+- **„Nur Geändertes“ in den OPTIONEN** (gleich an, ändert selbst nichts): Links unten ein Schalter – jede Seite und die Suche zeigen dann nur, was anders ist als beim ersten Start, mit dem Standardwert dabei; links an den Seiten steht, wie viel dort geändert ist. Rechtsklick auf eine Einstellung: „Auf Standard zurück“; oben „Alles hier auf Standard“ (vorher wird gesichert).
+
+![Stream-Check](bilder/stream-check.png)
+
 ## Neu in 5.10 – Gleichschritt überall und schneller starten
 
 - **Gleichschritt überall** (Standard an): Was direkt vom Ton kommt und nicht über einen Zug läuft, war bisher schneller als die Pegel – das Spektrum (oben, hinter den Kanälen, auf WLED und als Wallpaper), das große VU-Fenster, das Stereo-Bild (Goniometer), das Oszilloskop und die RGB-Beleuchtung. Jetzt bekommen sie genau dieselbe Verzögerung wie die Ausgänge („Pegel an den Ton anpassen“ plus „Pegel im Gleichschritt“) – alles zuckt im selben Moment. Schalter: OPTIONEN → Leuchten & Anzeigen → „Auch Spektrum, VU-Fenster und Stereo-Bild“.
@@ -442,6 +451,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.11** | Stream-Check (auf Wunsch beim Start von OBS), ZG01 im Ducking, Akku-Sparmodus, „Nur Geändertes“ in den OPTIONEN |
 | **5.10** | Gleichschritt überall (Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop, RGB) und schneller starten (Startprofil, Startzeit in der Bild-Statistik) |
 | **5.9.2** | ZG01-Pegel sofort: MIC, VOICE, GAME und Kopfhörer springen mit dem Windows-Pegel an – kein sichtbarer Nachlauf |
 | **5.9.1** | ZG01 in Studio-Leiste und Meterbridge auch per Rechtsklick an/aus |

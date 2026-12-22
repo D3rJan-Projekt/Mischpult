@@ -235,6 +235,7 @@ namespace Mischpult.UI
             Init580();   // 5.8: Optimierungen
             Init581();   // 5.8.1: Pegel im Gleichschritt
             Init590();   // 5.9: ZG01 in Meterbridge und Studio-Leiste
+            Init5110();   // 5.11: Stream-Check, ZG01 im Ducking, Akku-Sparmodus
             BuildChannelStrips();
             PushPolicy();
 
@@ -471,6 +472,7 @@ namespace Mischpult.UI
             try { CleanupFeatures14(); } catch { }   // 2.20: OpenRGB trennen
             GpuDraw.Disarm();                          // 3.0: sauber beendet = kein Absturz
             try { CleanupPerf302(); } catch { }        // 3.0.2: Spiele-Vorrang zuruecknehmen
+            try { EndZgDuck5110(true); } catch { }     // 5.11: ZG01-Regler nach dem Ducking zurueck
             try { CleanupZg540(); } catch { }          // 5.4: ZG01
             try { CleanupFeatures340(); } catch { }    // 3.4: Maus-Haken, Messung, Fenster
             _closing = true;   // VU-Fenster bleibt fuer den naechsten Start als "offen" gemerkt
@@ -1370,6 +1372,7 @@ namespace Mischpult.UI
                 _duckApplied = q;
                 PushPolicy();
             }
+            try { DuckZg5110(); } catch { }   // 5.11: ZG01 im Ducking
             bool active = q < -0.25f;
             if (active != _duckActive)
             {
@@ -2253,6 +2256,7 @@ namespace Mischpult.UI
             { Checked = MultiOutput, Enabled = _snap.RoutingSupported || MultiOutput || _demo });
 
             m.Items.Add(new ToolStripMenuItem("Alle Züge (Name, Farbe, Icon, Beschreibung) …", null, (s, e) => ShowAllStrips560()));   // 5.6
+            AddMenu5110(m);   // 5.11: Stream-Check
             if (MultiOutput)
             {
                 var outs = new ToolStripMenuItem("Ausgänge anzeigen");

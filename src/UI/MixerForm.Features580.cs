@@ -184,7 +184,7 @@ namespace Mischpult.UI
         private void TickIdle580(double now)
         {
             bool idle = false;
-            if (_settings.IdleFpsOn && PultShown)
+            if ((_settings.IdleFpsOn || BatteryExtras5110) && PultShown)   // 5.11: auch im Akku-Sparmodus
             {
                 bool quiet;
                 long inputMs;
@@ -286,7 +286,7 @@ namespace Mischpult.UI
         private bool Covered580(bool coveredByGame)
         {
             _coveredGame580 = coveredByGame;
-            _occluded580 = _settings.OccludedPauseOn && !coveredByGame && Occluded580();
+            _occluded580 = (_settings.OccludedPauseOn || BatteryExtras5110) && !coveredByGame && Occluded580();   // 5.11: auch im Akku-Sparmodus
             return coveredByGame || _occluded580;
         }
 
@@ -321,6 +321,7 @@ namespace Mischpult.UI
                 if (_settings.IdleFpsOn) on.Add("Stille-Sparen");
                 if (_settings.OccludedPauseOn) on.Add("verdeckt-Pause");
                 if (_settings.TrimMemoryOn) on.Add("Speicher frei");
+                if (_battery5110) on.Add("Akku-Sparen (" + BatteryFps5110 + " Bilder/s)");   // 5.11
                 if (on.Count > 0) l.Add(new StatsOverlay.Line("An: " + string.Join(" · ", on), 4));
                 l.Add(new StatsOverlay.Line("START", 1));   // 5.10: wie lange der Start gedauert hat, und wofuer
                 foreach (var t in Start5100.Lines()) l.Add(new StatsOverlay.Line(t));
@@ -375,6 +376,7 @@ namespace Mischpult.UI
                 () => _settings.OccludedPauseOn, v => SetOccluded580(v)).Enabled = () => Native.Win32.IsWindows;
             p.Toggle("Speicher freigeben, wenn versteckt", "Ist das Pult eine Minute lang versteckt oder minimiert (und zeigt kein anderes Fenster Pegel), gibt es seine Zwischenbilder und den nicht mehr gebrauchten Speicher an Windows zurück. Beim Zurückholen wird einmal alles neu gezeichnet – das kann einen Moment dauern. Standard aus.",
                 () => _settings.TrimMemoryOn, v => SetTrim580(v));
+            AddBattery5110(p);   // 5.11: Akku-Sparmodus
             p.Toggle("Schneller starten", "Beim Start übersetzt .NET das Programm Stück für Stück – das kostet die meiste Zeit. Mit Startprofil merkt sich Windows, welche Teile gebraucht werden, " +   // 5.10
                     "und übersetzt sie beim nächsten Start schon vorab auf den anderen Prozessorkernen (wirkt ab dem zweiten Start, nach einem Update einmal neu). Dazu kommt das Symbol im Infobereich " +
                     "erst, wenn das Pult zu sehen ist. Wie lange der Start dauert, steht in der Bild-Statistik unter START. Aus = wie bis 5.9 (das Profil wird gelöscht).",

@@ -14,7 +14,7 @@ namespace Mischpult.UI
     internal sealed partial class MixerForm
     {
         /// <summary>Alle Bausteine in Standard-Reihenfolge.</summary>
-        internal static readonly string[] SideBlocks530 = { "disp", "view", "media", "layers", "edit", "ab", "scenes", "zg01", "mgroups", "list", "gap", "rec", "replay", "night", "undo", "duck", "mall", "opt" };   // 5.5: view, list
+        internal static readonly string[] SideBlocks530 = { "disp", "view", "media", "layers", "edit", "ab", "scenes", "zg01", "mgroups", "list", "gap", "rec", "replay", "night", "scheck", "undo", "duck", "mall", "opt" };   // 5.5: view, list; 5.11: scheck
 
         internal static string SideBlockName530(string id)
         {
@@ -34,6 +34,7 @@ namespace Mischpult.UI
                 case "rec": return "AUFNAHME";
                 case "replay": return "REPLAY (wenn an)";
                 case "night": return "NACHT";
+                case "scheck": return "STREAM-CHECK (wenn an)";   // 5.11
                 case "undo": return "ZURÜCK";
                 case "duck": return "DUCKING";
                 case "mall": return "ALLE STUMM";
@@ -59,6 +60,13 @@ namespace Mischpult.UI
                 if (at < 0) at = l.IndexOf("list") - 1;
                 if (at < 0) at = Math.Max(-1, l.IndexOf("gap") - 1);
                 l.Insert(Math.Max(0, Math.Min(l.Count, at + 1)), "zg01");
+            }
+            if (_settings.StreamCheckOn && !l.Contains("scheck"))   // 5.11: eingeschaltet, aber nicht in der eigenen Reihenfolge – vor DUCKING
+            {
+                int at = l.IndexOf("duck");
+                if (at < 0) at = l.IndexOf("mall");
+                if (at < 0) at = l.IndexOf("opt");
+                l.Insert(at < 0 ? l.Count : at, "scheck");
             }
             return l;
         }
@@ -104,6 +112,7 @@ namespace Mischpult.UI
                 case "zg01": AddZgSide590(l); break;   // 5.9
                 case "rec": l.Add(new StudioSide500.Item { Id = "rec", Text = _top.RecOn ? (_top.RecText ?? "REC") : "AUFNAHME", On = _top.RecOn }); break;
                 case "night": l.Add(new StudioSide500.Item { Id = "night", Text = "NACHT", On = _settings.NightMode }); break;
+                case "scheck": AddSide5110(l); break;   // 5.11: Stream-Check
                 case "replay":
                     if (_settings.ReplayOn) l.Add(new StudioSide500.Item { Id = "replay", Text = "REPLAY", Small = ReplaySavedRecently530 ? "gespeichert ✓" : "letzte " + _settings.ReplaySecondsOrDefault + " s", On = ReplaySavedRecently530 });
                     break;

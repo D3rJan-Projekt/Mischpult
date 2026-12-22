@@ -29,6 +29,7 @@ namespace Mischpult.UI
             if (!Visible) RestoreFromTray();
             _settingsWin = new SettingsWindow(BuildSettingsPages(), page) { SimpleGet = () => _settings.SimpleSettings, SimpleSet = SetSimple400 };   // 4.0: Nur das Wichtigste
             _settingsWin.FormClosed += (s, e) => _settingsWin = null;
+            Changed5110(_settingsWin);   // 5.11: Nur Geändertes, Rechtsklick „Auf Standard zurück“
             _settingsWin.Show(this);
         }
 

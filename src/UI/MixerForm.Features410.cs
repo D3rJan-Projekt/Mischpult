@@ -546,6 +546,7 @@ namespace Mischpult.UI
                     else if (r is SSlider s) m = new SSlider { Min = s.Min, Max = s.Max, Step = s.Step, Get = s.Get, Set = s.Set, Format = s.Format };
                     else continue;
                     m.Label = r.Label;
+                    m.Source = src;   // 5.11: Rechtsklick „Auf Standard zurück“
                     string sec = sectionLabel;
                     m.HintFunc = () => (sec != null ? sec + " · " : "") + src.Hint;
                     m.Enabled = r.Enabled;
@@ -638,6 +639,7 @@ namespace Mischpult.UI
             p.Toggle("Beim Deinstallieren nach den Einstellungen fragen", "Beim Deinstallieren fragt das Mischpult, ob auch deine Einstellungen gelöscht werden sollen. Aus = sie bleiben immer liegen (für später oder einen anderen PC).",
                 () => _settings.UninstallAskOn, v => { _settings.UninstallAskOn = v; ScheduleSave(); });
             p.Section("4.1 Überblick & Reparieren");
+            AddChanged5110(p);   // 5.11
             p.Toggle("Übersicht „Was ist eingeschaltet“", "Zeigt nur, was du gegenüber dem ersten Start verändert hast – mit Zurückstellen per Klick und „Alle Extras aus“.",
                 () => _settings.OverviewOn, v => { _settings.OverviewOn = v; ScheduleSave(); });
             p.Button("Was ist eingeschaltet", "Alle veränderten Einstellungen auf einer Seite.", "Anzeigen", r => ShowOverview410(), () => OverviewCount410())

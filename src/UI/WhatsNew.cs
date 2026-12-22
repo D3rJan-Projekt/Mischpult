@@ -8,6 +8,25 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.11: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections5110 =
+        {
+            new[] { "Stream-Check",
+                "Stream-Check", "Vor dem Live-Gehen ein Klick: Ist das Mikro stumm? Geht das ZG01-Mikro in den Stream? Ist der Stream-Mix oder ein Kanal stumm, Ducking an, der Nacht-Modus an? Kommt vom Mikro nichts an oder übersteuert etwas (die letzten 10 Sekunden)? Jeder Punkt hat einen Knopf zum Beheben, das Fenster läuft live. Zu finden in der Studio-Leiste (mit Zahl, wenn etwas nicht passt), im Schnellmenü, unter „⋯“, im Infobereich und in der Befehlssuche. Standard aus.",
+                "Automatisch prüfen", "Auf Wunsch prüft das Mischpult von selbst, wenn OBS (oder Streamlabs, Twitch Studio, XSplit) startet oder der Stream in OBS losgeht – das Fenster kommt nur, wenn etwas nicht passt, sonst kurz „alles bereit“." },
+            new[] { "ZG01 im Ducking",
+                "ZG01 im Ducking", "Spricht jemand, gehen auch GAME und/oder VOICE am ZG01 mit runter (Kopfhörer-Mix, über ZGDeck) – etwas, deutlich oder stark – und danach wieder auf den alten Wert. Drehst du währenddessen selbst am ZG01, bleibt es dabei. Stürzt das Pult beim Ducking ab, stellt der nächste Start die Regler zurück. Standard aus." },
+            new[] { "Akku-Sparmodus",
+                "Akku-Sparmodus", "Am Laptop auf Akku (oder nur bei Windows-Energiesparen): weniger Bilder pro Sekunde (30, 20 oder 45), keine Leucht-Effekte, dazu Stille-Sparen und Verdeckt-Pause. Am Netzteil ist wieder alles wie eingestellt. Ton, Ducking und Push-to-Talk laufen normal weiter. Standard aus." },
+            new[] { "Nur Geändertes",
+                "„Nur Geändertes“ in den OPTIONEN", "Links unten in den OPTIONEN: Jede Seite – und die Suche – zeigt nur, was anders ist als beim ersten Start, mit dem Standardwert dabei; links an den Seiten steht, wie viel dort geändert ist. Rechtsklick auf eine Einstellung: „Auf Standard zurück“, oben „Alles hier auf Standard“ (vorher wird gesichert). Ändert selbst nichts, darum gleich an." },
+        };
+
+        internal static int Count5110
+        {
+            get { int n = 0; foreach (var s in Sections5110) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.10: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections5100 =
         {
@@ -538,13 +557,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -10; part < 5; part++)
+                    for (int part = -11; part < 5; part++)
                     {
-                    // 5.10 oben, darunter 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -10) y += Theme.F(22);
-                    Theme.Str(g, part == -10 ? "Neu in Mischpult " + Program.Version : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -10 ? 38 : 32);
-                    string sub = part == -10
+                    // 5.11 oben, darunter 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -11) y += Theme.F(22);
+                    Theme.Str(g, part == -11 ? "Neu in Mischpult " + Program.Version : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -11 ? 38 : 32);
+                    string sub = part == -11
+                        ? "Bereit für den Stream? Der Stream-Check zeigt auf einen Blick, ob Mikro, ZG01, Stream-Mix und Pegel passen – mit Knopf zum Beheben, auf Wunsch automatisch beim Start von OBS. Dazu: ZG01 im Ducking, ein Akku-Sparmodus für Laptops und „Nur Geändertes“ in den OPTIONEN. Bis auf „Nur Geändertes“ ist alles zuerst aus." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
+                        : part == -10
                         ? "Alles im selben Moment: Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop und RGB-Beleuchtung laufen jetzt im Gleichschritt mit den Pegeln. Und das Pult startet schneller – mit Startprofil ab dem zweiten Start; wie lange es dauert, steht in der Bild-Statistik unter START. Beides ist gleich an und lässt sich abschalten." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier aus und an." : "")
                         : part == -9
@@ -589,7 +611,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

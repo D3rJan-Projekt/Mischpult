@@ -1356,6 +1356,7 @@ namespace Mischpult.UI
             menu.Items.Add(new ToolStripMenuItem("Mischpult öffnen", null, (s, e) => RestoreFromTray()) { Font = Theme.Ui(12f, FontStyle.Bold) });
             menu.Items.Add(new ToolStripMenuItem("Einstellungen …", null, (s, e) => BeginInvoke(new Action(() => ShowSettings()))));
             menu.Items.Add(new ToolStripMenuItem("Mini-Ansicht", null, (s, e) => SetMini(!(_mini != null && _mini.Visible))) { Checked = _mini != null && _mini.Visible });
+            AddMenu5110(menu);   // 5.11: Stream-Check
             if (_settings.StudioWinOn) menu.Items.Add(new ToolStripMenuItem("Studio-Fenster", null, (s, e) => BeginInvoke(new Action(OpenStudio470))));   // 4.7
             menu.Items.Add(new ToolStripSeparator());
 

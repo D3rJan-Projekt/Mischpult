@@ -1,6 +1,14 @@
-**Mischpult 5.10** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.11** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.11 – Stream-Check, ZG01 im Ducking, Akku-Sparmodus
+- **Stream-Check** (Standard aus): ein Klick vor dem Live-Gehen – Mikro stumm? ZG01-Mikro im Stream stumm? Stream-Mix oder Kanal stumm? Ducking, Nacht-Modus? Mikro still oder Stream-Mix übersteuert? Jeder Punkt mit Knopf zum Beheben; auf Wunsch automatisch beim Start von OBS oder wenn der Stream in OBS losgeht. OPTIONEN → Fenster & Verbindungen → „Stream-Check“.
+- **ZG01 im Ducking** (Standard aus): GAME und/oder VOICE am ZG01 gehen beim Ducking mit runter und danach zurück. OPTIONEN → Fenster & Verbindungen → ZG01.
+- **Akku-Sparmodus** (Standard aus): auf Akku weniger Bilder pro Sekunde und keine Leucht-Effekte, am Netzteil wieder alles wie eingestellt. OPTIONEN → Allgemein.
+- **„Nur Geändertes“** links unten in den OPTIONEN: zeigt nur, was vom Standard abweicht – mit „Auf Standard zurück“ per Rechtsklick.
+
+![Stream-Check](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/stream-check.png)
 
 ### Neu in 5.10 – Gleichschritt überall und schneller starten
 - **Gleichschritt überall** (Standard an): Spektrum (auch hinter den Kanälen, WLED, Wallpaper), großes VU-Fenster, Stereo-Bild, Oszilloskop und RGB-Beleuchtung laufen mit derselben Verzögerung wie die Ausgänge – alles zuckt im selben Moment. Schalter: OPTIONEN → Leuchten & Anzeigen → „Auch Spektrum, VU-Fenster und Stereo-Bild“.

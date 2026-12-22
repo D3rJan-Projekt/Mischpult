@@ -18,6 +18,8 @@ namespace Mischpult.UI
         public Func<string> HintFunc;
         public Func<bool> Enabled, Visible;
         public string PageTitle;
+        /// <summary>5.11: Kopie einer Zeile (Uebersicht, „Nur Geändertes“) – zeigt auf die echte Zeile.</summary>
+        internal SRow Source;
         public string Hint => HintFunc?.Invoke() ?? "";
         public bool IsEnabled => Enabled == null || Enabled();
         public bool IsVisible => Visible == null || Visible();
@@ -160,6 +162,91 @@ namespace Mischpult.UI
         public Func<bool> SimpleGet;
         public Action<bool> SimpleSet;
         public int Selected => _search.Text.Trim().Length > 0 || _custom != null ? -1 : _selected;
+
+        // ---------------------------------------------------------------- 5.11: Nur Geändertes
+        /// <summary>Ist die Zeile anders als beim ersten Start? null = kein Schalter „Nur Geändertes“ links unten.</summary>
+        public Func<SRow, bool> IsChanged;
+        /// <summary>Standardwert als Text (z. B. „an“, „Mittel“, „-6 dB“) – null = unbekannt.</summary>
+        public Func<SRow, string> DefaultText;
+        /// <summary>Alle gezeigten geaenderten Zeilen zuruecksetzen (fragt selbst nach).</summary>
+        public Action<List<SRow>> ResetAll;
+        /// <summary>Rechtsklick auf eine Zeile (Zeile, Bildschirmpunkt).</summary>
+        public Action<SRow, Point> RowMenu { set => _view.RowMenu = value; }
+        /// <summary>Filter „Nur Geändertes“ gerade an?</summary>
+        public bool ChangedOnly { get; private set; }
+
+        public void SetChangedOnly(bool v)
+        {
+            if (IsChanged == null) v = false;
+            if (v == ChangedOnly) { _nav.Invalidate(); return; }
+            ChangedOnly = v;
+            if (v && _custom != null) _custom = null;   // die Uebersicht ist schon „nur Geändertes“
+            ShowCurrent();
+        }
+
+        /// <summary>Wie viele Einstellungen dieser Seite anders sind als beim ersten Start.</summary>
+        public int ChangedCount(SPage p)
+        {
+            if (IsChanged == null) return 0;
+            int n = 0;
+            foreach (var r in p.Rows)
+                try { if ((r is SToggle || r is SChoice || r is SSlider) && r.IsVisible && IsChanged(r)) n++; } catch { }
+            return n;
+        }
+
+        /// <summary>Nur die geaenderten Zeilen (als Kopien, mit Standardwert in der Erklaerung).</summary>
+        private List<SRow> ChangedRows(List<SRow> rows)
+        {
+            var outp = new List<SRow>();
+            var all = new List<SRow>();
+            var srcs = new List<SRow>();
+            var head = rows.Count > 0 ? rows[0] as SHeader : null;
+            outp.Add(new SHeader
+            {
+                Label = head?.Label ?? "Geändert", PageTitle = head?.PageTitle,
+                HintFunc = () =>
+                {
+                    int n = all.Count(x => x.IsVisible);
+                    return n == 0 ? "Hier ist alles wie beim ersten Start." : (n == 1 ? "1 Einstellung ist" : n + " Einstellungen sind") + " anders als beim ersten Start – dabei steht, was Standard ist. Rechtsklick auf eine Einstellung stellt sie zurück.";
+                }
+            });
+            var reset = new SButton
+            {
+                Label = "Alles hier auf Standard", Text = "Zurückstellen …", Danger = true,
+                HintFunc = () => "Stellt alle unten gezeigten Einstellungen wie beim ersten Start ein. Vorher wird gesichert (OPTIONEN → Sichern).",
+                Visible = () => ResetAll != null && all.Any(x => x.IsVisible)
+            };
+            reset.Click = r => ResetAll?.Invoke(srcs.Where(s => { try { return s.IsVisible && IsChanged(s); } catch { return false; } }).ToList());
+            outp.Add(reset);
+            List<SRow> sec = null;
+            foreach (var r in rows)
+            {
+                if (r is SHeader) continue;
+                if (r is SSection s)
+                {
+                    var mine = new List<SRow>();
+                    sec = mine;
+                    outp.Add(new SSection { Label = s.Label, PageTitle = s.PageTitle, Visible = () => mine.Any(x => x.IsVisible) });
+                    continue;
+                }
+                SRow w;
+                if (r is SToggle t) w = new SToggle { Get = t.Get, Set = t.Set };
+                else if (r is SChoice c) w = new SChoice { Options = c.Options, OptionsFunc = c.OptionsFunc, Get = c.Get, Set = c.Set, Below = c.Below };
+                else if (r is SSlider sl) w = new SSlider { Min = sl.Min, Max = sl.Max, Step = sl.Step, Get = sl.Get, Set = sl.Set, Format = sl.Format };
+                else continue;
+                var src = r.Source ?? r;
+                var orig = r;
+                w.Source = src;
+                w.Label = r.Label;
+                w.PageTitle = r.PageTitle;
+                w.Enabled = r.Enabled;
+                w.Visible = () => { try { return orig.IsVisible && IsChanged != null && IsChanged(src); } catch { return false; } };
+                w.HintFunc = () => { string d = null; try { d = DefaultText?.Invoke(src); } catch { } return (d != null ? "Standard: " + d + " · " : "") + orig.Hint; };
+                outp.Add(w); all.Add(w); srcs.Add(src); sec?.Add(w);
+            }
+            outp.Add(new SInfo { Label = "Nichts geändert", HintFunc = () => "Alles steht wie beim ersten Start. Links unten „Nur Geändertes“ ausschalten, um alles zu sehen.", Visible = () => !all.Any(x => x.IsVisible) });
+            return outp;
+        }
         /// <summary>4.1: eigene Ansicht statt einer Seite (z. B. "Was ist eingeschaltet") – null = keine.</summary>
         private List<SRow> _custom;
         public bool ShowingCustom => _custom != null;
@@ -198,8 +285,9 @@ namespace Mischpult.UI
         private void ShowCurrent()
         {
             string q = _search.Text.Trim();
-            if (q.Length == 0) _view.SetRows(_custom ?? _pages[_selected].Rows);
-            else _view.SetRows(SearchRows(q));
+            var rows = q.Length == 0 ? (_custom ?? _pages[_selected].Rows) : SearchRows(q);
+            if (ChangedOnly && IsChanged != null && (_custom == null || q.Length > 0)) rows = ChangedRows(rows);   // 5.11
+            _view.SetRows(rows);
             _nav.Invalidate();
             _stateKey = null;
         }
@@ -303,7 +391,9 @@ namespace Mischpult.UI
 
         private RectangleF SearchRect => new RectangleF(Theme.F(14), Theme.F(16), Width - Theme.F(28), Theme.F(32));
         private float ItemTop => Theme.F(64);
-        private RectangleF SimpleRect => new RectangleF(Theme.F(10), Height - Theme.F(128), Width - Theme.F(20), Theme.F(36));
+        private RectangleF SimpleRect => new RectangleF(Theme.F(10), Height - Theme.F(_win.IsChanged != null ? 130 : 128), Width - Theme.F(20), Theme.F(36));
+        /// <summary>5.11: Schalter „Nur Geändertes“ (unter „Nur das Wichtigste“).</summary>
+        private RectangleF ChangedRect => new RectangleF(Theme.F(10), Height - Theme.F(_win.SimpleGet != null ? 93 : 130), Width - Theme.F(20), Theme.F(36));
         private float ItemH => Theme.F(38);
         private RectangleF ItemRect(int i) => new RectangleF(Theme.F(10), ItemTop + i * ItemH, Width - Theme.F(20), ItemH - Theme.F(4));
 
@@ -340,8 +430,20 @@ namespace Mischpult.UI
                 if (sel || hov) Theme.FillRound(g, sel ? SettingsView.NavSel : SettingsView.NavHover, r, Theme.F(6));
                 if (sel) Theme.FillRound(g, Theme.Accent, new RectangleF(r.X, r.Y + Theme.F(9), Theme.F(3), r.Height - Theme.F(18)), Theme.F(1.5f));
                 DrawGlyph(g, p.Glyph, new RectangleF(r.X + Theme.F(10), r.Y, Theme.F(22), r.Height), sel ? Theme.AccentText : Theme.TextDim, '•');
-                using (var b = Theme.Solid580(sel ? Theme.Text : Theme.TextDim))
-                    Theme.Str(g, p.Title, sel ? Theme.UiSemi(12.5f) : Theme.Ui(12.5f), b, new RectangleF(r.X + Theme.F(40), r.Y, r.Width - Theme.F(44), r.Height), Theme.Left);
+                int cnt = _win.ChangedOnly ? _win.ChangedCount(p) : 0;   // 5.11: wie viel auf der Seite geaendert ist
+                float bw = 0;
+                if (cnt > 0)
+                {
+                    string ct = cnt.ToString();
+                    var cf = Theme.UiSemi(10f);
+                    bw = Math.Max(Theme.F(20), Theme.TextWidth(g, ct, cf) + Theme.F(10));
+                    var br = new RectangleF(r.Right - bw - Theme.F(8), r.Y + (r.Height - Theme.F(18)) / 2f, bw, Theme.F(18));
+                    Theme.FillRound(g, Theme.Mix(Theme.Accent, SettingsView.NavBg, 0.55f), br, Theme.F(9));
+                    using (var b = Theme.Solid580(Theme.Text)) Theme.Str(g, ct, cf, b, br, Theme.Center);
+                    bw += Theme.F(10);
+                }
+                using (var b = Theme.Solid580(sel ? Theme.Text : (_win.ChangedOnly && cnt == 0 ? Theme.TextFaint : Theme.TextDim)))
+                    Theme.Str(g, p.Title, sel ? Theme.UiSemi(12.5f) : Theme.Ui(12.5f), b, new RectangleF(r.X + Theme.F(40), r.Y, r.Width - Theme.F(44) - bw, r.Height), Theme.Left);
             }
 
             // 4.0: einfache Einstellungen
@@ -354,10 +456,23 @@ namespace Mischpult.UI
                 using (var b = Theme.Solid580(on ? Theme.Text : Theme.TextDim))
                     Theme.Str(g, "Nur das Wichtigste", Theme.Ui(12f), b, new RectangleF(sr2.X + Theme.F(54), sr2.Y, sr2.Width - Theme.F(56), sr2.Height), Theme.Left);
             }
+            // 5.11: Nur Geändertes
+            if (_win.IsChanged != null)
+            {
+                var cr = ChangedRect;
+                bool on = _win.ChangedOnly;
+                if (_hover == -3) Theme.FillRound(g, SettingsView.NavHover, cr, Theme.F(6));
+                SettingsView.DrawToggle(g, new RectangleF(cr.X + Theme.F(8), cr.Y + (cr.Height - Theme.F(20)) / 2f, Theme.F(38), Theme.F(20)), on, true, _hover == -3);
+                using (var b = Theme.Solid580(on ? Theme.Text : Theme.TextDim))
+                    Theme.Str(g, "Nur Geändertes", Theme.Ui(12f), b, new RectangleF(cr.X + Theme.F(54), cr.Y, cr.Width - Theme.F(56), cr.Height), Theme.Left);
+            }
             // unten: Hinweise
             float by = Height - Theme.F(84);
             using (var b = Theme.Solid580(Theme.TextFaint))
             {
+                if (_win.IsChanged != null && _win.SimpleGet != null)
+                    Theme.Str(g, "Änderungen gelten sofort.", Theme.Ui(10.5f), b, new RectangleF(Theme.F(18), Height - Theme.F(52), Width - Theme.F(30), Theme.F(18)), Theme.Left);
+                else
                 Theme.Str(g, "Änderungen gelten sofort.\nRechtsklick auf OPTIONEN öffnet das Schnellmenü.", Theme.Ui(10.5f), b,
                     new RectangleF(Theme.F(18), by, Width - Theme.F(30), Theme.F(48)), Theme.Wrap);
                 Theme.Str(g, "Mischpult " + Program.Version + " · made by " + Program.Author, Theme.Ui(10.5f), b, new RectangleF(Theme.F(18), Height - Theme.F(30), Width - Theme.F(30), Theme.F(16)), Theme.Left);
@@ -394,6 +509,7 @@ namespace Mischpult.UI
             int h = -1;
             for (int i = 0; i < _win.Pages.Count; i++) if (ItemRect(i).Contains(e.Location)) h = i;
             if (h < 0 && _win.SimpleGet != null && SimpleRect.Contains(e.Location)) h = -2;
+            if (h < 0 && _win.IsChanged != null && ChangedRect.Contains(e.Location)) h = -3;   // 5.11
             if (h != _hover) { _hover = h; Cursor = h != -1 ? Cursors.Hand : Cursors.Default; Invalidate(); }
         }
 
@@ -405,6 +521,7 @@ namespace Mischpult.UI
             if (e.Button != MouseButtons.Left) return;
             for (int i = 0; i < _win.Pages.Count; i++) if (ItemRect(i).Contains(e.Location)) { _win.SelectPage(i); return; }
             if (_win.SimpleGet != null && SimpleRect.Contains(e.Location)) { _win.SimpleSet?.Invoke(!_win.SimpleGet()); Invalidate(); return; }
+            if (_win.IsChanged != null && ChangedRect.Contains(e.Location)) { _win.SetChangedOnly(!_win.ChangedOnly); Invalidate(); return; }   // 5.11
             if (SearchRect.Contains(e.Location)) _win.SearchBox.Focus();
         }
     }
@@ -431,6 +548,8 @@ namespace Mischpult.UI
         private bool _dragThumb; private float _dragY0, _dragScroll0;
         private readonly ToolTip _tip = PultTip.Make(new ToolTip { InitialDelay = 500, AutoPopDelay = 5000 });
         private string _tipText;
+        /// <summary>5.11: Rechtsklick auf eine Zeile (z. B. „Auf Standard zurück“).</summary>
+        internal Action<SRow, Point> RowMenu;
 
         public SettingsView()
         {
@@ -855,6 +974,11 @@ namespace Mischpult.UI
         {
             base.OnMouseDown(e);
             Focus();
+            if (e.Button == MouseButtons.Right && RowMenu != null)   // 5.11
+            {
+                if (Hit(e.Location, out var rr, out _) && !(rr is SHeader) && !(rr is SSection)) { var sp = PointToScreen(e.Location); BeginInvoke(new Action(() => RowMenu?.Invoke(rr, sp))); }
+                return;
+            }
             if (e.Button != MouseButtons.Left) return;
             var t = ThumbRect;
             if (!t.IsEmpty && RectangleF.Inflate(t, Theme.F(4), 0).Contains(e.Location)) { _dragThumb = true; _dragY0 = e.Y; _dragScroll0 = _scroll; Capture = true; return; }
