@@ -326,6 +326,7 @@ namespace Mischpult.UI
         /// <summary>Gravierte Trennlinie (dunkel + hell darunter).</summary>
         public static void Engrave(Graphics g, float x1, float x2, float y)
         {
+            if (ProDesk) { DeskEngrave(g, x1, x2, y); return; }   // 5.14
             if (Style != StyleStudio && Style != StyleClassic) { StyledEngrave(g, x1, x2, y); return; }
             using (var dark = Theme.Pen580(Color.FromArgb(150, 0, 0, 0), F(1)))
             using (var light = Theme.Pen580(Color.FromArgb(22, 255, 255, 255), F(1)))
@@ -447,6 +448,7 @@ namespace Mischpult.UI
         public static void DrawDisplayButton(Graphics g, RectangleF r, string text, bool hover, Color textColor, bool chevron = true, string icon = null)
         {
             float rad = Style == StyleModern || Style == StyleLight ? F(4.5f) : F(3);
+            if (ProDesk) { rad = F(2.5f); if (!OnGlass(r)) DeskInset(g, r, rad); textColor = OnDisp(textColor); }   // 5.14
             FillRound(g, hover ? DispHover : DispBg, r, rad);
             Color edge = hover ? DispEdgeHover : DispEdge;
             if (Style == StyleNeon && hover) edge = Alpha(Accent, 200);
@@ -459,7 +461,7 @@ namespace Mischpult.UI
             if (chevron)
             {
                 float cx = r.Right - F(8), cy = r.Y + r.Height / 2 + F(1);
-                using (var b = Theme.Solid580(hover ? Text : TextDim))
+                using (var b = Theme.Solid580(ProDesk ? C(0xaeb4bb) : hover ? Text : TextDim))
                     g.FillPolygon(b, new[] { new PointF(cx - F(3), cy - F(2)), new PointF(cx + F(3), cy - F(2)), new PointF(cx, cy + F(1.5f)) });
             }
             if (icon != null)

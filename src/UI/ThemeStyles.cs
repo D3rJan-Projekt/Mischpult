@@ -277,6 +277,7 @@ namespace Mischpult.UI
         /// <summary>Farbige Kante oben am Zug. striped = Gruppe (schraeg gestreift).</summary>
         public static void DrawColorEdge(Graphics g, RectangleF panel, Color col, bool striped = false)
         {
+            if (ProDesk) { DeskDisplay(g, panel, col); return; }   // 5.14
             float rad = PanelRad;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -329,11 +330,12 @@ namespace Mischpult.UI
         }
 
         /// <summary>Schriftfarbe auf dem Namensschild.</summary>
-        public static Color PlateText(Color bg) => ProLook ? Text : DymoPlates ? Color.FromArgb(0xf6, 0xf6, 0xf2) : TapePlates ? TapeInk : DigitalPlates ? DigitalInk(bg) : BigConsole ? ConsoleInk : Style == StyleNeon ? Lighten(bg, 0.5f) : TextOn(bg);
+        public static Color PlateText(Color bg) => ProDesk ? LcdText : ProLook ? Text : DymoPlates ? Color.FromArgb(0xf6, 0xf6, 0xf2) : TapePlates ? TapeInk : DigitalPlates ? DigitalInk(bg) : BigConsole ? ConsoleInk : Style == StyleNeon ? Lighten(bg, 0.5f) : TextOn(bg);
 
         /// <summary>Vertieftes Feld (Apps, Geraete-Info, Gruppe ...).</summary>
         public static void DrawWell(Graphics g, RectangleF r, bool hover)
         {
+            if (ProDesk) { DeskWell(g, r, hover); return; }   // 5.14
             float rad = Style == StyleModern || Style == StyleLight ? F(6) : F(4);
             FillRound(g, hover ? WellHover : Well, r, rad);
             StrokeRound(g, Style == StyleNeon && hover ? Alpha(Accent, 160) : WellEdge, F(1), r, rad);
@@ -342,6 +344,7 @@ namespace Mischpult.UI
         /// <summary>Faderschlitz.</summary>
         public static void DrawSlot(Graphics g, RectangleF r)
         {
+            if (ProDesk) { DeskSlot(g, r); return; }   // 5.14
             switch (Style)
             {
                 case StyleModern:
@@ -704,6 +707,7 @@ namespace Mischpult.UI
         /// <summary>Knopf in der Kopfleiste (ohne Text).</summary>
         public static void DrawBarButton(Graphics g, RectangleF r, bool hover)
         {
+            if (ProDesk) { DeskKeyBody(g, r, hover, Color.Empty, false); return; }   // 5.14
             float rad = Style == StyleModern || Style == StyleLight ? F(6) : F(5);
             switch (Style)
             {

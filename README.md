@@ -25,6 +25,13 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.14 – Profi-Look wie ein echtes Pult
+
+- **Profi-Look „Pult“**: Der Profi-Look sieht jetzt aus wie echte Hardware – pulverbeschichtetes Metall mit feinen Rillen zwischen den Zügen, oben in jedem Zug ein eingelassenes Display mit Namen und Apps, Tasten mit Leuchtbalken (MUTE und SOLO leuchten ganz), Drehregler mit Lichtkranz, hohe silberne Fader-Kappen (am MASTER rot), eine durchgehende Pegelbrücke hinter schwarzem Glas und verschraubte Blindplatten, wo kein Zug steckt. Das Farbschema macht das Metall dunkel, blau oder graphitgrau; helle Designs werden ein hellgraues Pult. Schalter (Standard aus): OPTIONEN → Aussehen → „Profi-Look“ oder Rechtsklick auf OPTIONEN.
+- **Art: Pult oder Flach**: Direkt darunter wählst du zwischen der neuen Hardware-Optik und der flachen Optik aus 5.13. Hattest du den Profi-Look schon an, ist jetzt „Pult“ eingestellt.
+
+![Profi-Look „Pult“](bilder/profi-pult.png)
+
 ## Neu in 5.13 – Profi-Look
 
 - **Profi-Look** (Standard aus): ruhig wie an einem großen Studiopult – flache, neutrale Flächen, klare Schrift, schmale Faderkappen, die keine Zahlen mehr verdecken. Die Kanalfarbe steht nur noch als Kante, Nummer und Strich auf dem Fader; hell leuchtet nur, was wichtig ist (MUTE, SOLO, PEAK). Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. Legt sich über jedes Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher. Schalter: OPTIONEN → Aussehen → „Profi-Look“ oder Rechtsklick auf OPTIONEN.
@@ -469,6 +476,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.14** | Profi-Look wie ein echtes Pult: Metall, Displays, Leuchtbalken, hohe Fader-Kappen |
 | **5.13** | Profi-Look: ruhige, flache Optik für jedes Design |
 | **5.12.1** | Korrekturen: ZG01 im Ducking kommt genau zurück, Bass-Boost-Hinweis |
 | **5.12** | Bass-Boost: Taste BASS am MASTER (+4 bis +12 dB, Kanäle wählbar) |

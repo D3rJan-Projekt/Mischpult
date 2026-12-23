@@ -99,6 +99,8 @@ namespace Mischpult.UI
                 }
             }
             if (demo && DemoOn("PROLOOK")) settings.ProLookOn = true;
+            if (demo && DemoOn("PROFLAT")) settings.ProFlatOn = true;
+            Theme.ProFlat = settings.ProFlatOn;   // 5.14
             Theme.ProLook = settings.ProLookOn;   // 5.13
             Theme.ApplyScheme(settings.ColorScheme, settings.AccentColor, settings.UiStyle);
             StripBase.SignalLeds = !settings.SignalLedOff;
@@ -174,7 +176,7 @@ namespace Mischpult.UI
             _top.DuckOn = _settings.DuckOn;
             _top.NightOn = _settings.NightMode;
 
-            _channelHost = new StripHost { Dock = DockStyle.Fill, Title = "KANÄLE", WidthOf = WidthOf };
+            _channelHost = new StripHost { Dock = DockStyle.Fill, DeskBlanksOn = true, Title = "KANÄLE", WidthOf = WidthOf };
             _channelHost.KindOf = c => c is ChannelStrip || c is MicStrip ? "ch" : c is GroupStrip ? "grp" : null;
             _channelHost.Numbered = true;
             _channelHost.Reordered = OnChannelsReordered;

@@ -247,7 +247,7 @@ namespace Mischpult.UI
         }
 
         private int Pad => Theme.Px(8);
-        private int Gap => Theme.Px(6);
+        private int Gap => Theme.Px(Theme.ProDesk ? 2 : 6);   // 5.14: am Pult nur eine Rille
 
         // ---- 3.4.6: Deko und Kabel (vom Pult gezeichnet), Platz unter den Zuegen
         public Action<StripHost, Graphics> PaintExtra;
@@ -454,6 +454,7 @@ namespace Mischpult.UI
             Theme.Setup(g);
             Theme.FillBody(g, ClientRectangle, Theme.FormOrigin(this), MixerForm.BodyColor);   // Pult-Grund (auch eigenes Bild)
             if (Theme.LiveBg > 0 && !StripBase.Calm) Theme.DrawLiveBg(g, ClientRectangle, Theme.FormOrigin(this));   // 3.3: bewegter Hintergrund
+            if (Theme.ProDesk) PaintDesk5140(g);
             if (!string.IsNullOrEmpty(Title))
             {
                 var font = Theme.UiSemi(9.5f);
@@ -485,6 +486,24 @@ namespace Mischpult.UI
                 Theme.FillRound(g, Theme.ScrollTrack, track, t.Height / 2f);
                 Theme.FillRound(g, _hoverThumb || _dragThumb ? Theme.ScrollThumbHover : Theme.ScrollThumb, t, t.Height / 2f);
             }
+        }
+
+        /// <summary>5.14: Rillen zwischen den Zuegen, Blindplatten im leeren Bereich.</summary>
+        public bool DeskBlanksOn;
+        private void PaintDesk5140(Graphics g)
+        {
+            int right = 0, top = int.MaxValue, bottom = 0;
+            using (var b = Theme.Solid580(Theme.DeskGroove))
+                foreach (Control c in Controls)
+                {
+                    if (!c.Visible || c.Width <= 0) continue;
+                    g.FillRectangle(b, c.Right, c.Top, Gap, c.Height);
+                    right = Math.Max(right, c.Right + Gap); top = Math.Min(top, c.Top); bottom = Math.Max(bottom, c.Bottom);
+                }
+            if (top == int.MaxValue) return;
+            using (var b = Theme.Solid580(Theme.DeskGroove)) g.FillRectangle(b, 0, top - Theme.Px(2), DeskBlanksOn ? ClientSize.Width : right, Theme.Px(2));
+            if (DeskBlanksOn && right < ClientSize.Width - Theme.Px(6))
+                Theme.DeskBlanks(g, new RectangleF(right, top, ClientSize.Width - right, bottom - top), Theme.Px(110), 0);
         }
 
         /// <summary>3.4.6: Zug, dessen rechte Kante bzw. Luecke gerade unter der Maus liegt (zum Breiter-Ziehen).</summary>
@@ -609,6 +628,18 @@ namespace Mischpult.UI
             var g = e.Graphics;
             Theme.Setup(g);
             Theme.FillBody(g, ClientRectangle, Theme.FormOrigin(this), MixerForm.BodyColor);
+            if (Theme.ProDesk)   // 5.14: Blindplatte mit Taste
+            {
+                Theme.DeskBlank(g, new RectangleF(0, 0, Width + Theme.F(2), Height));
+                var kr = new RectangleF((float)Math.Round(Width / 2f - Theme.F(13)), (float)Math.Round(Theme.F(30)), (float)Math.Round(Theme.F(26)), (float)Math.Round(Theme.F(22)));
+                Theme.DrawKey(g, kr, "+", false, Theme.LedGreen, _hover);
+                var st0 = g.Save();
+                g.TranslateTransform(Width / 2f, Theme.F(66));
+                g.RotateTransform(90);
+                Theme.DrawSpaced(g, "KANAL HINZUFÜGEN", Theme.UiSemi(9.5f), _hover ? Theme.Text : Theme.TextFaint, 0, -Theme.F(7), Theme.F(2.5f));
+                g.Restore(st0);
+                return;
+            }
             // auf ganze Pixel, damit Striche und Ecken sauber sitzen
             float x0 = (float)Math.Round(Theme.F(2)), y0 = (float)Math.Round(Theme.F(2));
             var r = new RectangleF(x0, y0, (float)Math.Round(Width - Theme.F(2)) - x0, (float)Math.Round(Height - Theme.F(4)) - y0);

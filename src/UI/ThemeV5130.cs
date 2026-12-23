@@ -15,6 +15,7 @@ namespace Mischpult.UI
 
         private static void ProColors(int scheme)
         {
+            if (ProDesk) { DeskColors(scheme); return; }   // 5.14
             LcdText = Text; ValueText = Text; LcdBg = Well;
             if (IsLight) { LcdBg = C(0x22262b); LcdText = C(0xf1f3f5); return; }
             Color body, panel, line;
@@ -50,7 +51,7 @@ namespace Mischpult.UI
         }
 
         /// <summary>Unbeleuchtetes Pegel-Segment: im Profi-Look neutral, sonst leicht in der Farbe des Segments.</summary>
-        public static Color Unlit(Color ground, Color seg, float t) => ProLook ? (IsLight ? Mix(ground, seg, t * 0.4f) : SegOff) : Mix(ground, seg, t);
+        public static Color Unlit(Color ground, Color seg, float t) => ProLook ? (IsLight && !ProDesk ? Mix(ground, seg, t * 0.4f) : SegOff) : Mix(ground, seg, t);
         /// <summary>„Was eigentlich laeuft“ hinter dem Pegel: im Profi-Look dezenter.</summary>
         public static Color GhostSeg(Color seg) => ProLook ? Mix(SegOff, MeterGhost, 0.5f) : Mix(MeterGhost, seg, 0.14f);
 
@@ -59,12 +60,14 @@ namespace Mischpult.UI
 
         private static void ProPanel(Graphics g, RectangleF r, float rad)
         {
+            if (ProDesk) { DeskPanel(g, r, rad); return; }
             FillVertical(g, r, PanelTop, PanelBottom, rad);
             StrokeRound(g, PanelEdge, 1f, RectangleF.Inflate(r, -0.5f, -0.5f), rad);
         }
 
         private static void ProKey(Graphics g, RectangleF r, string text, bool on, Color lit, bool hover, bool half)
         {
+            if (ProDesk) { DeskKey(g, r, text, on, lit, hover, half); return; }
             float rad = F(3f);
             lit = ProTone(lit);
             Color fill, edge, fg;
@@ -78,11 +81,13 @@ namespace Mischpult.UI
 
         private static void ProPlate(Graphics g, RectangleF r, Color bg)
         {
+            if (ProDesk) { DeskPlateName(g, r, bg); return; }
             FillRound(g, Mix(KeyBottom, ProTone(bg), IsLight ? 0.22f : 0.15f), r, F(3));
         }
 
         private static void ProKnob(Graphics g, PointF c, float radius, float value, Color led, bool bipolar, bool hover, float ringOffset)
         {
+            if (ProDesk) { DeskKnob(g, c, radius, value, led, bipolar, hover, ringOffset); return; }
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float rr = radius + F(Math.Max(2.6f, ringOffset * 0.62f)), pos = Math.Max(0f, Math.Min(1f, bipolar ? (value + 1f) / 2f : value));
@@ -103,6 +108,7 @@ namespace Mischpult.UI
 
         private static void ProCap(Graphics g, RectangleF r, bool master, bool hover, Color accent)
         {
+            if (ProDesk) { DeskCap(g, r, master, hover); return; }
             float rad = F(3);
             FillRound(g, Color.FromArgb(90, 0, 0, 0), new RectangleF(r.X, r.Y + F(2), r.Width, r.Height), rad);
             Color a = C(0xd9dce0), b = C(0xaeb3ba);
@@ -115,12 +121,14 @@ namespace Mischpult.UI
         /// <summary>Ein Strich ueber die Mitte der Kappe – zeigt den Wert und die Kanalfarbe.</summary>
         private static void ProCapLine(Graphics g, RectangleF r, Color c)
         {
+            if (ProDesk) return;   // am Pult ist der Strich weiss
             float h = Math.Max(2f, (float)Math.Round(F(3f)));
             using (var b = Solid580(Darken(ProTone(c), 0.12f))) g.FillRectangle(b, r.X + 1f, (float)Math.Round(r.Y + r.Height / 2f - h / 2f), r.Width - 2f, h);
         }
 
         private static void ProLcd(Graphics g, RectangleF r, string text, Color c)
         {
+            if (ProDesk) { DeskLcd(g, r, text, c); return; }
             FillRound(g, LcdBg, r, F(3));
             using (var b = Solid580(c)) Str(g, text, UiSemi(12f), b, r, Center);
         }
@@ -128,6 +136,7 @@ namespace Mischpult.UI
         /// <summary>SIG: kleiner Punkt und leise Schrift. PEAK: aus = kaum zu sehen, an = rotes Feld.</summary>
         private static void ProLens(Graphics g, RectangleF r, string text, Color c, bool on, float px)
         {
+            if (ProDesk) { DeskLens(g, r, text, c, on, px); return; }
             bool alarm = text != "SIG";
             float rad = F(3);
             if (alarm)
@@ -145,7 +154,11 @@ namespace Mischpult.UI
             using (var b = Solid580(on ? (IsLight ? C(0xd0d5da) : TextDim) : IsLight ? C(0x7c848e) : TextFaint)) Str(g, text, UiSemi(px), b, new RectangleF(x + dot * 2 + gap, r.Y, tw + F(6), r.Height), Left);
         }
 
-        private static void ProLed(Graphics g, float cx, float cy, float r, Color c, bool on) => FillEllipse(g, on ? ProTone(c) : RingOff, cx, cy, r * 0.8f);
+        private static void ProLed(Graphics g, float cx, float cy, float r, Color c, bool on)
+        {
+            if (ProDesk) { DeskLed(g, cx, cy, r * 0.8f, c, on); return; }
+            FillEllipse(g, on ? ProTone(c) : RingOff, cx, cy, r * 0.8f);
+        }
 
         /// <summary>Farben einer Taste in der Studio-Leiste: aus, getoent (aktiv) oder voll (STUMM, AUFNAHME).</summary>
         public static void ProSideKey(Color lit, bool loud, bool hover, out Color fill, out Color edge, out Color fg)

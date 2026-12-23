@@ -150,7 +150,7 @@ namespace Mischpult.UI
             {
                 using (var sh = Theme.Solid580(Color.FromArgb(200, 0, 0, 0)))
                     Theme.Str(g, t, font, sh, new RectangleF(tr.X + 1, tr.Y + 1, tr.Width, tr.Height), sf);
-                using (var b = Theme.Solid580(cover != null ? Color.White : Theme.TextDim))
+                using (var b = Theme.Solid580(cover != null ? Color.White : Theme.OnDisp(Theme.TextDim)))
                     Theme.Str(g, t, font, b, tr, sf);
             }
         }

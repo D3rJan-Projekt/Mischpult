@@ -579,6 +579,7 @@ namespace Mischpult.UI
             if (bg == null)
             {
                 using (var b = Theme.Solid580(body)) g.FillRectangle(b, area);
+                if (ProDesk) DeskGrain(g, area, origin);   // 5.14
                 return;
             }
             var src = new RectangleF(area.X + origin.X, area.Y + origin.Y, area.Width, area.Height);

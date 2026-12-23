@@ -71,9 +71,9 @@ namespace Mischpult.UI
             bool hover = HoverZone == "kind";
             Theme.DrawWell(g, kr, hover);
             string kind = NoiseGen.KindNames[Math.Max(0, Math.Min(NoiseGen.KindNames.Length - 1, Mixer.NoiseKind))];
-            using (var b = Theme.Solid580(Theme.Text))
+            using (var b = Theme.Solid580(Theme.OnDisp(Theme.Text)))
                 Theme.Str(g, kind, Theme.Fit(g, kind, kr.Width - Theme.F(8), 12f, 8.5f), b, new RectangleF(kr.X + Theme.F(3), kr.Y + Theme.F(4), kr.Width - Theme.F(6), Theme.F(18)), Theme.Center);
-            using (var b = Theme.Solid580(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.OnDisp(Theme.TextDim)))
                 Theme.Str(g, Mixer.NoisePlaying ? "läuft" : "aus", Theme.Ui(9f), b, new RectangleF(kr.X + Theme.F(3), kr.Y + Theme.F(23), kr.Width - Theme.F(6), Theme.F(16)), Theme.Center);
             Theme.DrawDisplayButton(g, _kindBtn, "GERÄUSCH ▾", hover, Theme.Text, false);
 

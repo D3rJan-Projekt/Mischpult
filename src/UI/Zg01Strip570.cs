@@ -70,9 +70,9 @@ namespace Mischpult.UI
             // Effekt (Klick: Auswahl aus der Bibliothek von ZGDeck)
             var ir = _infoRect;
             Theme.DrawWell(g, ir, HoverZone == "fxpick");
-            Theme.Label(g, "EFFEKT", new RectangleF(ir.X, ir.Y + Theme.F(3), ir.Width, Theme.F(13)), Theme.Center, Theme.TextFaint, 8f);
+            Theme.Label(g, "EFFEKT", new RectangleF(ir.X, ir.Y + Theme.F(3), ir.Width, Theme.F(13)), Theme.Center, Theme.OnDisp(Theme.TextFaint), 8f);
             string fx = !_zg.Connected ? "ZGDeck aus" : !_zg.Device ? "ZG01 fehlt" : !string.IsNullOrEmpty(_zg.Fx) ? _zg.Fx : AnyFx ? "eigene Einstellung" : "keiner";
-            Color fc = !live ? Theme.WarnText : !string.IsNullOrEmpty(_zg.Fx) ? Theme.Text : Theme.TextDim;
+            Color fc = !live ? Theme.WarnText : !string.IsNullOrEmpty(_zg.Fx) ? Theme.OnDisp(Theme.Text) : Theme.OnDisp(Theme.TextDim);
             using (var b = Theme.Solid580(fc))
             using (var sf = new StringFormat(Theme.Center) { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 Theme.Str(g, fx + " ▾", Theme.Fit(g, fx + " ▾", ir.Width - Theme.F(8), 11f, 7.5f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(18), ir.Width - Theme.F(6), Theme.F(22)), sf);

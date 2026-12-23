@@ -46,6 +46,7 @@ namespace Mischpult.UI
             bool first = true;
             Color txt = DesignColors ? (Theme.IsLight ? Color.FromArgb(0xe8, 0xeb, 0xef) : Theme.Text) : Color.FromArgb(0xe6, 0xec, 0xf5);
             Color faint = DesignColors ? (Theme.IsLight ? Color.FromArgb(0x8b, 0x94, 0xa0) : Theme.TextFaint) : Color.FromArgb(0x5e, 0x6b, 0x80);
+            Color head = DesignColors && Theme.IsLight ? Color.FromArgb(0xa6, 0xac, 0xb4) : Lbl;   // 5.14: Liste ist auch am hellen Pult dunkel
             foreach (var e in entries)
             {
                 float h = e.Kind == 2 ? HeadH : RowH;
@@ -58,11 +59,11 @@ namespace Mischpult.UI
                     bool fh = e.Id != null && _hover == e.Id;
                     if (e.Id != null)
                     {
-                        Fold(g, new RectangleF(rr.X + Theme.F(2), rr.Y, Theme.F(8), rr.Height), e.On, fh ? txt : Lbl);
+                        Fold(g, new RectangleF(rr.X + Theme.F(2), rr.Y, Theme.F(8), rr.Height), e.On, fh ? txt : head);
                         var hr = RectangleF.Intersect(new RectangleF(rr.X, rr.Y, rr.Width - (first ? Theme.F(20) : 0f), rr.Height), clip);
                         if (hr.Height > 2) _hits.Add(new KeyValuePair<RectangleF, string>(hr, e.Id));
                     }
-                    Theme.DrawSpaced(g, e.Text ?? "", Theme.UiSemi(6.5f), fh ? txt : Lbl, rr.X + Theme.F(e.Id != null ? 12 : 3), rr.Y + Theme.F(3), Theme.F(1.1f));
+                    Theme.DrawSpaced(g, e.Text ?? "", Theme.UiSemi(6.5f), fh ? txt : head, rr.X + Theme.F(e.Id != null ? 12 : 3), rr.Y + Theme.F(3), Theme.F(1.1f));
                     first = false;
                     continue;
                 }

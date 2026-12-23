@@ -385,10 +385,10 @@ namespace Mischpult.UI
                 sub = DeviceSubText(sub);   // 3.5: Format des Geraets
                 float isp = DeviceIconSpace;   // 3.5: Geraete-Bild
                 DrawDeviceIcon350(g, ir);
-                using (var b = Theme.Solid580(Theme.Text))
+                using (var b = Theme.Solid580(Theme.OnDisp(Theme.Text)))
                     Theme.Str(g, dev.Name, Theme.Fit(g, dev.Name, ir.Width - Theme.F(8) - isp, 11.5f, 8.5f), b,
                         new RectangleF(ir.X + Theme.F(3) + isp, ir.Y + Theme.F(4), ir.Width - Theme.F(6) - isp, Theme.F(18)), Theme.Center);
-                using (var b = Theme.Solid580(Theme.TextDim))
+                using (var b = Theme.Solid580(Theme.OnDisp(Theme.TextDim)))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
             }
@@ -411,7 +411,7 @@ namespace Mischpult.UI
             if (ShowsMeasure) Theme.FillRound(g, Theme.LcdBg, MeasureRect, Theme.F(3));   // 3.4.6: Messwerte statt Apps (live darueber)
             else if (_apps.Count == 0)
             {
-                using (var b = Theme.Solid580(Theme.TextFaint))
+                using (var b = Theme.Solid580(Theme.OnDisp(Theme.TextFaint)))
                     Theme.Str(g, "Stille", Theme.Ui(9.5f), b, r, Theme.Center);
             }
             else
@@ -434,7 +434,7 @@ namespace Mischpult.UI
                     int i = max - 1;
                     var rr = new RectangleF(x0 + (i % cols) * (size + gap), y0 + (i / cols) * (size + gap), size, size);
                     Theme.FillRound(g, Theme.Chip, rr, Theme.F(4));
-                    Theme.Label(g, "+" + (_apps.Count - shown), rr, Theme.Center, Theme.Text, 9f);
+                    Theme.Label(g, "+" + (_apps.Count - shown), rr, Theme.Center, Theme.OnDisp(Theme.Text), 9f);
                 }
             }
 

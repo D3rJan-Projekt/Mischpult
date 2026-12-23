@@ -23,7 +23,7 @@ namespace Mischpult.UI
         {
             if (!DevIconOn || _dev == null) return;
             var r = new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), Theme.F(16), Theme.F(16));
-            Theme.DrawDeviceIcon(g, r, _dev.FormFactor, _dev.Bluetooth, _dev.Usb, Theme.Text);
+            Theme.DrawDeviceIcon(g, r, _dev.FormFactor, _dev.Bluetooth, _dev.Usb, Theme.OnDisp(Theme.Text));
         }
 
         private void DrawPhase350(Graphics g, RectangleF nr)

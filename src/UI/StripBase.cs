@@ -344,12 +344,12 @@ namespace Mischpult.UI
             float top = Theme.F(TopSection);
             FaderArea = new RectangleF(Theme.F(4), top, W - Theme.F(8), Math.Max(Theme.F(40), faderBottom - top));
 
-            CapW = Theme.F(Theme.ProLook ? (Narrow ? 22 : 24) : Narrow ? 26 : 32); CapH = Theme.F(Theme.CapHeightPx);   // 3.1: Kappen-Form
+            CapW = Theme.F(Theme.ProDesk ? (Narrow ? 20 : 24) : Theme.ProLook ? (Narrow ? 22 : 24) : Narrow ? 26 : 32); CapH = Theme.F(Theme.CapHeightPx);   // 3.1: Kappen-Form
             float meterW = Theme.F(Narrow ? 5 : MeterBarWidth), gap = Theme.F(2);
             float grW = GrShown ? Theme.F(Narrow ? 4 : 5) : 0f, grGap = GrShown ? Theme.F(2) : 0f;
             float meterRight = PanelRect.Right - Theme.F(Narrow ? 6 : 8) - grW - grGap;
             float meterX = meterRight - meterW * 2 - gap;
-            SlotX = (float)Math.Round(Theme.F(10) + Theme.F(Narrow ? 18 : 26) + Theme.F(Narrow ? 26 : 32) / 2 + Theme.F(FaderShift));   // 3.4.5: breite Zuege – Fader mehr zur Mitte
+            SlotX = (float)Math.Round(Theme.F(10) + Theme.F(Narrow ? 18 : 26) + Theme.F(Narrow ? 26 : 32) / 2 + Theme.F(FaderShift) - (Theme.ProDesk && !Narrow ? Theme.F(3) : 0f));   // 3.4.5: breite Zuege – Fader mehr zur Mitte
 
             TravelTop = FaderArea.Y + Theme.F(12) + CapH / 2 - Theme.F(4);
             TravelBottom = FaderArea.Bottom - CapH / 2 - Theme.F(2);
@@ -565,6 +565,7 @@ namespace Mischpult.UI
                 // die Pultlampe legt ihr Licht passend zur Lage des Zugs im Fenster darueber
                 _lampOrigin = Theme.FormOrigin(this);
                 _lampVer = Theme.LampVersion;
+                Theme.DeskGlassBottom = Theme.ProDesk ? DeskGlassBottom5140 : 0f;   // 5.14
                 Theme.ExtraDim = WholeDimAlpha;   // 3.1: stummer/eingeklappter Zug insgesamt dunkler
                 try
                 {
@@ -584,7 +585,7 @@ namespace Mischpult.UI
                         DrawSpot550(g);   // 5.5: in der Liste angeklickt
                     });
                 }
-                finally { Theme.ExtraDim = 0; }
+                finally { Theme.ExtraDim = 0; Theme.DeskGlassBottom = 0f; }
             });
             if (clip.IsEmpty || clip.IntersectsWith(Rectangle.Inflate(Rectangle.Ceiling(MeterArea), 3, 3))) RenderLit();
         }
@@ -693,6 +694,7 @@ namespace Mischpult.UI
         private void DrawFaderSection(Graphics g)
         {
             if (KnobView && _knobR > 0f) { DrawKnobSection(g, LiveFaderPos >= 0f); return; }   // 4.0
+            if (Theme.ProDesk) { Theme.DeskSeam(g, Width, Theme.F(TopSection - 3)); DeskMinorTicks5140(g); }   // 5.14
             // Skala
             var font = Theme.Ui(8.5f, FontStyle.Bold);
             using (var tickPen = Theme.Pen580(Theme.ScaleTick, Theme.F(1)))
@@ -704,7 +706,7 @@ namespace Mischpult.UI
                     if (HideScale) break;   // 4.0: dB-Skala ausgeblendet
                     float y = PosToY(m.Key);
                     g.DrawLine(tickPen, SlotX - Theme.F(13), y, SlotX - Theme.F(6), y);
-                    g.DrawLine(tickPen, SlotX + Theme.F(6), y, SlotX + Theme.F(13), y);
+                    if (!Theme.ProDesk) g.DrawLine(tickPen, SlotX + Theme.F(6), y, SlotX + Theme.F(13), y);   // 5.14: rechts stehen die Pegel-Zahlen
                     var lr = new RectangleF(PanelRect.X + Theme.F(2), y - Theme.F(7), SlotX - Theme.F(17) - PanelRect.X - Theme.F(2), Theme.F(14));
                     Theme.Str(g, m.Value, font, m.Value == "0" ? zeroBrush : labelBrush, lr, Theme.Right);
                 }
@@ -730,6 +732,31 @@ namespace Mischpult.UI
             if (!liveCap) DrawFaderCap(g, ShownFaderPos);
         }
 
+        /// <summary>5.14: bis wohin das Glas-Display oben im Zug reicht.</summary>
+        protected virtual float DeskGlassBottom5140 => Theme.F(112.5f);
+
+        /// <summary>5.14: feine Zwischenstriche der aufgedruckten Skala.</summary>
+        private void DeskMinorTicks5140(Graphics g)
+        {
+            if (HideScale) return;
+            float prev = float.NaN;
+            using (var pen = Theme.Pen580(Theme.Alpha(Theme.ScaleTick, 120), Theme.F(1)))
+                foreach (var m in ScaleMarks)
+                {
+                    float y = PosToY(m.Key);
+                    if (!float.IsNaN(prev))
+                    {
+                        int n = Math.Abs(y - prev) > Theme.F(44) ? 5 : Math.Abs(y - prev) > Theme.F(26) ? 4 : 2;
+                        for (int i = 1; i < n; i++)
+                        {
+                            float yy = prev + (y - prev) * i / n;
+                            g.DrawLine(pen, SlotX - Theme.F(10), yy, SlotX - Theme.F(6), yy);
+                        }
+                    }
+                    prev = y;
+                }
+        }
+
         /// <summary>Fader-Marke: kleine Dreiecke links und rechts vom Schlitz in Kanalfarbe.</summary>
         private void DrawFaderMark(Graphics g)
         {
@@ -753,6 +780,7 @@ namespace Mischpult.UI
         /// <summary>Fuellung im Schlitz in Kanalfarbe (bis zur Faderposition).</summary>
         private void DrawFaderFill(Graphics g, float pos)
         {
+            if (Theme.ProDesk) return;   // 5.14: am Pult zeigt die Kappe den Wert
             float capY = PosToY(pos);
             var fill = new RectangleF(SlotX - Theme.F(1), capY, Theme.F(2), TravelBottom - capY + Theme.F(3));
             if (fill.Height > 0)

@@ -1,6 +1,12 @@
-**Mischpult 5.13** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.14** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.14 – Profi-Look wie ein echtes Pult
+- **Profi-Look „Pult“**: Der Profi-Look sieht jetzt aus wie echte Hardware – pulverbeschichtetes Metall mit feinen Rillen zwischen den Zügen, oben in jedem Zug ein eingelassenes Display mit Namen und Apps, Tasten mit Leuchtbalken (MUTE und SOLO leuchten ganz), Drehregler mit Lichtkranz, hohe silberne Fader-Kappen (am MASTER rot), eine durchgehende Pegelbrücke hinter schwarzem Glas und verschraubte Blindplatten, wo kein Zug steckt. Das Farbschema macht das Metall dunkel, blau oder graphitgrau; helle Designs werden ein hellgraues Pult. Schalter (Standard aus): OPTIONEN → Aussehen → „Profi-Look“ oder Rechtsklick auf OPTIONEN.
+- **Art: Pult oder Flach**: Direkt darunter wählst du zwischen der neuen Hardware-Optik und der flachen Optik aus 5.13. Hattest du den Profi-Look schon an, ist jetzt „Pult“ eingestellt.
+
+![Profi-Look „Pult“](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/profi-pult.png)
 
 ### Neu in 5.13 – Profi-Look
 - **Profi-Look** (Standard aus): ruhig wie an einem großen Studiopult – flache, neutrale Flächen, klare Schrift, schmale Faderkappen, die keine Zahlen mehr verdecken. Die Kanalfarbe steht nur noch als Kante, Nummer und Strich auf dem Fader; hell leuchtet nur, was wichtig ist (MUTE, SOLO, PEAK). Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. Legt sich über jedes Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher. Schalter: OPTIONEN → Aussehen → „Profi-Look“ oder Rechtsklick auf OPTIONEN.

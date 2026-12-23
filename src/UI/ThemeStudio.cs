@@ -189,6 +189,7 @@ namespace Mischpult.UI
         /// <summary>Vertiefte Fassung um die Pegelanzeige (im Bild-Cache).</summary>
         public static void DrawMeterBezel(Graphics g, RectangleF r)
         {
+            if (ProDesk) { DeskInset(g, r, F(2)); return; }   // 5.14
             if (NixieBar) { DrawNixieBezel(g, r); return; }   // 4.0
             if (Style != StyleStudio) { StyledMeterBezel(g, r); return; }
             FillRound(g, Hole, r, F(2.5f));

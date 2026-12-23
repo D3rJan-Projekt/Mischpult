@@ -1190,6 +1190,8 @@ namespace Mischpult.UI
                 Theme.FillBody(g, new RectangleF(0, 0, Width, Height), Theme.FormOrigin(this), MixerForm.BodyColor);
                 // Leiste: dunkle, vertiefte Flaeche
                 var band = new RectangleF(Theme.F(4), Theme.F(2), Width - Theme.F(8), Height - Theme.F(4));
+                if (Theme.ProDesk) { Theme.DrawMeterBezel(g, band); }   // 5.14: durchgehendes Glas
+                else {
                 bool lightBody = Theme.Luma(Theme.Body) > 0.5f;   // Vintage: dunkles Holz trotz hellem Design
                 Color b1 = lightBody ? Theme.Darken(Theme.Body, 0.12f) : Theme.Darken(Theme.Body, 0.35f);
                 Color b2 = lightBody ? Theme.Darken(Theme.Body, 0.05f) : Theme.Darken(Theme.Body, 0.15f);
@@ -1198,6 +1200,7 @@ namespace Mischpult.UI
                 Theme.StrokeRound(g, lightBody ? Theme.Darken(Theme.Body, 0.22f) : Color.FromArgb(0x03, 0x03, 0x04), Theme.F(1), band, Theme.F(6));
                 using (var pen = Theme.Pen580(lightBody ? Color.FromArgb(200, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255), Theme.F(1)))
                     g.DrawLine(pen, band.X + Theme.F(6), band.Bottom + Theme.F(0.5f), band.Right - Theme.F(6), band.Bottom + Theme.F(0.5f));
+                }
                 foreach (var c in _cols)
                 {
                     var st = g.Save();
@@ -1512,7 +1515,7 @@ namespace Mischpult.UI
             Color col = s.DisplayColor;
             var w = c.Win;
             // Fenster
-            Theme.FillRound(g, Theme.ProLook && !Theme.IsLight ? Theme.PanelBottom : Color.FromArgb(0x0b, 0x0c, 0x0f), w, Theme.F(5));
+            Theme.FillRound(g, Theme.ProDesk ? Theme.DeskGlass : Theme.ProLook && !Theme.IsLight ? Theme.PanelBottom : Color.FromArgb(0x0b, 0x0c, 0x0f), w, Theme.F(5));
             if (s.IsHot)
                 using (var b = Theme.Solid580(Color.FromArgb(14, 255, 255, 255))) Theme.FillRound(g, b, w, Theme.F(5));
             Theme.StrokeRound(g, s.IsHot ? Theme.Alpha(Theme.Lighten(col, 0.2f), 170) : Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(s.IsHot ? 1.5f : 1f), w, Theme.F(5));

@@ -245,6 +245,20 @@ namespace Mischpult.UI
             Color top, bot, fg, edge;
             if (Theme.ProLook)   // 5.13
             {
+                if (Theme.ProDesk)   // 5.14
+                {
+                    bool full = lit == Theme.MuteRed;
+                    Theme.DeskKeyBody(g, r, hov || down, lit, full);
+                    if (!lit.IsEmpty && !full)
+                    {
+                        float bw = (float)Math.Round(r.Width * 0.34f);
+                        var bar = new RectangleF((float)Math.Round(r.X + (r.Width - bw) / 2f), (float)Math.Round(r.Y + Theme.F(3)), bw, Math.Max(2f, (float)Math.Round(Theme.F(2))));
+                        using (var b = Theme.Solid580(Theme.Alpha(lit, 60))) g.FillRectangle(b, RectangleF.Inflate(bar, 1f, 1f));
+                        using (var b = Theme.Solid580(Theme.Lighten(lit, 0.2f))) g.FillRectangle(b, bar);
+                    }
+                    KeyText(g, r, it, full ? Theme.TextOn(lit) : !lit.IsEmpty ? (Theme.IsLight ? Theme.Darken(lit, 0.45f) : Theme.Lighten(lit, 0.45f)) : hov ? Theme.Text : Theme.IsLight ? Theme.Text : Color.FromArgb(0xc6, 0xcb, 0xd1));
+                    return;
+                }
                 Theme.ProSideKey(lit, lit == Theme.MuteRed, hov || down, out var pf, out var pe, out fg);
                 Theme.FillRound(g, pf, r, Theme.F(4));
                 Theme.StrokeRound(g, pe, 1f, r, Theme.F(4));

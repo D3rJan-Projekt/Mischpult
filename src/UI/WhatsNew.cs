@@ -8,11 +8,24 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.14: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections5140 =
+        {
+            new[] { "Profi-Look: jetzt wie ein echtes Pult",
+                "Profi-Look", "Sieht jetzt aus wie echte Hardware: pulverbeschichtetes Metall mit feinen Rillen zwischen den Zügen, oben in jedem Zug ein eingelassenes Display mit Namen und Apps, Tasten mit Leuchtbalken (MUTE und SOLO leuchten ganz), Drehregler mit Lichtkranz, hohe silberne Fader-Kappen – am MASTER rot –, eine durchgehende Pegelbrücke hinter schwarzem Glas und verschraubte Blindplatten, wo kein Zug steckt. Legt sich über jedes Design; das Farbschema macht das Metall dunkel, blau oder graphitgrau, helle Designs werden ein hellgraues Pult. Standard aus.",
+                "Art: Pult oder Flach", "Direkt unter dem Schalter „Profi-Look“ (OPTIONEN → Aussehen): „Pult“ ist die neue Hardware-Optik, „Flach“ die ruhige Optik aus 5.13." },
+        };
+
+        internal static int Count5140
+        {
+            get { int n = 0; foreach (var s in Sections5140) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.13: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections5130 =
         {
             new[] { "Profi-Look",
-                "Profi-Look", "Ruhig wie an einem großen Studiopult: flache, neutrale Flächen, klare Schrift, schmale Faderkappen, die keine Zahlen mehr verdecken. Die Kanalfarbe steht nur noch als Kante, Nummer und Strich auf dem Fader. Hell leuchtet nur, was wichtig ist – MUTE, SOLO, PEAK. Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. Legt sich über jedes Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher. Auch im Schnellmenü (Rechtsklick auf OPTIONEN). Standard aus." },
+                "Profi-Look, Art „Flach“", "Ruhig und klar: flache, neutrale Flächen, klare Schrift, schmale Faderkappen, die keine Zahlen mehr verdecken. Die Kanalfarbe steht nur noch als Kante, Nummer und Strich auf dem Fader. Hell leuchtet nur, was wichtig ist – MUTE, SOLO, PEAK. Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. Legt sich über jedes Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher. Auch im Schnellmenü (Rechtsklick auf OPTIONEN). Standard aus." },
         };
 
         internal static int Count5130
@@ -581,15 +594,17 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -13; part < 5; part++)
+                    for (int part = -14; part < 5; part++)
                     {
-                    // 5.13 oben, darunter 5.12, 5.11, 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -13) y += Theme.F(22);
-                    Theme.Str(g, part == -13 ? "Neu in Mischpult " + Program.Version : part == -12 ? "Aus Version 5.12" : part == -11 ? "Aus Version 5.11" : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -13 ? 38 : 32);
-                    string sub = part == -13
-                        ? "Der neue Profi-Look: ruhig, flach und klar wie an einem großen Studiopult – ein Schalter, der sich über jedes Design legt. Ist zuerst aus." +
+                    // 5.14 oben, darunter 5.13, 5.12, 5.11, 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -14) y += Theme.F(22);
+                    Theme.Str(g, part == -14 ? "Neu in Mischpult " + Program.Version : part == -13 ? "Aus Version 5.13" : part == -12 ? "Aus Version 5.12" : part == -11 ? "Aus Version 5.11" : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -14 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -14 ? 38 : 32);
+                    string sub = part == -14
+                        ? "Der Profi-Look sieht jetzt aus wie ein echtes Profipult: Metall, eingelassene Displays, Tasten mit Leuchtbalken, hohe Fader-Kappen und Blindplatten. Ist zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts probierst du ihn sofort aus." : "")
+                        : part == -13
+                        ? "Der erste Profi-Look: ruhig, flach und klar – ein Schalter, der sich über jedes Design legt. Seit 5.14 unter Art → „Flach“."
                         : part == -12
                         ? "5.12.1: ZG01-Regler kommen nach dem Ducking immer genau zurück, auch bei kurzen Sprechpausen und nach einem Absturz. 5.12: Mehr Bass auf Knopfdruck: die neue Taste BASS am MASTER – mit Stärke von +4 bis +12 dB und eigener Auswahl der Kanäle. Sprach-Kanäle bleiben zuerst außen vor. Ist zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du die Taste hier an und aus." : "")
@@ -641,7 +656,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -13 ? Sections5130 : part == -12 ? Sections5120 : part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -14 ? Sections5140 : part == -13 ? Sections5130 : part == -12 ? Sections5120 : part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

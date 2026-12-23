@@ -388,6 +388,8 @@ namespace Mischpult.UI
         private static string FormatEq(float v) =>
             Math.Abs(v) < 0.05f ? "0 dB" : (v > 0 ? "+" : "") + v.ToString("0.0", CultureInfo.InvariantCulture) + " dB";
 
+        protected override float DeskGlassBottom5140 => Theme.F(112.5f + RowOffset) + _shApps;   // 5.14
+
         // --------------------------------------------------------------- Zeichnen
         protected override void DrawTop(Graphics g)
         {
@@ -642,7 +644,7 @@ namespace Mischpult.UI
             {
                 if (cover != null) return;   // das Bild ist der Inhalt
                 string t = Config.IsCatchAll ? "keine weiteren\nApps aktiv" : "+ Apps\nhinzufügen";
-                using (var b = Theme.Solid580(hover ? Theme.TextDim : Theme.TextFaint))
+                using (var b = Theme.Solid580(hover ? Theme.OnDisp(Theme.TextDim) : Theme.OnDisp(Theme.TextFaint)))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                     Theme.Str(g, t, Theme.Ui(9.5f), b, r, sf);
                 return;
@@ -688,7 +690,7 @@ namespace Mischpult.UI
                 float x = x0 + (i % cols) * (size + gap), y = y0 + (i / cols) * (size + gap);
                 var rr = new RectangleF(x, y, size, size);
                 Theme.FillRound(g, Theme.Chip, rr, Theme.F(4));
-                Theme.Label(g, "+" + (list.Count - shown), rr, Theme.Center, Theme.Text, 9f);
+                Theme.Label(g, "+" + (list.Count - shown), rr, Theme.Center, Theme.OnDisp(Theme.Text), 9f);
             }
         }
 

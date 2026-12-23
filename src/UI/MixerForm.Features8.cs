@@ -132,6 +132,14 @@ namespace Mischpult.UI
                 var g = e.Graphics;
                 var r = ClientRectangle;
                 using (var b = Theme.Solid580(Color.FromArgb(0x08, 0x08, 0x0a))) g.FillRectangle(b, r);
+                if (Theme.ProDesk && _m.ClipFlashLevel <= 0f)   // 5.14: Metallkante
+                {
+                    Color hi = Theme.IsLight ? Color.FromArgb(0xf2, 0xf3, 0xf5) : Color.FromArgb(0x8b, 0x90, 0x96), lo = Theme.IsLight ? Color.FromArgb(0x8a, 0x8f, 0x95) : Color.FromArgb(0x26, 0x28, 0x2b);
+                    var md = _side == Side.Bottom ? LinearGradientMode.Vertical : LinearGradientMode.Horizontal;
+                    var rr = _side == Side.Bottom ? new RectangleF(r.X, r.Y - 1, r.Width, r.Height + 2) : new RectangleF(r.X - 1, r.Y, r.Width + 2, r.Height);
+                    using (var b = Theme.Grad580(rr, _side == Side.Right ? lo : hi, _side == Side.Right ? hi : lo, md)) g.FillRectangle(b, r);
+                    return;
+                }
                 float lv = _m.AmbiOn ? _m.AmbiLevel : 0f;
                 Color c = _m.AmbiColor;
                 int aOut = _m.AmbiOn ? (int)(35 + 220 * lv) : 0, aIn = _m.AmbiOn ? (int)(10 + 60 * lv) : 0;

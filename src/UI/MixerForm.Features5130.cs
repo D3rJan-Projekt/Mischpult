@@ -20,11 +20,21 @@ namespace Mischpult.UI
             Invalidate(true);
         }
 
+        /// <summary>5.14: Art des Profi-Looks – „Pult“ (false) oder „Flach“ (true).</summary>
+        internal void SetProFlat5140(bool flat)
+        {
+            _settings.ProFlatOn = flat;
+            Theme.ProFlat = flat;
+            SetProLook5130(_settings.ProLookOn);
+        }
+
         private void AddProLook5130(SPage p)
         {
-            p.Toggle("Profi-Look", "Ruhig wie an einem großen Studiopult: flache, neutrale Flächen, die Kanalfarbe nur noch als Kante, Nummer und Strich auf dem Fader. Hell leuchtet nur, was wichtig ist – MUTE, SOLO, PEAK. " +
-                    "Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. Legt sich über dein Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher.",
+            p.Toggle("Profi-Look", "Sieht aus wie ein echtes Profipult. Hell leuchtet nur, was wichtig ist – MUTE, SOLO, PEAK. Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. " +
+                    "Legt sich über dein Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher.",
                 () => _settings.ProLookOn, v => SetProLook5130(v));
+            p.Choice("Art", () => _settings.ProFlatOn ? "Glatte, ruhige Flächen ohne Tiefe, die Kanalfarbe nur als feine Linie." : "Wie echte Hardware: Metall, eingelassene Displays, Tasten mit Leuchtbalken, Regler mit Lichtkranz, hohe Fader-Kappen, Blindplatten.",
+                new[] { "Pult", "Flach" }, () => _settings.ProFlatOn ? 1 : 0, i => SetProFlat5140(i == 1)).Visible = () => _settings.ProLookOn;   // 5.14
         }
 
         private void AddMenu5130(ContextMenuStrip m) =>

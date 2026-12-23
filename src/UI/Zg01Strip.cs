@@ -297,10 +297,10 @@ namespace Mischpult.UI
             bool hoverDev = HoverZone == "device" || HoverZone == "name";
             Theme.DrawWell(g, ir, hoverDev);
             string devName = _zg.Connected && _zg.Device && !string.IsNullOrEmpty(_zg.DeviceName) ? _zg.DeviceName : "ZG01";
-            using (var b = Theme.Solid580(_zg.Connected && _zg.Device ? Theme.Text : Theme.TextDim))
+            using (var b = Theme.Solid580(_zg.Connected && _zg.Device ? Theme.OnDisp(Theme.Text) : Theme.OnDisp(Theme.TextDim)))
                 Theme.Str(g, devName, Theme.Fit(g, devName, ir.Width - Theme.F(8), 11.5f, 8.5f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), ir.Width - Theme.F(6), Theme.F(18)), Theme.Center);
             string sub = !_zg.Connected ? "ZGDeck aus" : !_zg.Device ? "nicht angeschlossen" : "über ZGDeck";
-            using (var b = Theme.Solid580(!_zg.Connected || !_zg.Device ? Theme.WarnText : Theme.TextDim))
+            using (var b = Theme.Solid580(!_zg.Connected || !_zg.Device ? Theme.WarnText : Theme.OnDisp(Theme.TextDim)))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
 
@@ -324,7 +324,7 @@ namespace Mischpult.UI
             Theme.Label(g, What == Kind.Out ? "LAUTSTÄRKE" : "FADER", new RectangleF(_hintRect.X, Theme.F(121), _hintRect.Width, Theme.F(14)), Theme.Center, Theme.TextFaint, 8.5f);
             Theme.DrawWell(g, _hintRect, false);
             string hint = HintText;
-            using (var b = Theme.Solid580(!live || hint.EndsWith("NICHT IM STREAM", StringComparison.Ordinal) ? Theme.WarnText : Theme.Text))
+            using (var b = Theme.Solid580(!live || hint.EndsWith("NICHT IM STREAM", StringComparison.Ordinal) ? Theme.WarnText : Theme.OnDisp(Theme.Text)))
             using (var sf = new StringFormat(Theme.Center) { Trimming = StringTrimming.EllipsisWord })
                 Theme.Str(g, hint, hint.Contains("\n") ? Theme.Ui(8f) : Theme.Fit(g, hint, _hintRect.Width - Theme.F(6), 9.5f, 7.5f), b, RectangleF.Inflate(_hintRect, -Theme.F(3), -Theme.F(1)), sf);
 

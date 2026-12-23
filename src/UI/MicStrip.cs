@@ -184,10 +184,10 @@ namespace Mischpult.UI
                 int p = sub.IndexOf('(');
                 if (p > 0 && sub.EndsWith(")")) sub = sub.Substring(p + 1, sub.Length - p - 2);
                 if (_voiceTarget != null) sub = "→ " + _voiceTarget;
-                using (var b = Theme.Solid580(Theme.Text))
+                using (var b = Theme.Solid580(Theme.OnDisp(Theme.Text)))
                     Theme.Str(g, dev.Name, Theme.Fit(g, dev.Name, ir.Width - Theme.F(8), 11.5f, 8.5f), b,
                         new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(4), ir.Width - Theme.F(6), Theme.F(18)), Theme.Center);
-                using (var b = Theme.Solid580(_voiceTarget != null ? ChannelStrip.StreamColor : Theme.TextDim))
+                using (var b = Theme.Solid580(_voiceTarget != null ? ChannelStrip.StreamColor : Theme.OnDisp(Theme.TextDim)))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                     Theme.Str(g, sub, Theme.Ui(9f), b, new RectangleF(ir.X + Theme.F(3), ir.Y + Theme.F(23), ir.Width - Theme.F(6), Theme.F(16)), sf);
             }
@@ -217,7 +217,7 @@ namespace Mischpult.UI
             var hk = new RectangleF(_hotRect.X, _hotRect.Y + Theme.F(11), _hotRect.Width, Theme.F(17));
             Theme.FillRound(g, HoverZone == "hotkey" ? Theme.Lighten(Theme.LcdBg, 0.06f) : Theme.LcdBg, hk, Theme.F(3));
             bool empty = _pttMode == 0 ? string.IsNullOrEmpty(_hotkey) : _pttKey.Length == 0;
-            using (var b = Theme.Solid580(empty ? Theme.TextFaint : (_pttMode != 0 && _pttHeld ? Theme.LedGreen : Theme.LcdText)))
+            using (var b = Theme.Solid580(empty ? Theme.OnDisp(Theme.TextFaint) : (_pttMode != 0 && _pttHeld ? Theme.LedGreen : Theme.LcdText)))
                 Theme.Str(g, keyText, Theme.Fit(g, keyText, hk.Width - Theme.F(6), 10f, 7.5f), b, hk, Theme.Center);
 
             Theme.Engrave(g, left, right, Theme.F(232 + DynRow + RowOffset));
