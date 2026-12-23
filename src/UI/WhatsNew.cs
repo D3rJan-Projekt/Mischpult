@@ -11,6 +11,8 @@ namespace Mischpult.UI
         /// <summary>5.14: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections5140 =
         {
+            new[] { "5.14.2: Profi-Look läuft flüssig",
+                "Zeichnen ohne Pultlampe", "Behoben: War die Pultlampe aus – im Profi-Look immer –, wurde das ganze Pult viermal pro Sekunde neu gezeichnet und die Pegel stockten. Jetzt wird nur noch gezeichnet, was sich ändert; der Profi-Look braucht damit weniger Rechenzeit als die anderen Designs." },
             new[] { "5.14.1: Pegel nie mehr hinter dem Ton",
                 "Pegel im Gleichschritt", "Behoben: Im Gleichschritt warteten alle Pegel auf den langsamsten – mit ZG01 liefen Kanäle, Ausgänge und Spektrum dadurch bis zu 250 ms hinter dem Ton. Jetzt geben die Ausgänge den Takt vor und warten nie; nur Kanäle, die zu früh kommen, warten kurz. Die ZG01-Züge fallen auch sofort mit ab, wenn der Ton aufhört.",
                 "Alle Pegel sofort", "Neuer Schalter gegen jede Verzögerung und jeden Nachlauf – auch gegen langsamen Rücklauf und Mittelwert. Deine Einstellungen bleiben gemerkt. Auch im Schnellmenü (Rechtsklick auf OPTIONEN). Standard aus." },
@@ -604,7 +606,7 @@ namespace Mischpult.UI
                     Theme.Str(g, part == -14 ? "Neu in Mischpult " + Program.Version : part == -13 ? "Aus Version 5.13" : part == -12 ? "Aus Version 5.12" : part == -11 ? "Aus Version 5.11" : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -14 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
                     y += Theme.F(part == -14 ? 38 : 32);
                     string sub = part == -14
-                        ? "5.14.1: Die Pegel laufen nicht mehr hinter dem Ton her. 5.14: Der Profi-Look sieht jetzt aus wie ein echtes Profipult: Metall, eingelassene Displays, Tasten mit Leuchtbalken, hohe Fader-Kappen und Blindplatten. Ist zuerst aus." +
+                        ? "5.14.2: Der Profi-Look zeichnet flüssig, die Pegel stocken nicht mehr. 5.14.1: Die Pegel laufen nicht mehr hinter dem Ton her. 5.14: Der Profi-Look sieht jetzt aus wie ein echtes Profipult: Metall, eingelassene Displays, Tasten mit Leuchtbalken, hohe Fader-Kappen und Blindplatten. Ist zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts probierst du ihn sofort aus." : "")
                         : part == -13
                         ? "Der erste Profi-Look: ruhig, flach und klar – ein Schalter, der sich über jedes Design legt. Seit 5.14 unter Art → „Flach“."

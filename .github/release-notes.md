@@ -1,6 +1,9 @@
-**Mischpult 5.14.1** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.14.2** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.14.2 – Profi-Look läuft flüssig
+- **Behoben – Pegel stockten im Profi-Look**: War die Pultlampe aus (im Profi-Look ist sie das immer), hielt Mischpult sie viermal pro Sekunde für geändert und zeichnete jedes Mal das ganze Pult neu. Das traf auch jedes andere Design mit ausgeschalteter Lampe. Jetzt wird nur noch gezeichnet, was sich wirklich ändert – in der Messung sinkt die Zeichenzeit im Profi-Look auf etwa ein Viertel bis ein Drittel, das langsamste Bild braucht 5 statt 18 ms.
 
 ### Neu in 5.14.1 – Pegel nie mehr hinter dem Ton
 - **Behoben – alle Pegel liefen hinter dem Ton her**: Mit „Pegel im Gleichschritt“ warteten alle Pegel auf den langsamsten. Mit einem ZG01 (Pegel über ZGDeck) hingen dadurch Kanäle, Ausgänge, Spektrum und VU-Fenster bis zu 250 ms hinterher. Jetzt geben die Ausgänge den Takt vor und warten nie; nur Kanäle, die vor dem Ton kommen, warten kurz (höchstens 120 ms).

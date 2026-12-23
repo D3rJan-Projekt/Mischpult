@@ -115,7 +115,7 @@ namespace Mischpult.UI
                 ry = (float)Math.Round(Math.Max(Theme.F(300), _channelHost.Height * 0.62f));
             }
             bool changed = force || on != Theme.LampOn || show != _channelHost.ShowLamp || at != Theme.LampAt ||
-                           Math.Abs(rx - Theme.LampReachX) > 0.5f || Math.Abs(ry - Theme.LampReachY) > 0.5f;
+                           (show && (Math.Abs(rx - Theme.LampReachX) > 0.5f || Math.Abs(ry - Theme.LampReachY) > 0.5f));   // 5.14.2: Lampe aus = Reichweite egal (sonst 4x pro Sekunde alles neu)
             if (!changed) return;
             Theme.LampOn = on;
             Theme.LampAt = at;

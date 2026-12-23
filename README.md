@@ -25,6 +25,10 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.14.2 – Profi-Look läuft flüssig
+
+- **Behoben – Pegel stockten im Profi-Look**: War die Pultlampe aus (im Profi-Look ist sie das immer), hielt Mischpult sie viermal pro Sekunde für geändert und zeichnete jedes Mal das ganze Pult neu. Das traf auch jedes andere Design mit ausgeschalteter Lampe. Jetzt wird nur noch gezeichnet, was sich wirklich ändert – in der Messung sinkt die Zeichenzeit im Profi-Look auf etwa ein Viertel bis ein Drittel, das langsamste Bild braucht 5 statt 18 ms.
+
 ## Neu in 5.14.1 – Pegel nie mehr hinter dem Ton
 
 - **Behoben – alle Pegel liefen hinter dem Ton her**: Mit „Pegel im Gleichschritt“ warteten alle Pegel auf den langsamsten. Mit einem ZG01 (Pegel über ZGDeck) hingen dadurch Kanäle, Ausgänge, Spektrum und VU-Fenster bis zu 250 ms hinterher. Jetzt geben die Ausgänge den Takt vor und warten nie; nur Kanäle, die vor dem Ton kommen, warten kurz (höchstens 120 ms).
@@ -483,6 +487,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.14.2** | Profi-Look und Pult ohne Lampe zeichnen flüssig, Pegel stocken nicht mehr |
 | **5.14.1** | Pegel laufen nicht mehr hinter dem Ton her, Schalter „Alle Pegel sofort“ |
 | **5.14** | Profi-Look wie ein echtes Pult: Metall, Displays, Leuchtbalken, hohe Fader-Kappen |
 | **5.13** | Profi-Look: ruhige, flache Optik für jedes Design |
