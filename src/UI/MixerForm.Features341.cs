@@ -68,6 +68,7 @@ namespace Mischpult.UI
             bool precise = !_settings.PacerOff && Native.Win32.IsWindows && !_demo;
             Backend.SetPerf(precise && !bg, !_settings.PerfPriorityOff);
             Backend.SetRealtime(!_settings.MeterRealtimeOff && !bg);
+            KeepMeterNow5141();   // 5.14.1
             UpdateFps();
         }
 

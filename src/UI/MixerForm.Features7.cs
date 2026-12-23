@@ -222,6 +222,7 @@ namespace Mischpult.UI
         {
             _settings.MeterFall = Math.Max(0, Math.Min(3, v));
             MeterBallistics.Fall = _settings.MeterFall.Value;
+            KeepMeterNow5141();
             ScheduleSave();
         }
 
@@ -238,6 +239,7 @@ namespace Mischpult.UI
         {
             _settings.MeterMode = Math.Max(0, Math.Min(2, v));
             MeterBallistics.Mode = _settings.MeterMode;
+            KeepMeterNow5141();
             foreach (var s in AllStrips()) s.ResetMeterHold();
             ScheduleSave();
         }
@@ -254,6 +256,7 @@ namespace Mischpult.UI
         {
             _settings.MeterOutFall = v.HasValue ? Math.Max(0, Math.Min(3, v.Value)) : (int?)null;
             MeterBallistics.OutFall = _settings.MeterOutFall ?? -1;
+            KeepMeterNow5141();
             ScheduleSave();
         }
 
@@ -270,6 +273,7 @@ namespace Mischpult.UI
         {
             _settings.MeterOutMode = v.HasValue ? Math.Max(0, Math.Min(2, v.Value)) : (int?)null;
             MeterBallistics.OutMode = _settings.MeterOutMode ?? -1;
+            KeepMeterNow5141();
             foreach (var s in OutputStripsAll()) s.ResetMeterHold();
             ScheduleSave();
         }
@@ -320,6 +324,7 @@ namespace Mischpult.UI
         {
             _settings.MeterRealtimeOff = !on;
             Backend.SetRealtime(on);
+            KeepMeterNow5141();
             ScheduleSave();
         }
 
@@ -327,6 +332,7 @@ namespace Mischpult.UI
         {
             _settings.MeterDelay = Math.Max(0, Math.Min(MixerSettings.MeterDelayValues.Length - 1, i));
             StripBase.MeterDelayMs = MixerSettings.MeterDelayValues[_settings.MeterDelay];
+            KeepMeterNow5141();
             ScheduleSave();
         }
 
@@ -335,6 +341,8 @@ namespace Mischpult.UI
         private ToolStripMenuItem MeterSub()
         {
             var sub = Sub("Pegel");
+            sub.DropDownItems.Add(new ToolStripMenuItem("Alle Pegel sofort", null, (s, e) => SetMeterNow5141(!_settings.MeterNowOn)) { Checked = _settings.MeterNowOn });   // 5.14.1
+            sub.DropDownItems.Add(new ToolStripSeparator());
             sub.DropDownItems.Add(Header("Zeigt"));
             for (int i = 0; i < MeterBallistics.ModeNames.Length; i++)
             {

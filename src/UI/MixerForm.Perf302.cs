@@ -56,6 +56,7 @@ namespace Mischpult.UI
             LevelFlow.Seamless = SeamlessOn;
             MeterBallistics.SmoothRise = SmoothOn && !LowLatencyOn;
             if (!SteadyOn && _steadyDiv != 1) { _steadyDiv = 1; _badSecs = _goodSecs = 0; }
+            KeepMeterNow5141();
         }
 
         /// <summary>Beim Schliessen: Vorrang des UI-Fadens zuruecknehmen.</summary>
@@ -209,6 +210,7 @@ namespace Mischpult.UI
             MeterBallistics.SmoothRise = SmoothOn && !on;
             _jitMargin = 6.0;
             ApplyVSync();
+            KeepMeterNow5141();
             ScheduleSave();
         }
 
@@ -218,10 +220,11 @@ namespace Mischpult.UI
                 () => !_settings.LowLatencyOff, v => SetLowLatency(v));
             p.Toggle("Kanal-Pegel so schnell wie die Ausgänge", "Die Pegel der Kanäle kommen aus einer Messung der Apps. Die wurde bisher nur alle 15 ms abgeholt und erst danach weitergegeben – die Kanäle zuckten so im Schnitt 15–20 ms nach dem MASTER und in ungleichen Schüben. Jetzt geht jedes neue Stück Ton sofort weiter, die Kanäle laufen gleich schnell wie die Ausgänge. Braucht „Pegel lückenlos übernehmen“ (Hardware-Beschleunigung). Aus = wie bis 3.1.1.",
                 () => !_settings.ChannelFastOff, v => SetChannelFast(v)).Enabled = () => SeamlessOn;
+            AddMeterNow5141(p);   // 5.14.1
             AddPegel581(p);   // 5.8.1: Pegel im Gleichschritt
         }
 
-        private void SetChannelFast(bool on) { _settings.ChannelFastOff = !on; LevelFlow.ChannelFast = on; ScheduleSave(); }
+        private void SetChannelFast(bool on) { _settings.ChannelFastOff = !on; LevelFlow.ChannelFast = on; KeepMeterNow5141(); ScheduleSave(); }
 
         /// <summary>Zusaetzliche Teile fuer "Zustand".</summary>
         private void AddPerf302Status(List<string> parts)
@@ -354,7 +357,7 @@ namespace Mischpult.UI
         private void SetVPhase(bool on) { _settings.VPhaseOff = !on; ApplyVSync(); ScheduleSave(); }
         private void SetSteady(bool on) { _settings.SteadyOff = !on; _steadyDiv = 1; _badSecs = _goodSecs = 0; _steadyBackoff = 1; UpdateFps(); ScheduleSave(); }
         private void SetSeamless(bool on) { _settings.SeamlessOff = !on; LevelFlow.Seamless = SeamlessOn; ScheduleSave(); }
-        private void SetSmoothMeter(bool on) { _settings.SmoothMeterOff = !on; MeterBallistics.SmoothRise = SmoothOn && !LowLatencyOn; ScheduleSave(); }
+        private void SetSmoothMeter(bool on) { _settings.SmoothMeterOff = !on; MeterBallistics.SmoothRise = SmoothOn && !LowLatencyOn; KeepMeterNow5141(); ScheduleSave(); }
 
         /// <summary>3.0.3: kein Knacken beim Abspielen / Messung bleibt bereit (gilt sofort in Engine und Mischer).</summary>
         private static void ApplyCleanStart(MixerSettings s)

@@ -12,7 +12,7 @@ namespace Mischpult.UI
         // Fuer MIC, VOICE und GAME gibt es denselben Ton schon frueher am PC: am Windows-Geraet des ZG01 (Lautsprecher = GAME,
         // Voice = VOICE, Mikrofon = MIC). Mischpult misst laufend, wie viel spaeter und wie viel lauter/leiser der ZG01-Pegel
         // ist (Korrelation wie beim Gleichschritt), und zeigt dann max(ZG01-Pegel, Windows-Pegel + Abstand in dB):
-        // der Anstieg kommt sofort, alles, was nur am ZG01 ankommt (Line-In, Konsole …), zeigt der ZG01-Pegel weiter.
+        // der Anstieg (seit 5.14.1 auch das Abfallen) kommt sofort, alles, was nur am ZG01 ankommt (Line-In, Konsole …), zeigt der ZG01-Pegel weiter.
         // Nur wenn beide sicher zusammenpassen; nach einer Regler- oder Lautstaerke-Aenderung wird neu gemessen.
 
         private sealed class ZgNow592
@@ -26,7 +26,16 @@ namespace Mischpult.UI
             public double Key = double.NaN;   // Regler/Lautstaerke – aendert es sich, neu messen
             public double ZActiveAt = -100, POnsetAt = -100;
             public bool PActive;
-            public void Reset() { Lag.Reset(); Valid = false; }
+            // 5.14.1: was der ZG01-Pegel hoechstens noch vom frueheren Windows-Ton zeigen kann (haelt Abstand + 150 ms, faellt dann 20 dB/s)
+            public double EnvDb = -127, EnvHold = -100, EnvAt = double.NaN;
+            public void NoteEnv(double now, double p)
+            {
+                double dt = double.IsNaN(EnvAt) ? 0 : Math.Max(0, Math.Min(1, now - EnvAt));
+                EnvAt = now;
+                if (p >= EnvDb) { EnvDb = p; EnvHold = now + LagMs / 1000.0 + 0.15; }
+                else if (now > EnvHold) EnvDb = Math.Max(p, EnvDb - 20.0 * dt);
+            }
+            public void Reset() { Lag.Reset(); Valid = false; EnvDb = -127; EnvHold = -100; EnvAt = double.NaN; }
         }
 
         private readonly ZgNow592 _nowSelf592 = new ZgNow592(), _nowVoice592 = new ZgNow592(), _nowGame592 = new ZgNow592();
@@ -92,10 +101,17 @@ namespace Mischpult.UI
             bool pAct = Math.Max(pl, pr) > -60f;
             if (pAct && !c.PActive) c.POnsetAt = now;
             c.PActive = pAct;
-            if (!pAct) return;
+            c.NoteEnv(now, Math.Max(-127f, Math.Max(pl, pr)));
+            bool echo = Math.Max(frame[0], frame[1]) <= c.EnvDb + 4.0;   // 5.14.1: nur der aeltere Windows-Ton, nichts Eigenes vom ZG01
+            if (!pAct)
+            {
+                if (echo) { show[0] = Math.Max(-127f, pl); show[1] = Math.Max(-127f, pr); }   // Ton am PC ist weg: nicht nachlaufen
+                return;
+            }
             // Schutz: kommt am ZG01 trotz Windows-Ton nichts an (stumm geschaltet, anders geroutet), nicht vorziehen
             double wait = c.LagMs / 1000.0 + 0.3;
             if (now - c.ZActiveAt > wait && now - c.POnsetAt > wait) return;
+            if (echo) { show[0] = Math.Min(0f, pl); show[1] = Math.Min(0f, pr); return; }   // auch beim Abfallen genau mit dem Ton
             show[0] = Math.Max(show[0], Math.Min(0f, pl));
             show[1] = Math.Max(show[1], Math.Min(0f, pr));
         }

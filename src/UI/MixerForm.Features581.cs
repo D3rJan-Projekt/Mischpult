@@ -77,6 +77,8 @@ namespace Mischpult.UI
             double va = saa / Bins - (sa / Bins) * (sa / Bins), vb = sbb / Bins - (sb / Bins) * (sb / Bins);
             if (va < 9.0 || vb < 9.0) return null;   // weniger als 3 dB Bewegung: nichts zu vergleichen
             int best = 0; double bestR = double.MinValue;
+            var rs = new double[Math.Max(1, maxLag - minLag + 1)];
+            for (int i = 0; i < rs.Length; i++) rs[i] = double.NaN;
             for (int k = minLag; k <= maxLag; k++)
             {
                 int t0 = Math.Max(0, k), t1 = Math.Min(Bins, Bins + k);
@@ -91,10 +93,23 @@ namespace Mischpult.UI
                 double cva = xaa / n - (xa / n) * (xa / n), cvb = xbb / n - (xb / n) * (xb / n);
                 if (cva < 1e-6 || cvb < 1e-6) continue;
                 double r = (xab / n - (xa / n) * (xb / n)) / Math.Sqrt(cva * cvb);
+                rs[k - minLag] = r;
                 if (r > bestR) { bestR = r; best = k; }
             }
             quality = bestR;
-            return bestR >= 0.6 ? best : (int?)null;
+            if (bestR < 0.6) return null;
+            // 5.14.1: Musik mit gleichmaessigem Takt passt auch um einen Schlag verschoben fast genauso gut – dann gilt der naechste Gipfel an 0
+            int near = best;
+            for (int k = minLag; k <= maxLag; k++)
+            {
+                double r = rs[k - minLag];
+                if (double.IsNaN(r) || r < 0.6 || r < bestR - 0.06 || Math.Abs(k) >= Math.Abs(near)) continue;
+                double valley = r;   // eigener Gipfel: dazwischen muss es deutlich schlechter passen
+                for (int j = Math.Min(k, best); j <= Math.Max(k, best); j++) if (rs[j - minLag] < valley) valley = rs[j - minLag];
+                bool top = (k == minLag || !(rs[k - 1 - minLag] > r)) && (k == maxLag || !(rs[k + 1 - minLag] > r));
+                if (top && valley < r - 0.08) near = k;
+            }
+            return near;
         }
     }
 
@@ -132,7 +147,8 @@ namespace Mischpult.UI
         /// <summary>Am Ende des Takts (alle Zuege haben ihre Pegel): messen und – wenn an – Verzoegerungen setzen.</summary>
         private void Tick581(double now)
         {
-            bool measure = _settings.MeterSyncOn || Perf580.On;
+            bool sync = _settings.MeterSyncOn && !_settings.MeterNowOn;   // 5.14.1: „Alle Pegel sofort“ geht vor
+            bool measure = sync || Perf580.On;
             if (!measure) { if (_syncOut581 >= 0) ApplySync581(0, 0, 0); return; }
 
             float outLin = 0f, zgDevLin = 0f;
@@ -171,8 +187,11 @@ namespace Mischpult.UI
             _lagChMs581 = Track581(_lagCh581, _estCh581, _lagChMs581);
             _lagZgMs581 = zgOn ? Track581(_lagZg581, _estZg581, _lagZgMs581) : double.NaN;
 
-            if (!_settings.MeterSyncOn) { if (_syncOut581 >= 0) ApplySync581(0, 0, 0); return; }
-            Delays582(_lagChMs581, _lagZgMs581, out int dOut, out int dCh, out int dZg);
+            if (!sync) { if (_syncOut581 >= 0) ApplySync581(0, 0, 0); return; }
+            int dOut, dCh, dZg;
+            double zgLag = ZgInstant5141 ? 0 : _lagZgMs581;   // 5.14.1: ZG01 laeuft schon mit dem Windows-Pegel
+            if (_settings.SyncWaitOn) Delays582(_lagChMs581, zgLag, out dOut, out dCh, out dZg);
+            else Delays5141(_lagChMs581, zgLag, out dOut, out dCh, out dZg);
             ApplySync581(dOut, dCh, dZg);
         }
 
@@ -231,6 +250,7 @@ namespace Mischpult.UI
         private void SetMeterSync581(bool on)
         {
             _settings.MeterSyncOn = on;
+            _nextEst581 = 0;
             if (!on) ApplySync581(0, 0, 0);
             ScheduleSave();
         }
@@ -258,7 +278,8 @@ namespace Mischpult.UI
             if (zgShown) lag += " · ZG01 " + Ms581(_lagZgMs581);
             yield return lag;
             if (double.IsNaN(_lagChMs581) || (zgShown && double.IsNaN(_lagZgMs581))) yield return "(– = misst noch, braucht Ton mit Bewegung)";
-            if (_settings.MeterSyncOn)
+            yield return "Absichtlich später: " + DelayText5141() + (_settings.MeterNowOn ? " (Alle Pegel sofort)" : "");   // 5.14.1
+            if (_settings.MeterSyncOn && !_settings.MeterNowOn)
                 yield return _syncOut581 < 0 ? "Gleichschritt: an, alles gleich (nichts zu verzögern)"
                     : "Gleichschritt: Ausgänge +" + _syncOut581 + " ms · Kanäle +" + _syncCh581 + " ms" + (_settings.Zg01On ? " · ZG01 +" + _syncZg581 + " ms" : "");
             if (_settings.Zg01On && z != null) yield return "ZG01 sofort: " + ZgNowText592();   // 5.9.2
@@ -271,12 +292,13 @@ namespace Mischpult.UI
             p.Toggle("Pegel im Gleichschritt", () =>
                 "Die Pegel kommen aus verschiedenen Quellen: Ausgänge und Mikro misst Windows am Gerät, die Kanäle kommen aus einer Messung der Apps " +
                 "und die ZG01-Züge über ZGDeck. Je nach Weg laufen sie nicht genau zusammen – mit EQ geht der Ton erst durch den Mischer, dann hängen die Ausgänge hinterher; " +
-                "ZG01 kommt meist etwas später. An: Mischpult misst laufend, wie weit sie auseinander liegen, und zeigt die früheren Pegel genau so viel später – " +
-                "dann laufen alle zusammen (höchstens 250 ms). Gemessen wird, während Ton läuft. Standard aus." +
+                "ZG01 kommt meist etwas später. An: Mischpult misst laufend, wie weit sie auseinander liegen, und hält Kanäle, die zu früh kommen, so lange zurück, bis der Ton am Ausgang ist. " +
+                "Die Ausgänge warten nie – kein Pegel läuft hinter dem Ton her. Gemessen wird, während Ton läuft. Standard aus." +
                 "\nGerade gemessen: Kanäle " + (double.IsNaN(_lagChMs581) ? "–" : Ms581(_lagChMs581)) +
                 (_settings.Zg01On ? " · ZG01 " + (double.IsNaN(_lagZgMs581) ? "–" : Ms581(_lagZgMs581)) : "") +
                 " (gegenüber den Ausgängen; misst nur, solange die Bild-Statistik oder der Gleichschritt an ist)",
                 () => _settings.MeterSyncOn, v => SetMeterSync581(v));
+            AddSyncWait5141(p);   // 5.14.1
             p.Toggle("Auch Spektrum, VU-Fenster und Stereo-Bild", "Was direkt vom Ton kommt und nicht über einen Zug läuft – Spektrum (auch hinter den Kanälen, WLED, Wallpaper), großes VU-Fenster, " +   // 5.10
                     "Stereo-Bild (Goniometer), Oszilloskop und RGB-Beleuchtung – wird genauso verzögert wie die Ausgänge (Gleichschritt und „Pegel an den Ton anpassen“). " +
                     "Meterbridge-Spalten, Leucht-Effekte und ZG01-Zeilen laufen ohnehin mit ihren Zügen. Aus = wie bis 5.9.",

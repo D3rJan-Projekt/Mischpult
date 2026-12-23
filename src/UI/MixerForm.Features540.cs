@@ -27,7 +27,7 @@ namespace Mischpult.UI
         /// <summary>Einschalten, Port uebernehmen, ausschalten.</summary>
         private void ApplyZg540()
         {
-            ZgDeckClient.Smooth583 = !_settings.Zg01SmoothOff;   // 5.8.3
+            ZgDeckClient.Smooth583 = !_settings.Zg01SmoothOff && !_settings.MeterNowOn;   // 5.8.3
             if (_settings.Zg01On)
             {
                 // 5.8.1: eine Zustands-Nachricht zeichnet nur noch die Zuege neu, bei denen sich etwas geaendert hat
@@ -202,7 +202,7 @@ namespace Mischpult.UI
             p.Info("Zustand", () => ZgStatus540()).Visible = () => _settings.Zg01On;
             p.Toggle("ZG01-Pegel weich", "Die ZG01-Pegel laufen so flüssig wie die anderen: Mischpult merkt sich jede Messung mit ihrer Zeit und zeigt in jedem Bild den passenden Zwischenwert. " +   // 5.8.3
                     "Dafür laufen sie ein paar Millisekunden hinterher (steht oben bei „Zustand“). Am besten mit ZGDeck ab 0.19.2 – das schickt jede Messung sofort mit genauer Zeit.",
-                () => !_settings.Zg01SmoothOff, v => { _settings.Zg01SmoothOff = !v; ZgDeckClient.Smooth583 = v; _zg540?.Subscribe583(); ScheduleSave(); }).Visible = () => _settings.Zg01On;
+                () => !_settings.Zg01SmoothOff, v => { _settings.Zg01SmoothOff = !v; ZgDeckClient.Smooth583 = v && !_settings.MeterNowOn; _zg540?.Subscribe583(); ScheduleSave(); }).Visible = () => _settings.Zg01On;
             p.Toggle("ZG01-Pegel sofort", () => "Die ZG01-Pegel kommen über ZGDeck und laufen darum sichtbar hinter den Windows-Pegeln her. Denselben Ton gibt es am PC schon früher: am Windows-Gerät des ZG01 " +   // 5.9.2
                     "(Lautsprecher = GAME, Voice = VOICE, Mikrofon = MIC). Mischpult misst laufend, wie viel später und wie viel lauter oder leiser der ZG01-Pegel ist, und lässt ihn dann sofort " +
                     "mit dem Windows-Pegel anspringen – was nur am ZG01 ankommt (Line-In, Konsole …), zeigt weiter der ZG01-Pegel. Nur wenn beide sicher zusammenpassen; nach Regler- oder " +

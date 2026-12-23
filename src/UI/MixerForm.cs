@@ -238,6 +238,7 @@ namespace Mischpult.UI
             Init560();   // 5.6: Zuege bearbeiten, fluessiges Ziehen
             Init580();   // 5.8: Optimierungen
             Init581();   // 5.8.1: Pegel im Gleichschritt
+            KeepMeterNow5141();   // 5.14.1
             Init590();   // 5.9: ZG01 in Meterbridge und Studio-Leiste
             Init5110();   // 5.11: Stream-Check, ZG01 im Ducking, Akku-Sparmodus
             BuildChannelStrips();
@@ -2269,6 +2270,7 @@ namespace Mischpult.UI
             AddMenu5110(m);   // 5.11: Stream-Check
             AddMenu5120(m);   // 5.12: Bass-Boost
             AddMenu5130(m);   // 5.13: Profi-Look
+            AddMenu5141(m);   // 5.14.1: Alle Pegel sofort
             if (MultiOutput)
             {
                 var outs = new ToolStripMenuItem("Ausgänge anzeigen");

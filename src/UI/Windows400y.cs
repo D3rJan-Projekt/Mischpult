@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.14.1", "Pegel laufen nicht mehr hinter dem Ton her: Im Gleichschritt warten die Ausgänge nie mehr auf das ZG01, ZG01-Züge fallen sofort mit ab. Neuer Schalter „Alle Pegel sofort“." },
             new[] { "5.14", "Profi-Look jetzt wie ein echtes Profipult: Metall mit Rillen, eingelassene Displays, Tasten mit Leuchtbalken, Regler mit Lichtkranz, hohe Fader-Kappen, Pegelbrücke hinter Glas, Blindplatten. Die flache Optik aus 5.13 bleibt als Art „Flach“." },
             new[] { "5.13", "Profi-Look: ruhige, flache Optik über jedem Design – Kanalfarbe nur als Kante, Nummer und Fader-Strich, hell leuchten nur MUTE, SOLO und PEAK. Helles Design: Namen in der Züge-Liste wieder lesbar." },
             new[] { "5.12.1", "ZG01 im Ducking: Regler kommen auch bei kurzen Sprechpausen und nach einem Absturz genau auf den alten Wert zurück. Bass-Boost: Hinweis in der Statuszeile, wenn Windows ihn nicht kann." },

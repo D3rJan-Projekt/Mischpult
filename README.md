@@ -25,6 +25,13 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.14.1 – Pegel nie mehr hinter dem Ton
+
+- **Behoben – alle Pegel liefen hinter dem Ton her**: Mit „Pegel im Gleichschritt“ warteten alle Pegel auf den langsamsten. Mit einem ZG01 (Pegel über ZGDeck) hingen dadurch Kanäle, Ausgänge, Spektrum und VU-Fenster bis zu 250 ms hinterher. Jetzt geben die Ausgänge den Takt vor und warten nie; nur Kanäle, die vor dem Ton kommen, warten kurz (höchstens 120 ms).
+- **ZG01-Züge fallen sofort mit ab**, wenn der Ton aufhört – vorher hielt der ältere Wert aus ZGDeck den Balken noch oben.
+- **Alle Pegel sofort** (neuer Schalter, Standard aus): übergeht jede Verzögerung und jeden Nachlauf, auch langsamen Rücklauf und Mittelwert; deine Einstellungen bleiben gemerkt. OPTIONEN → Leuchten & Anzeigen → Pegel oder Rechtsklick auf OPTIONEN.
+- **Gleichschritt: auf den spätesten warten** (Standard aus): das alte Verhalten bis 5.14. Die Bild-Statistik zeigt unter PEGEL, was gerade absichtlich später kommt.
+
 ## Neu in 5.14 – Profi-Look wie ein echtes Pult
 
 - **Profi-Look „Pult“**: Der Profi-Look sieht jetzt aus wie echte Hardware – pulverbeschichtetes Metall mit feinen Rillen zwischen den Zügen, oben in jedem Zug ein eingelassenes Display mit Namen und Apps, Tasten mit Leuchtbalken (MUTE und SOLO leuchten ganz), Drehregler mit Lichtkranz, hohe silberne Fader-Kappen (am MASTER rot), eine durchgehende Pegelbrücke hinter schwarzem Glas und verschraubte Blindplatten, wo kein Zug steckt. Das Farbschema macht das Metall dunkel, blau oder graphitgrau; helle Designs werden ein hellgraues Pult. Schalter (Standard aus): OPTIONEN → Aussehen → „Profi-Look“ oder Rechtsklick auf OPTIONEN.
@@ -476,6 +483,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.14.1** | Pegel laufen nicht mehr hinter dem Ton her, Schalter „Alle Pegel sofort“ |
 | **5.14** | Profi-Look wie ein echtes Pult: Metall, Displays, Leuchtbalken, hohe Fader-Kappen |
 | **5.13** | Profi-Look: ruhige, flache Optik für jedes Design |
 | **5.12.1** | Korrekturen: ZG01 im Ducking kommt genau zurück, Bass-Boost-Hinweis |
