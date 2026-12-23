@@ -372,6 +372,7 @@ namespace Mischpult.UI
             if (_settings.BugReportOn) list.Add(new CommandPalette.Cmd { Text = "Fehlerbericht erstellen", Group = "Hilfe", Run = () => MakeBugReport400(true) });
             if (_settings.CrossOn) list.Add(new CommandPalette.Cmd { Text = "Crossfader", Group = "Fenster", Run = ShowCross400 });
             if (_settings.GenOn) list.Add(new CommandPalette.Cmd { Text = "Signalgenerator", Group = "Fenster", Run = ShowGen400 });
+            if (_settings.BassKeyOn) list.Add(new CommandPalette.Cmd { Text = "Bass-Boost " + (_settings.BassOn ? "aus" : "an"), Group = "Ton", Run = () => ToggleBass5120(true) });   // 5.12
             if (_settings.StreamCheckOn) list.Add(new CommandPalette.Cmd { Text = "Stream-Check", Group = "Fenster", Run = () => ShowStreamCheck5110() });   // 5.11
             return list;
         }

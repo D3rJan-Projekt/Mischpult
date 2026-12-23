@@ -691,6 +691,8 @@ namespace Mischpult.UI
                 if (_dimOn) extraDb -= DimDb;
                 float loudBass = LoudOn ? LoudBassFor(c) : 0f;
                 extraDb -= loudBass * 0.6f;   // Loudness: Platz nach oben lassen, sonst verzerren laute Stellen (Bass wird angehoben)
+                float bassBoost = BassBoostFor5120(c);   // 5.12: Bass-Boost
+                extraDb -= BassHeadroom5120(bassBoost);
                 ClampToCap(c);   // 3.2: Lautstaerke-Deckel (auch wenn MIDI oder eine Szene hoeher stellt)
                 extraDb += ExtraDb400(c);   // 4.0: Zeit-Limit, Fokus-Timer
                 extraDb += ExtraDbPro400(c);   // 4.0 finale: Ducking-Regeln, Auto-Mix, Crossfader
@@ -704,8 +706,8 @@ namespace Mischpult.UI
                 bool loud = LoudOn;
                 float loudTreble = LoudTreble(loudBass);
                 bool force = ForceDsp(c);   // 2.19: Hall/Echo, Vorhoeren, Ausgangs-Klang, Mehrspur-Aufnahme (3.2: mono, getauscht, Verzoegerung)
-                EqSettings eq = (c.EqOn || comp || lev || loud || force) && _snap.EqSupported
-                    ? new EqSettings(c.Id, Math.Min(18f, (c.EqOn ? c.EqLow : 0f) + loudBass), c.EqOn ? c.EqMid : 0f,
+                EqSettings eq = (c.EqOn || comp || lev || loud || force || bassBoost > 0f) && _snap.EqSupported
+                    ? new EqSettings(c.Id, Math.Min(18f, (c.EqOn ? c.EqLow : 0f) + loudBass + bassBoost), c.EqOn ? c.EqMid : 0f,
                                      Math.Min(18f, (c.EqOn ? c.EqHigh : 0f) + loudTreble), comp, lev, geq, FxFor(c), CueFor(c), StereoOf(c), DelayOf(c)) : null;
                 if (eq != null) eq = eq.WithExtra(ExtraFor(c));   // 3.4.6: Stereo-Breite, Bass-Filter, Knall-Bremse
                 // Ein Ausgang: alle Apps aufs Standardgeraet. Mehrere: Ausgang des Kanals.
@@ -1501,6 +1503,7 @@ namespace Mischpult.UI
                 new HotkeyAction("night.toggle", "Nachtmodus an/aus", "Allgemein"),
                 new HotkeyAction("dim.toggle", "DIM: alles leiser an/aus", "Allgemein"),
                 new HotkeyAction("loud.toggle", "Loudness an/aus", "Allgemein"),
+                new HotkeyAction("bass.toggle", "Bass-Boost an/aus", "Allgemein"),   // 5.12
                 new HotkeyAction("vu.window", "Großes VU-Meter zeigen/schließen", "Allgemein"),
                 new HotkeyAction("rec.toggle", "Aufnahme starten/stoppen", "Allgemein"),
                 new HotkeyAction("mini.toggle", "Mini-Ansicht an/aus", "Allgemein"),
@@ -1658,6 +1661,9 @@ namespace Mischpult.UI
                     return;
                 case "loud.toggle":
                     ToggleLoud(true);
+                    return;
+                case "bass.toggle":   // 5.12
+                    if (_settings.BassKeyOn) ToggleBass5120(true); else ShowOsd("Bass-Boost", "Taste BASS ist aus (OPTIONEN → Ton)", -1, Theme.TextDim);
                     return;
                 case "vu.window":
                     ToggleVuWindow();
@@ -2257,6 +2263,7 @@ namespace Mischpult.UI
 
             m.Items.Add(new ToolStripMenuItem("Alle Züge (Name, Farbe, Icon, Beschreibung) …", null, (s, e) => ShowAllStrips560()));   // 5.6
             AddMenu5110(m);   // 5.11: Stream-Check
+            AddMenu5120(m);   // 5.12: Bass-Boost
             if (MultiOutput)
             {
                 var outs = new ToolStripMenuItem("Ausgänge anzeigen");

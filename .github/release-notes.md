@@ -1,6 +1,11 @@
-**Mischpult 5.11** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.12** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.12 – Bass-Boost
+- **Bass-Boost** (Standard aus): Taste **BASS** am MASTER neben GEHÖRSCHUTZ – mehr Bass für Musik, Filme und Spiele. Rechtsklick: Stärke (+4 bis +12 dB) und Kanäle; Sprach-Kanäle sind zuerst ausgenommen. Gegen Übersteuern wird der Kanal etwas leiser (abschaltbar). Auch als Tastenkürzel und Kopfleisten-Taste. OPTIONEN → Ton → „Bass-Boost (Taste BASS)“.
+
+![Taste BASS am MASTER](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/bass-boost.png)
 
 ### Neu in 5.11 – Stream-Check, ZG01 im Ducking, Akku-Sparmodus
 - **Stream-Check** (Standard aus): ein Klick vor dem Live-Gehen – Mikro stumm? ZG01-Mikro im Stream stumm? Stream-Mix oder Kanal stumm? Ducking, Nacht-Modus? Mikro still oder Stream-Mix übersteuert? Jeder Punkt mit Knopf zum Beheben; auf Wunsch automatisch beim Start von OBS oder wenn der Stream in OBS losgeht. OPTIONEN → Fenster & Verbindungen → „Stream-Check“.

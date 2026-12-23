@@ -315,7 +315,7 @@ namespace Mischpult.UI
 
         /// <summary>Zonen, die echte Tasten sind (fuer das Tasten-Klicken).</summary>
         private static readonly System.Collections.Generic.HashSet<string> KeyZones = new System.Collections.Generic.HashSet<string>
-            { "eq", "comp", "auto", "solo", "fade", "mute", "cap", "dim", "loud", "live", "fx", "soundboard" };
+            { "eq", "comp", "auto", "solo", "fade", "mute", "cap", "dim", "loud", "live", "fx", "soundboard", "bass" };
         /// <summary>Klick auf den Griff, ohne zu ziehen.</summary>
         protected virtual void OnHandleClick(string zone, MouseEventArgs e) { }
 

@@ -1170,6 +1170,7 @@ namespace Mischpult.UI
             add("night.toggle", "Nachtmodus an/aus", false);
             add("dim.toggle", "DIM (alles leiser) an/aus", false);
             add("loud.toggle", "Loudness an/aus", false);
+            add("bass.toggle", "Bass-Boost an/aus", false);   // 5.12
             add("vu.window", "Großes VU-Meter zeigen/schließen", false);
             add("rec.toggle", "Aufnahme starten/stoppen", false);
             add("mini.toggle", "Mini-Ansicht an/aus", false);
@@ -1357,6 +1358,7 @@ namespace Mischpult.UI
             menu.Items.Add(new ToolStripMenuItem("Einstellungen …", null, (s, e) => BeginInvoke(new Action(() => ShowSettings()))));
             menu.Items.Add(new ToolStripMenuItem("Mini-Ansicht", null, (s, e) => SetMini(!(_mini != null && _mini.Visible))) { Checked = _mini != null && _mini.Visible });
             AddMenu5110(menu);   // 5.11: Stream-Check
+            AddMenu5120(menu);   // 5.12: Bass-Boost
             if (_settings.StudioWinOn) menu.Items.Add(new ToolStripMenuItem("Studio-Fenster", null, (s, e) => BeginInvoke(new Action(OpenStudio470))));   // 4.7
             menu.Items.Add(new ToolStripSeparator());
 

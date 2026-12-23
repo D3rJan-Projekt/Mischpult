@@ -24,6 +24,10 @@ namespace Mischpult.UI
         /// <summary>3.4: MONO-Taste am MASTER (neben GEHÖRSCHUTZ).</summary>
         public static bool MonoKeyOn;
         private bool MonoShown => MonoKeyOn && !Fixed;
+        /// <summary>5.12: BASS-Taste am MASTER (neben GEHÖRSCHUTZ).</summary>
+        public static bool BassKeyOn;
+        private bool BassShown => BassKeyOn && !Fixed;
+        private RectangleF _bassBtn;
         public override string StickerOwner => Fixed ? "out:" + FixedDeviceId : "master";
 
         // ---- Lautheit (LUFS) im MASTER bzw. im Zug des Standardgeraets – 2.16.1: auf Wunsch in jedem Ausgang (eigene Messung)
@@ -314,12 +318,15 @@ namespace Mischpult.UI
             _lufsRect = new RectangleF(x, Theme.F(119), iw, Theme.F(16));   // statt "SPIELT GERADE", wenn die Lautheit hier steht
             _capBtn = new RectangleF(x, Theme.F(VuOn ? 174 : 193), iw, Theme.F(17));
             _monoBtn = RectangleF.Empty;
-            if (MonoShown)
+            _bassBtn = RectangleF.Empty;
+            if (MonoShown || BassShown)
             {
-                // 3.4: GEHÖRSCHUTZ | MONO
-                float mw = (float)Math.Round(iw * 0.36f), gap = Theme.F(3);
-                _monoBtn = new RectangleF(x + iw - mw, _capBtn.Y, mw, _capBtn.Height);
-                _capBtn = new RectangleF(x, _capBtn.Y, iw - mw - gap, _capBtn.Height);
+                // 3.4: GEHÖRSCHUTZ | MONO; 5.12: … | BASS
+                int n = (MonoShown ? 1 : 0) + (BassShown ? 1 : 0);
+                float kw = (float)Math.Round(iw * (n == 2 ? 0.28f : 0.36f)), gap = Theme.F(3), right = x + iw;
+                if (BassShown) { _bassBtn = new RectangleF(right - kw, _capBtn.Y, kw, _capBtn.Height); right -= kw + gap; }
+                if (MonoShown) { _monoBtn = new RectangleF(right - kw, _capBtn.Y, kw, _capBtn.Height); right -= kw + gap; }
+                _capBtn = new RectangleF(x, _capBtn.Y, right - x, _capBtn.Height);
             }
             // DIM | LOUD | MUTE – wie am Studio-Monitor-Controller
             {
@@ -339,6 +346,7 @@ namespace Mischpult.UI
             if (LufsOn) AddZone(_lufsRect, "lufs");
             AddZone(_capBtn, "cap");
             if (!_monoBtn.IsEmpty) AddZone(_monoBtn, "mono");
+            if (!_bassBtn.IsEmpty) AddZone(_bassBtn, "bass");   // 5.12
             AddZone(_dimBtn, "dim");
             AddZone(_loudBtn, "loud");
             AddZone(_muteBtn, "mute");
@@ -431,9 +439,10 @@ namespace Mischpult.UI
             }
 
             Theme.Engrave(g, left, right, Theme.F(VuOn ? 169 : 188));
-            string capLabel = !_monoBtn.IsEmpty && Theme.TextWidth(g, "GEHÖRSCHUTZ", Theme.UiSemi(8f)) > _capBtn.Width - Theme.F(4) ? "SCHUTZ" : "GEHÖRSCHUTZ";
+            string capLabel = (!_monoBtn.IsEmpty || !_bassBtn.IsEmpty) && Theme.TextWidth(g, "GEHÖRSCHUTZ", Theme.UiSemi(8f)) > _capBtn.Width - Theme.F(4) ? "SCHUTZ" : "GEHÖRSCHUTZ";
             Theme.DrawKey(g, _capBtn, capLabel, Mixer.HearingCapDb < 0, Theme.SoloAmber, HoverZone == "cap");
             if (!_monoBtn.IsEmpty) Theme.DrawKey(g, _monoBtn, "MONO", Mixer.MasterMono, Color.FromArgb(0x5a, 0xb4, 0xff), HoverZone == "mono");   // 3.4
+            if (!_bassBtn.IsEmpty) Theme.DrawKey(g, _bassBtn, "BASS", Mixer.BassKeyLit5120, MixerForm.BassColor5120, HoverZone == "bass", Mixer.BassUnavailable5120);   // 5.12
             if (!VuOn) Theme.Engrave(g, left, right, Theme.F(188 + DynRow));
             if (!VuOn)
             {
@@ -458,6 +467,12 @@ namespace Mischpult.UI
             {
                 if (e.Button == MouseButtons.Right) Mixer.ShowDimMenu(PointToScreen(new Point((int)_dimBtn.X, (int)_dimBtn.Bottom + 2)));
                 else if (e.Button == MouseButtons.Left) Mixer.ToggleDim(false);
+                return false;
+            }
+            if (zone == "bass")   // 5.12
+            {
+                if (e.Button == MouseButtons.Right) Mixer.ShowBassMenu5120(PointToScreen(new Point((int)_bassBtn.X, (int)_bassBtn.Bottom + 2)));
+                else if (e.Button == MouseButtons.Left) Mixer.ToggleBass5120(false);
                 return false;
             }
             if (zone == "loud")
@@ -551,6 +566,7 @@ namespace Mischpult.UI
                         (Theme.VuDbScale ? "Skala in dB: von " + DbText(VuStartDb) + " bis 0 dB, rot ab " + DbText(Theme.VuRedDb)
                                          : "Reagiert ab " + DbText(VuStartDb) + ", die 0 steht für " + DbText(VuStartDb + 20f)) +
                         "\nKlicken: einstellen, ab wann der Zeiger reagiert (für leisen Ton)";
+                case "bass": return Mixer.BassTip5120();   // 5.12
                 case "mono": return Mixer.MasterMono ? "MONO ist an – beide Seiten gleich (zum Gegenhören). Klick: wieder Stereo" : "MONO: kurz in Mono gegenhören (z. B. ob etwas nur auf einer Seite spielt)";
                 case "cap": return Mixer.HearingCapDb < 0
                         ? "Gehörschutz an: höchstens " + Mixer.HearingCapDb.ToString("0", CultureInfo.InvariantCulture) + " dB – fängt plötzlich laute Geräusche ab\nKlicken: Stufe ändern"

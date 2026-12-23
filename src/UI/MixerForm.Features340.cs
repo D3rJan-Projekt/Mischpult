@@ -38,6 +38,8 @@ namespace Mischpult.UI
                 if (DemoOn("EQAB")) { s.EqAbOn = true; if (s.Channels.Count > 2) { s.Channels[2].EqIsB = true; s.Channels[2].EqAlt = new float[13]; } }
                 if (DemoOn("EQPAINT")) s.EqPaintOn = true;
                 if (DemoOn("MONOKEY")) s.MonoKeyOn = true;
+                if (DemoOn("BASSKEY")) s.BassKeyOn = true;   // 5.12
+                if (DemoOn("BASSON")) { s.BassKeyOn = true; s.BassOn = true; }
                 if (DemoOn("VOLKEYS")) s.VolKeysOn = true;
                 if (DemoOn("TRAYWHEEL")) s.TrayWheelOn = true;
                 if (DemoOn("QUICKPOPUP")) s.QuickPopupOn = true;
@@ -71,6 +73,7 @@ namespace Mischpult.UI
             ChannelStrip.EqAbOn = s.EqAbOn;
             EqWindow.PaintOn = s.EqPaintOn;
             OutputStrip.MonoKeyOn = s.MonoKeyOn;
+            OutputStrip.BassKeyOn = s.BassKeyOn;   // 5.12
             MeterBridge.PcOn = s.PcMeterOn;
             LoudHistView.PaperLook = s.PaperLookOn;
             Theme.SunOn = s.SunLightOn;

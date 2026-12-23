@@ -106,6 +106,7 @@ namespace Mischpult.UI
                 case "mic.mute": return "MIC";
                 case "master.mute": return "STUMM";
                 case "dim.toggle": return "DIM";
+                case "bass.toggle": return "BASS";   // 5.12
                 case "rec.toggle": return "REC";
                 case "night.toggle": return "NACHT";
                 case "media.play": return "PLAY";

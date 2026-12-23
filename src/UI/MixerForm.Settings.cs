@@ -550,6 +550,7 @@ namespace Mischpult.UI
                 LoudNames, () => _settings.LoudStrength, i => SetLoudStrength(i)).Enabled = () => _settings.LoudOn;
             p.Toggle("Nach der Windows-Lautstärke richten", "Je leiser Windows eingestellt ist, desto mehr Anhebung (bei voller Lautstärke keine). Aus = immer volle Anhebung, z. B. wenn du am Verstärker oder Headset-Regler leiser drehst.",
                 () => !_settings.LoudFixed, v => SetLoudFixed(!v)).Enabled = () => _settings.LoudOn;
+            AddBass5120(p);   // 5.12: Bass-Boost
             p.Info("Wie die Loudness arbeitet", () => "Solange sie an ist, laufen alle Kanäle wie beim EQ durch das Mischpult (ca. 30–50 ms Verzögerung) und werden etwas leiser gemacht, damit der angehobene Bass nicht verzerrt. Wirkt auch im Stream-Mix und in Aufnahmen. Braucht Windows 10 Version 2004 oder neuer.");
 
             AddSoundSettings19(p);   // 2.19: Effekte, Vorhoeren, Aufnahme

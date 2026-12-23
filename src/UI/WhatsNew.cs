@@ -8,6 +8,18 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
+        /// <summary>5.12: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections5120 =
+        {
+            new[] { "Bass-Boost",
+                "Bass-Boost (Taste BASS)", "Neben GEHÖRSCHUTZ am MASTER eine Taste BASS: ein Klick, und Musik, Filme und Spiele bekommen mehr Bass (Tiefen bis 120 Hz). Rechtsklick auf BASS: Stärke – leicht +4, mittel +6, stark +9 oder extra +12 dB – und für welche Kanäle. Sprach-Kanäle (die das Ducking auslösen, z. B. CHAT) sind zuerst ausgenommen, damit Stimmen nicht dröhnen. Damit laute Stellen nicht verzerren, wird der Kanal dabei um die Hälfte der Anhebung leiser (abschaltbar). Auch als Tastenkürzel, als eigene Taste in der Kopfleiste, im Schnellmenü und im Infobereich. Braucht wie der EQ Windows 10 Version 2004 oder neuer. Standard aus." },
+        };
+
+        internal static int Count5120
+        {
+            get { int n = 0; foreach (var s in Sections5120) n += (s.Length - 1) / 2; return n; }
+        }
+
         /// <summary>5.11: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
         internal static readonly string[][] Sections5110 =
         {
@@ -557,13 +569,16 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -11; part < 5; part++)
+                    for (int part = -12; part < 5; part++)
                     {
-                    // 5.11 oben, darunter 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -11) y += Theme.F(22);
-                    Theme.Str(g, part == -11 ? "Neu in Mischpult " + Program.Version : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -11 ? 38 : 32);
-                    string sub = part == -11
+                    // 5.12 oben, darunter 5.11, 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -12) y += Theme.F(22);
+                    Theme.Str(g, part == -12 ? "Neu in Mischpult " + Program.Version : part == -11 ? "Aus Version 5.11" : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -9 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -12 ? 38 : 32);
+                    string sub = part == -12
+                        ? "Mehr Bass auf Knopfdruck: die neue Taste BASS am MASTER – mit Stärke von +4 bis +12 dB und eigener Auswahl der Kanäle. Sprach-Kanäle bleiben zuerst außen vor. Ist zuerst aus." +
+                          (ToggleFor != null ? " Mit dem Schalter rechts schaltest du die Taste hier an und aus." : "")
+                        : part == -11
                         ? "Bereit für den Stream? Der Stream-Check zeigt auf einen Blick, ob Mikro, ZG01, Stream-Mix und Pegel passen – mit Knopf zum Beheben, auf Wunsch automatisch beim Start von OBS. Dazu: ZG01 im Ducking, ein Akku-Sparmodus für Laptops und „Nur Geändertes“ in den OPTIONEN. Bis auf „Nur Geändertes“ ist alles zuerst aus." +
                           (ToggleFor != null ? " Mit dem Schalter rechts schaltest du es hier an und aus." : "")
                         : part == -10
@@ -611,7 +626,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -12 ? Sections5120 : part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);
