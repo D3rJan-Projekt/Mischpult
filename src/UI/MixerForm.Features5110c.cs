@@ -23,6 +23,14 @@ namespace Mischpult.UI
         private readonly Dictionary<string, double> _zgDuckAt5110 = new Dictionary<string, double>();
         private readonly HashSet<string> _zgDuckLeft5110 = new HashSet<string>();
         private bool _zgDuckRestoreChecked5110;
+        /// <summary>5.12.1: gerade zurueckgestellt (Wert, Zeit) – bis ZGDeck das bestaetigt, zaehlt dieser Wert als „vorher“, sonst wuerde der Regler bei jedem Mal etwas leiser.</summary>
+        private readonly Dictionary<string, KeyValuePair<int, double>> _zgDuckBack5110 = new Dictionary<string, KeyValuePair<int, double>>();
+
+        private void ZgBack5110(ZgDeckClient z, string param, int value)
+        {
+            z.Set(param, value);
+            _zgDuckBack5110[param] = new KeyValuePair<int, double>(value, Now);
+        }
 
         private int ZgDuckPct5110 => ZgDuckPctValues5110.Contains(_settings.Zg01DuckPct) ? _settings.Zg01DuckPct : 50;
 
@@ -40,7 +48,7 @@ namespace Mischpult.UI
         private void DuckZg5110()
         {
             var z = _zg540;
-            bool live = z != null && z.Connected && z.Device;
+            bool live = z != null && z.Connected && z.Device && z.StateSerial > 0;   // 5.12.1: erst, wenn die Reglerwerte da sind
             if (live && !_zgDuckRestoreChecked5110) { _zgDuckRestoreChecked5110 = true; RestoreAfterCrash5110(z); }
             bool on = live && _settings.Zg01On && _settings.Zg01DuckOn;
             float amount = _settings.DuckAmount;
@@ -60,7 +68,7 @@ namespace Mischpult.UI
                 {
                     if (_zgDuckBase5110.TryGetValue(param, out int b))
                     {
-                        z.Set(param, b);   // wieder wie vorher
+                        ZgBack5110(z, param, b);   // wieder wie vorher
                         _zgDuckBase5110.Remove(param); _zgDuckSent5110.Remove(param); _zgDuckAt5110.Remove(param);
                         changed = true;
                     }
@@ -71,6 +79,7 @@ namespace Mischpult.UI
                 {
                     if (raw <= 0) continue;   // aus oder unbekannt: nichts zu ducken
                     bas = raw;
+                    if (_zgDuckBack5110.TryGetValue(param, out var back) && now - back.Value < 1.0) bas = back.Key;   // 5.12.1
                     _zgDuckBase5110[param] = bas;
                     changed = true;
                 }
@@ -94,7 +103,7 @@ namespace Mischpult.UI
             // Regler, die nicht mehr mitgehen sollen (Auswahl geaendert): zurueck
             foreach (var param in _zgDuckBase5110.Keys.Except(ZgDuckTargets5110(z).Select(t => t.Key)).ToList())
             {
-                z.Set(param, _zgDuckBase5110[param]);
+                ZgBack5110(z, param, _zgDuckBase5110[param]);
                 _zgDuckBase5110.Remove(param); _zgDuckSent5110.Remove(param); _zgDuckAt5110.Remove(param);
                 changed = true;
             }
@@ -107,9 +116,9 @@ namespace Mischpult.UI
             var z = _zg540;
             bool sent = false;
             if (z != null && z.Connected)
-                foreach (var kv in _zgDuckBase5110.ToList()) { z.Set(kv.Key, kv.Value); sent = true; }
+                foreach (var kv in _zgDuckBase5110.ToList()) { ZgBack5110(z, kv.Key, kv.Value); sent = true; }
             if (z != null && z.Connected) { _zgDuckBase5110.Clear(); _zgDuckSent5110.Clear(); _zgDuckAt5110.Clear(); _zgDuckLeft5110.Clear(); }
-            if (_zgDuckBase5110.Count == 0) WriteZgDuckFile5110();
+            if (_zgDuckBase5110.Count == 0 && _zgDuckRestoreChecked5110) WriteZgDuckFile5110();   // 5.12.1: Sicherung vom Absturz nicht loeschen, bevor das ZG01 da war
             if (exiting && sent) System.Threading.Thread.Sleep(250);   // Nachricht noch rausgehen lassen
         }
 
@@ -149,7 +158,7 @@ namespace Mischpult.UI
                     if (i <= 0 || !int.TryParse(line.Substring(i + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int b)) continue;
                     string param = line.Substring(0, i);
                     int raw = ZgRaw5110(z, param);
-                    if (raw >= 0 && raw < b && b <= 127) z.Set(param, b);
+                    if (raw >= 0 && raw < b && b <= 127) ZgBack5110(z, param, b);
                 }
                 File.Delete(f);
             }

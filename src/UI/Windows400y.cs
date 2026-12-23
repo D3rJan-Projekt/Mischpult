@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.12.1", "ZG01 im Ducking: Regler kommen auch bei kurzen Sprechpausen und nach einem Absturz genau auf den alten Wert zurück. Bass-Boost: Hinweis in der Statuszeile, wenn Windows ihn nicht kann." },
             new[] { "5.12", "Bass-Boost: Taste BASS am MASTER (+4 bis +12 dB, Kanäle wählbar, Sprach-Kanäle zuerst ausgenommen, gegen Übersteuern etwas leiser), auch als Tastenkürzel, Kopfleisten-Taste, im Schnellmenü und im Infobereich." },
             new[] { "5.11", "Stream-Check (Mikro, ZG01, Stream-Mix, Kanäle, Pegel – mit Knopf zum Beheben, auf Wunsch beim Start von OBS), ZG01 im Ducking (GAME/VOICE über ZGDeck), Akku-Sparmodus für Laptops und „Nur Geändertes“ in den OPTIONEN mit „Auf Standard zurück“." },
             new[] { "5.10", "Gleichschritt überall: Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop und RGB-Beleuchtung laufen mit derselben Verzögerung wie die Ausgänge. Schneller starten: Startprofil (Multicore-JIT) und Infobereich-Symbol erst nach dem ersten Bild; Startzeit in der Bild-Statistik unter START." },

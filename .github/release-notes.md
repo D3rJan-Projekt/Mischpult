@@ -1,6 +1,10 @@
-**Mischpult 5.12** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.12.1** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.12.1 – Korrekturen
+- **ZG01 im Ducking**: Sprach jemand kurz nach einer Pause weiter, konnte der ZG01-Regler nach und nach leiser werden – jetzt kommt er immer genau auf den alten Wert zurück. Nach einem Absturz klappt das Zurückstellen auch, wenn das ZG01 erst später verbunden ist.
+- **Bass-Boost**: Kann Windows ihn nicht, steht das jetzt in der Statuszeile. In den OPTIONEN steht dazu, dass er wie der EQ etwa 30–50 ms Verzögerung hat.
 
 ### Neu in 5.12 – Bass-Boost
 - **Bass-Boost** (Standard aus): Taste **BASS** am MASTER neben GEHÖRSCHUTZ – mehr Bass für Musik, Filme und Spiele. Rechtsklick: Stärke (+4 bis +12 dB) und Kanäle; Sprach-Kanäle sind zuerst ausgenommen. Gegen Übersteuern wird der Kanal etwas leiser (abschaltbar). Auch als Tastenkürzel und Kopfleisten-Taste. OPTIONEN → Ton → „Bass-Boost (Taste BASS)“.

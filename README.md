@@ -25,6 +25,11 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.12.1 – Korrekturen
+
+- **ZG01 im Ducking**: Sprach jemand kurz nach einer Pause weiter, konnte der ZG01-Regler nach und nach leiser werden – jetzt kommt er immer genau auf den alten Wert zurück. Nach einem Absturz klappt das Zurückstellen auch, wenn das ZG01 erst später verbunden ist.
+- **Bass-Boost**: Kann Windows ihn nicht, steht das jetzt in der Statuszeile. In den OPTIONEN steht dazu, dass er wie der EQ etwa 30–50 ms Verzögerung hat.
+
 ## Neu in 5.12 – Bass-Boost
 
 - **Bass-Boost** (Standard aus): Neben GEHÖRSCHUTZ am MASTER eine Taste **BASS** – ein Klick, und Musik, Filme und Spiele bekommen mehr Bass (Tiefen bis 120 Hz, wie der Bass-Regler im EQ). Rechtsklick auf BASS: Stärke (leicht +4, mittel +6, stark +9, extra +12 dB) und für welche Kanäle. Sprach-Kanäle (die das Ducking auslösen, z. B. CHAT) sind zuerst ausgenommen, damit Stimmen nicht dröhnen. Damit laute Stellen nicht verzerren, wird der Kanal um die Hälfte der Anhebung leiser (abschaltbar). Auch als Tastenkürzel „Bass-Boost an/aus“, als eigene Taste in der Kopfleiste, über MIDI, im Schnellmenü, im Infobereich und in der Befehlssuche. Braucht wie der EQ Windows 10 Version 2004 oder neuer. Schalter: OPTIONEN → Ton → „Bass-Boost (Taste BASS)“.
@@ -457,6 +462,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.12.1** | Korrekturen: ZG01 im Ducking kommt genau zurück, Bass-Boost-Hinweis |
 | **5.12** | Bass-Boost: Taste BASS am MASTER (+4 bis +12 dB, Kanäle wählbar) |
 | **5.11** | Stream-Check (auf Wunsch beim Start von OBS), ZG01 im Ducking, Akku-Sparmodus, „Nur Geändertes“ in den OPTIONEN |
 | **5.10** | Gleichschritt überall (Spektrum, VU-Fenster, Stereo-Bild, Oszilloskop, RGB) und schneller starten (Startprofil, Startzeit in der Bild-Statistik) |

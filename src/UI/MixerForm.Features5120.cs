@@ -165,7 +165,7 @@ namespace Mischpult.UI
         {
             p.Section("Bass-Boost");
             p.Toggle("Bass-Boost (Taste BASS)", "Neben GEHÖRSCHUTZ am MASTER eine Taste BASS: hebt die Tiefen an (bis 120 Hz) – für Musik, Filme und Spiele. Sprach-Kanäle (die das Ducking auslösen) sind zuerst ausgenommen, " +
-                    "damit Stimmen nicht dröhnen. Rechtsklick auf BASS: Stärke und Kanäle. Auch als Tastenkürzel und in der Kopfleiste. Braucht wie der EQ Windows 10 Version 2004 oder neuer.",
+                    "damit Stimmen nicht dröhnen. Rechtsklick auf BASS: Stärke und Kanäle. Auch als Tastenkürzel und in der Kopfleiste. Solange er an ist, laufen die Kanäle wie beim EQ durch das Mischpult (ca. 30–50 ms Verzögerung). Braucht Windows 10 Version 2004 oder neuer.",
                 () => _settings.BassKeyOn, v => SetBassKey5120(v));
             p.Toggle("Bass-Boost an", () => BassText5120(), () => _settings.BassOn, v => { if (v != _settings.BassOn) SetBass5120(v, false); })
                 .Visible = () => _settings.BassKeyOn;

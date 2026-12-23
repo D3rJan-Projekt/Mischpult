@@ -1231,7 +1231,7 @@ namespace Mischpult.UI
 
             if (_snap.Error != null) { _baseStatus = _snap.Error; _baseWarning = true; }
             else if (_snap.Devices.Length == 0 && _snap.Structure != "") { _baseStatus = "Kein Ausgabegerät gefunden"; _baseWarning = true; }
-            else if (_snap.EqStatus != null && (_settings.LoudOn || _settings.Channels.Any(c => c.EqOn || c.CompOn || c.AutoOn || _settings.NightMode)) && _snap.Structure != "")
+            else if (_snap.EqStatus != null && (_settings.LoudOn || (_settings.BassKeyOn && _settings.BassOn) || _settings.Channels.Any(c => c.EqOn || c.CompOn || c.AutoOn || _settings.NightMode)) && _snap.Structure != "")
             { _baseStatus = _snap.EqStatus; _baseWarning = true; }
             else if (MultiOutput && !_snap.RoutingSupported && _snap.Structure != "" && _settings.Channels.Any(c => c.OutputDevice != null))
             { _baseStatus = "App-Umleitung auf diesem Windows nicht verfügbar"; _baseWarning = true; }
