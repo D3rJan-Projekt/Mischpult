@@ -81,7 +81,9 @@ namespace Mischpult.UI
         /// <summary>Farbschema, Akzentfarbe und Design-Stil setzen (danach alles neu zeichnen).</summary>
         public static void ApplyScheme(int scheme, int accent, int style)
         {
-            Design = Math.Max(0, Math.Min(LastDesign, style));   // 4.0: 9 Carbon, 10 Holz & Messing
+            Design = Math.Max(0, Math.Min(LastDesign, style));
+            if (ProLook) Design = BaseStyleOf(Design) == StyleLight ? StyleLight : StyleModern;   // 5.13: flache Grundlage
+              // 4.0: 9 Carbon, 10 Holz & Messing
             Vintage = Design == StyleVintage;
             Style = BaseStyleOf(Design);
             Color c(int r, int g, int b) => Color.FromArgb(r, g, b);
@@ -116,6 +118,7 @@ namespace Mischpult.UI
             Designs420(Math.Max(0, Math.Min(2, scheme)));     // 4.2: Synthwave, Retro-Game, Cockpit
             Designs430(Math.Max(0, Math.Min(2, scheme)));     // 4.3: Steampunk, Arktis, Japan
             Designs500(Math.Max(0, Math.Min(2, scheme)));     // 5.0: Digitalpult
+            if (ProLook) ProColors(Math.Max(0, Math.Min(2, scheme)));   // 5.13
             ApplyCustom();                                    // 2.20: eigene Farben (Design-Editor)
             ApplyAccentOverride();                            // 3.2: Akzent von Windows oder vom Album-Cover
             if (NixieBar) SegOff = NixieOff;                  // 4.0: Nixie-Balken (unbeleuchtete Kathode)
@@ -273,6 +276,7 @@ namespace Mischpult.UI
         /// <summary>Gehaeuse-Panel eines Kanalzugs: eloxiertes, gebuerstetes Aluminium mit Fase.</summary>
         public static void DrawPanel(Graphics g, RectangleF r, float rad, Color? tint = null)
         {
+            if (ProLook) { ProPanel(g, r, rad); return; }   // 5.13
             if (Style != StyleStudio) { StyledPanel(g, r, rad, tint); DrawPanelMaterial(g, r, rad); PanelDeco400(g, r, rad, tint); return; }
             // weicher Schatten
             for (int i = 4; i >= 1; i--)
@@ -348,6 +352,12 @@ namespace Mischpult.UI
         public static void DrawKey(Graphics g, RectangleF r, string text, bool on, Color litColor, bool hover, bool half = false)
         {
             litColor = KeyLit(text, litColor);   // 3.1: eigene Tasten-Farben
+            if (ProLook)   // 5.13
+            {
+                if (on && LitRedraw != null) LitRedraw.Add(() => ProKey(g, r, text, true, litColor, hover, half));
+                ProKey(g, r, text, on, litColor, hover, half);
+                return;
+            }
             if (KeyShape == 6)
             {
                 // 4.0 finale: Pads (leuchten von innen)
@@ -464,6 +474,7 @@ namespace Mischpult.UI
         public static void DrawLcd(Graphics g, RectangleF r, string text, Color? color = null)
         {
             if (LitRedraw != null) { LitRedraw.Add(() => DrawLcd(g, r, text, color)); return; }   // Anzeige leuchtet: abends hell (nach dem Abdunkeln)
+            if (ProLook) { ProLcd(g, r, text, color ?? LcdText); return; }   // 5.13
             if (EffLcd != 0)   // gewaehlter LCD-Stil (OPTIONEN → Aussehen), bei Vintage Nixie
             {
                 bool dim = color.HasValue && color.Value.ToArgb() == Darken(LcdText, 0.45f).ToArgb();
@@ -524,6 +535,7 @@ namespace Mischpult.UI
         /// <summary>Drehregler mit LED-Kranz.</summary>
         public static void DrawKnob(Graphics g, PointF c, float radius, float value, Color led, bool bipolar, bool hover, float ringOffset = 6f, int dots = 15)
         {
+            if (ProLook) { ProKnob(g, c, radius, value, led, bipolar, hover, ringOffset); return; }   // 5.13
             if (Style != StyleStudio && Style != StyleClassic)
             {
                 if (KnobRing) DrawKnobRing(g, c, radius, value, led, bipolar, ringOffset);   // 3.3: LED-Kranz statt Bogen
@@ -565,6 +577,7 @@ namespace Mischpult.UI
         /// <summary>Faderkappe. master = rote Kappe.</summary>
         public static void DrawFaderCap(Graphics g, RectangleF r, bool master, bool hover, Color accent)
         {
+            if (ProLook) { ProCap(g, r, master, hover, accent); return; }   // 5.13
             if (CapShape == 5) { DrawDishCap(g, r, master, hover, accent); return; }   // 3.4.6: Griffmulde
             if (EffCap != 0 && !master) { DrawChosenCap(g, r, hover, accent); return; }   // gewaehlte Kappe (MASTER bleibt rot)
             if (Style != StyleStudio && Style != StyleClassic) { StyledFaderCap(g, r, master, hover, accent); return; }
@@ -626,6 +639,7 @@ namespace Mischpult.UI
         /// <summary>Kleines LED-Symbol.</summary>
         public static void DrawLed(Graphics g, float cx, float cy, float r, Color c, bool on)
         {
+            if (ProLook) { ProLed(g, cx, cy, r, c, on); return; }   // 5.13
             if (on)
             {
                 FillEllipse(g, Alpha(c, 55), cx, cy, r * 2.3f);

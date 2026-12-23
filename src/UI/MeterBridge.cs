@@ -1512,7 +1512,7 @@ namespace Mischpult.UI
             Color col = s.DisplayColor;
             var w = c.Win;
             // Fenster
-            Theme.FillRound(g, Color.FromArgb(0x0b, 0x0c, 0x0f), w, Theme.F(5));
+            Theme.FillRound(g, Theme.ProLook && !Theme.IsLight ? Theme.PanelBottom : Color.FromArgb(0x0b, 0x0c, 0x0f), w, Theme.F(5));
             if (s.IsHot)
                 using (var b = Theme.Solid580(Color.FromArgb(14, 255, 255, 255))) Theme.FillRound(g, b, w, Theme.F(5));
             Theme.StrokeRound(g, s.IsHot ? Theme.Alpha(Theme.Lighten(col, 0.2f), 170) : Color.FromArgb(0x24, 0x27, 0x2d), Theme.F(s.IsHot ? 1.5f : 1f), w, Theme.F(5));
@@ -1580,10 +1580,10 @@ namespace Mischpult.UI
                 if (!dim && !on && !isHold && !isPre && !isPk && agf <= 0.02f) continue;
                 float y = bar.Bottom - (i + 1) * step + SegGap;
                 var col = SegColor((i + 1f) / n, c);
-                _brush.Color = dim ? Theme.Mix(Color.FromArgb(0x13, 0x15, 0x18), col, dimmed ? 0.06f : 0.14f)
+                _brush.Color = dim ? Theme.Unlit(Color.FromArgb(0x13, 0x15, 0x18), col, dimmed ? 0.06f : 0.14f)
                              : isPk && !isHold ? Theme.Mix(Color.FromArgb(0x13, 0x15, 0x18), col, 0.5f)
                              : !on && !isHold && agf > 0.02f ? Theme.Mix(Color.FromArgb(0x13, 0x15, 0x18), col, 0.12f + 0.5f * agf)
-                             : isPre && !on && !isHold ? Theme.Mix(Theme.MeterGhost, col, 0.14f) : col;
+                             : isPre && !on && !isHold ? Theme.GhostSeg(col) : col;
                 Theme.FillSeg(g, _brush, bar.X, y, bar.Width, SegH);
             }
         }

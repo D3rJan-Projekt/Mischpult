@@ -44,7 +44,7 @@ namespace Mischpult.UI
         public static int VuLight;
 
         /// <summary>Seitenteil, das gerade gezeigt wird (0 = keins, 2 Holz, 3 Carbon, 4 Alu).</summary>
-        public static int EffCheek => CheekStyle == 0 ? (Vintage || Hifi || Brass ? 2 : Carbon ? 3 : 0) : CheekStyle == 1 ? 0 : CheekStyle;
+        public static int EffCheek => ProLook ? 0 : CheekStyle == 0 ? (Vintage || Hifi || Brass ? 2 : Carbon ? 3 : 0) : CheekStyle == 1 ? 0 : CheekStyle;
 
         // ================================================================ Material der Zuege
 

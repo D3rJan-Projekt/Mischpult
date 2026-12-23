@@ -99,7 +99,7 @@ namespace Mischpult.UI
         /// <summary>Lage und Zustand der Lampe berechnen; bei Aenderung alles Betroffene neu zeichnen.</summary>
         private void UpdateLamp(bool force)
         {
-            int mode = LampMode;
+            int mode = Theme.ProLook ? 0 : LampMode;   // 5.13
             bool show = mode != 0 && _channelHost != null && _channelHost.Visible;
             bool on = show && (mode == 1 || (mode == 2 && Theme.NightOn));
             float frac = (_settings.LampPos ?? 1) == 0 ? 0.25f : (_settings.LampPos ?? 1) == 2 ? 0.75f : 0.5f;

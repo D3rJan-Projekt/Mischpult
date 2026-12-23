@@ -41,7 +41,7 @@ namespace Mischpult.UI
                 case 3: return Luminous(ch);
                 case 4: return CustomLow;   // 3.2
             }
-            return ClassicLow;
+            return ProLook ? ProLow : ClassicLow;   // 5.13
         }
 
         public static Color MeterMid(Color ch)
@@ -53,7 +53,7 @@ namespace Mischpult.UI
                 case 3: return Lighten(Luminous(ch), 0.45f);
                 case 4: return CustomMid;   // 3.2
             }
-            return ClassicMid;
+            return ProLook ? ProMid : ClassicMid;   // 5.13
         }
 
         /// <summary>Farbe eines Pegel-Segments (frac 0..1 von unten). Bis lowTo "unten", bis midTo "Mitte", darueber rot.</summary>
@@ -69,7 +69,7 @@ namespace Mischpult.UI
         public static readonly string[] LcdStyleNames = { "Passend", "Grünes LCD", "Rote LED", "Nixie", "VFD", "Punktmatrix" };
 
         /// <summary>Tatsaechlich benutzter Stil: "passend" heisst beim Design Vintage Nixie-Roehren.</summary>
-        public static int EffLcd => LcdStyle != 0 ? LcdStyle : Vintage || Brass ? 3 : Carbon ? 2 : SynthDesign ? 4 : RetroDesign ? 5 : SteamDesign ? 3 : 0;   // 4.2: Synthwave VFD, Retro Punktmatrix
+        public static int EffLcd => ProLook ? 0 : LcdStyle != 0 ? LcdStyle : Vintage || Brass ? 3 : Carbon ? 2 : SynthDesign ? 4 : RetroDesign ? 5 : SteamDesign ? 3 : 0;   // 4.2: Synthwave VFD, Retro Punktmatrix
 
         /// <summary>Hintergrund und Schrift der Zahlen-Anzeigen (auch fuer die kleinen dB-Kaestchen).</summary>
         public static void LcdColors(out Color bg, out Color fg)

@@ -44,7 +44,7 @@ namespace Mischpult.UI
         public static int Style = StyleStudio;
         public static bool IsLight => Style == StyleLight;
         /// <summary>Ecken der Kanalzuege.</summary>
-        public static float PanelRad => F(Style == StyleModern || Style == StyleLight ? 10f : Style == StyleNeon ? 8f : 7f);
+        public static float PanelRad => F(ProLook ? 5f : Style == StyleModern || Style == StyleLight ? 10f : Style == StyleNeon ? 8f : 7f);
 
         // ---------------------------------------------------------------- Tokens (Standard = Studio, dunkel)
         /// <summary>Werte-Text auf normalem Hintergrund (nicht im LCD), z. B. Balance "L20".</summary>
@@ -280,6 +280,7 @@ namespace Mischpult.UI
             float rad = PanelRad;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (ProLook) col = ProTone(col);   // 5.13
             if (Style == StyleNeon)
             {
                 using (var path = RoundTopBand(panel, rad, F(16)))
@@ -311,6 +312,7 @@ namespace Mischpult.UI
         /// <summary>Fassung um das Namensschild.</summary>
         public static void DrawPlateRim(Graphics g, RectangleF nr)
         {
+            if (ProLook) return;   // 5.13
             if (Style == StyleStudio || Style == StyleClassic)
                 FillRound(g, PlateRim, RectangleF.Inflate(nr, F(1.5f), F(1.5f)), F(4.5f));
             else if (Style == StyleLight)
@@ -320,13 +322,14 @@ namespace Mischpult.UI
         /// <summary>Zusaetzlicher Glanz auf dem Namensschild der Kanaele (nur Metall/Klassisch).</summary>
         public static void DrawNameGloss(Graphics g, RectangleF nr)
         {
+            if (ProLook) return;   // 5.13
             if (TapePlates || DigitalPlates || DymoPlates || (Style != StyleStudio && Style != StyleClassic)) return;
             using (var b = Theme.Grad580(new RectangleF(nr.X, nr.Y, nr.Width, nr.Height / 2 + 1), Color.FromArgb(60, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
                 FillRound(g, b, new RectangleF(nr.X + F(1), nr.Y + F(1), nr.Width - F(2), nr.Height / 2), F(3));
         }
 
         /// <summary>Schriftfarbe auf dem Namensschild.</summary>
-        public static Color PlateText(Color bg) => DymoPlates ? Color.FromArgb(0xf6, 0xf6, 0xf2) : TapePlates ? TapeInk : DigitalPlates ? DigitalInk(bg) : BigConsole ? ConsoleInk : Style == StyleNeon ? Lighten(bg, 0.5f) : TextOn(bg);
+        public static Color PlateText(Color bg) => ProLook ? Text : DymoPlates ? Color.FromArgb(0xf6, 0xf6, 0xf2) : TapePlates ? TapeInk : DigitalPlates ? DigitalInk(bg) : BigConsole ? ConsoleInk : Style == StyleNeon ? Lighten(bg, 0.5f) : TextOn(bg);
 
         /// <summary>Vertieftes Feld (Apps, Geraete-Info, Gruppe ...).</summary>
         public static void DrawWell(Graphics g, RectangleF r, bool hover)

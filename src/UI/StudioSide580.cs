@@ -110,7 +110,7 @@ namespace Mischpult.UI
                 void A(long v) { h = (h ^ v) * 1099511628211L; }
                 long S(string s) => s == null ? 7 : s.GetHashCode();
                 A(Width); A(Height); A(DesignColors ? 1 : 2); A(Big.GetHashCode()); A(Theme.S.GetHashCode());
-                A(Theme.Design.GetHashCode()); A(Theme.Accent.ToArgb()); A(Theme.PanelTop.ToArgb()); A(Theme.KeyTop.ToArgb()); A(Theme.LcdBg.ToArgb());
+                A(Theme.Design.GetHashCode()); A(Theme.ProLook ? 1 : 0); A(Theme.Accent.ToArgb()); A(Theme.PanelTop.ToArgb()); A(Theme.KeyTop.ToArgb()); A(Theme.LcdBg.ToArgb());
                 A((Parent?.BackColor ?? Theme.Body).ToArgb());
                 A(S(_hover != null && !IsListId(_hover) ? _hover : null));
                 A(S(_down != null && !IsListId(_down) ? _down : null));

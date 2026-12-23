@@ -159,6 +159,7 @@ namespace Mischpult.UI
         /// <summary>Hinterleuchtetes Namensschild in Kanalfarbe (Text zeichnet der Zug danach).</summary>
         public static void DrawNamePlate(Graphics g, RectangleF r, Color bg)
         {
+            if (ProLook) { ProPlate(g, r, bg); return; }   // 5.13
             if (DymoPlates) { DrawDymoPlate(g, r, bg); return; }   // 3.3
             if (TapePlates) { DrawTapePlate(g, r, bg); return; }   // 2.18
             if (DigitalPlates) { DrawDigitalPlate(g, r, bg); return; }

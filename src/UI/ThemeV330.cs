@@ -320,6 +320,7 @@ namespace Mischpult.UI
         /// <summary>Feine Kratzer, Abrieb und blasse Stellen auf dem Zug (immer gleich fuer denselben Zug).</summary>
         public static void DrawWear(Graphics g, RectangleF r, int seed)
         {
+            if (ProLook) return;   // 5.13
             if (Wear <= 0 || r.Width < 10) return;
             var rnd = new Random(seed);
             var sm = g.SmoothingMode;
@@ -354,6 +355,7 @@ namespace Mischpult.UI
         /// <summary>Abgegriffene Faderkappe: in der Mitte heller, Kanten matt.</summary>
         public static void DrawCapWear(Graphics g, RectangleF cap)
         {
+            if (ProLook) return;   // 5.13
             if (Wear <= 0) return;
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;

@@ -25,6 +25,13 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.13 – Profi-Look
+
+- **Profi-Look** (Standard aus): ruhig wie an einem großen Studiopult – flache, neutrale Flächen, klare Schrift, schmale Faderkappen, die keine Zahlen mehr verdecken. Die Kanalfarbe steht nur noch als Kante, Nummer und Strich auf dem Fader; hell leuchtet nur, was wichtig ist (MUTE, SOLO, PEAK). Ohne Pultlampe, bunten Rand, Leuchtspuren und Saison-Deko. Legt sich über jedes Design: Farbschema und Akzentfarbe gelten weiter, helle Designs bleiben hell. Aus = alles genau wie vorher. Schalter: OPTIONEN → Aussehen → „Profi-Look“ oder Rechtsklick auf OPTIONEN.
+- **Behoben**: Im hellen Design waren die Namen in der Züge-Liste der Studio-Leiste nicht zu lesen.
+
+![Profi-Look](bilder/profi-look.png)
+
 ## Neu in 5.12.1 – Korrekturen
 
 - **ZG01 im Ducking**: Sprach jemand kurz nach einer Pause weiter, konnte der ZG01-Regler nach und nach leiser werden – jetzt kommt er immer genau auf den alten Wert zurück. Nach einem Absturz klappt das Zurückstellen auch, wenn das ZG01 erst später verbunden ist.
@@ -462,6 +469,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.13** | Profi-Look: ruhige, flache Optik für jedes Design |
 | **5.12.1** | Korrekturen: ZG01 im Ducking kommt genau zurück, Bass-Boost-Hinweis |
 | **5.12** | Bass-Boost: Taste BASS am MASTER (+4 bis +12 dB, Kanäle wählbar) |
 | **5.11** | Stream-Check (auf Wunsch beim Start von OBS), ZG01 im Ducking, Akku-Sparmodus, „Nur Geändertes“ in den OPTIONEN |

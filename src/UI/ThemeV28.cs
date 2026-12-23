@@ -213,6 +213,7 @@ namespace Mischpult.UI
         /// </summary>
         public static void DrawLens(Graphics g, RectangleF r, string text, Color c, bool on, float fontPx = 8.5f)
         {
+            if (ProLook) { ProLens(g, r, text, c, on, fontPx); return; }   // 5.13
             float rad = KeyRad(Style == StyleModern || Style == StyleLight ? F(4) : F(3), r);   // 3.1: Tasten-Form
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;

@@ -77,12 +77,12 @@ namespace Mischpult.UI
         }
 
         public Color AmbiColor => _ambiCol;
-        public bool AmbiOn => !_settings.AmbilightOff;
+        public bool AmbiOn => !_settings.AmbilightOff && !Theme.ProLook;
         public float AmbiLevel => _ambiLevel;
 
         private void TickAmbilight(float dt)
         {
-            if (_settings.AmbilightOff || _ambiL == null) return;
+            if (!AmbiOn || _ambiL == null) return;
             // Farbe des lautesten Kanals, Helligkeit mit der Musik
             float best = 0f; Color target = _ambiCol;
             foreach (var s in _channelStrips)

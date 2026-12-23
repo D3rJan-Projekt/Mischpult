@@ -216,7 +216,7 @@ namespace Mischpult.UI
         /// <summary>Leucht-Effekte aus Einstellungen und Spiele-Modus setzen. repaint: betroffene Anzeigen neu zeichnen.</summary>
         private void ApplyFxStatics(bool repaint)
         {
-            bool save = GameFxSaving;
+            bool save = GameFxSaving || Theme.ProLook;   // 5.13
             bool halo = !_settings.LedHaloOff && !save, ag = !_settings.LedAfterglowOff && !save, glow = !_settings.FaderGlowOff && !save;
             bool changed = halo != Theme.LedHalo || ag != Theme.LedAfterglow || glow != StripBase.FaderGlowOn;
             Theme.LedHalo = halo;

@@ -344,12 +344,12 @@ namespace Mischpult.UI
             float top = Theme.F(TopSection);
             FaderArea = new RectangleF(Theme.F(4), top, W - Theme.F(8), Math.Max(Theme.F(40), faderBottom - top));
 
-            CapW = Theme.F(Narrow ? 26 : 32); CapH = Theme.F(Theme.CapHeightPx);   // 3.1: Kappen-Form
+            CapW = Theme.F(Theme.ProLook ? (Narrow ? 22 : 24) : Narrow ? 26 : 32); CapH = Theme.F(Theme.CapHeightPx);   // 3.1: Kappen-Form
             float meterW = Theme.F(Narrow ? 5 : MeterBarWidth), gap = Theme.F(2);
             float grW = GrShown ? Theme.F(Narrow ? 4 : 5) : 0f, grGap = GrShown ? Theme.F(2) : 0f;
             float meterRight = PanelRect.Right - Theme.F(Narrow ? 6 : 8) - grW - grGap;
             float meterX = meterRight - meterW * 2 - gap;
-            SlotX = (float)Math.Round(Theme.F(10) + Theme.F(Narrow ? 18 : 26) + CapW / 2 + Theme.F(FaderShift));   // 3.4.5: breite Zuege – Fader mehr zur Mitte
+            SlotX = (float)Math.Round(Theme.F(10) + Theme.F(Narrow ? 18 : 26) + Theme.F(Narrow ? 26 : 32) / 2 + Theme.F(FaderShift));   // 3.4.5: breite Zuege – Fader mehr zur Mitte
 
             TravelTop = FaderArea.Y + Theme.F(12) + CapH / 2 - Theme.F(4);
             TravelBottom = FaderArea.Bottom - CapH / 2 - Theme.F(2);
@@ -509,7 +509,7 @@ namespace Mischpult.UI
                 else { DrawFaderFill(g, liveFader); DrawFaderCap(g, liveFader); }
                 g.Restore(st);
             }
-            if (CapGlowOn && _faderGlowQ >= 0 && IsDirty(CapGlowBounds)) DrawCapGlow(g);   // 3.3
+            if (CapGlowOn && !Theme.ProLook && _faderGlowQ >= 0 && IsDirty(CapGlowBounds)) DrawCapGlow(g);   // 3.3
             // MUTE leuchtet (live gezeichnet, damit es blinken kann)
             if (MuteBlink && MuteLit && !_blinkDark && !MapTop(MuteKey).IsEmpty && IsDirty(MuteBounds))
             {
@@ -756,7 +756,7 @@ namespace Mischpult.UI
             float capY = PosToY(pos);
             var fill = new RectangleF(SlotX - Theme.F(1), capY, Theme.F(2), TravelBottom - capY + Theme.F(3));
             if (fill.Height > 0)
-                using (var b = Theme.Solid580(Theme.Alpha(AccentColor, Dimmed ? 60 : 150))) g.FillRectangle(b, fill);
+                using (var b = Theme.Solid580(Theme.Alpha(Theme.ProLook ? Theme.ProTone(AccentColor) : AccentColor, Dimmed ? 60 : 150))) g.FillRectangle(b, fill);
         }
 
         private void DrawFaderCap(Graphics g, float pos)
@@ -863,7 +863,7 @@ namespace Mischpult.UI
             for (int i = Math.Max(0, from); i < Math.Min(n, to); i++)
             {
                 float y = bar.Bottom - (i + 1) * step + _segGap;
-                Theme.FillSeg(g, Seg(Theme.Mix(Theme.MeterGhost, SegColor((i + 1f) / n), 0.14f)), bar.X, y, bar.Width, _segH);
+                Theme.FillSeg(g, Seg(Theme.GhostSeg(SegColor((i + 1f) / n))), bar.X, y, bar.Width, _segH);
             }
         }
 
@@ -878,7 +878,7 @@ namespace Mischpult.UI
                 if (!dim && !on && !isHold && !isPk) continue;
                 float y = bar.Bottom - (i + 1) * step + _segGap;
                 var c = SegColor((i + 1f) / n);
-                Theme.FillSeg(g, Seg(dim ? Theme.Mix(Theme.SegOff, c, Dimmed ? 0.06f : 0.13f) : isPk && !isHold ? Theme.Mix(Theme.SegOff, c, 0.5f) : c), bar.X, y, bar.Width, _segH);
+                Theme.FillSeg(g, Seg(dim ? Theme.Unlit(Theme.SegOff, c, Dimmed ? 0.06f : 0.13f) : isPk && !isHold ? Theme.Mix(Theme.SegOff, c, 0.5f) : c), bar.X, y, bar.Width, _segH);
             }
         }
 
@@ -1236,7 +1236,7 @@ namespace Mischpult.UI
         {
             if (GrRect.IsEmpty || _grSegs <= 0) return;
             float step = _segH + _segGap;
-            var b = Seg(dim ? Theme.Mix(Theme.SegOff, GrColor, Dimmed ? 0.06f : 0.16f) : GrColor);
+            var b = Seg(dim ? Theme.Unlit(Theme.SegOff, GrColor, Dimmed ? 0.06f : 0.16f) : GrColor);
             for (int i = 0; i < _grSegs; i++)
             {
                 if (!dim && i >= lit) break;
@@ -1256,7 +1256,7 @@ namespace Mischpult.UI
 
         private void UpdateGlow(float frac)
         {
-            if (!GlowOn) { if (_glowStep != 0) { _glowStep = 0; Invalidate(GlowBounds); } return; }
+            if (!GlowOn || Theme.ProLook) { if (_glowStep != 0) { _glowStep = 0; Invalidate(GlowBounds); } return; }
             // erst ab etwa -30 dB, voll bei etwa -3 dB
             float s = Math.Max(0f, Math.Min(1f, (frac - 0.38f) / 0.5f));
             int step = (int)(s * GlowSteps + 0.5f);
@@ -1323,6 +1323,14 @@ namespace Mischpult.UI
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Color fg = Theme.PlateText(plate);
+            if (Theme.ProLook)   // 5.13: Nummer in der Kanalfarbe auf neutralem Schild
+            {
+                var pc = Theme.ProTone(plate);
+                Theme.FillRound(g, pc, r, Theme.F(2.5f));
+                g.SmoothingMode = sm;
+                using (var b = Theme.Solid580(Theme.TextOn(pc))) Theme.Str(g, t, Theme.Ui(10f, FontStyle.Bold), b, r, Theme.Center);
+                return;
+            }
             Theme.FillRound(g, Theme.Alpha(fg, Theme.Style == Theme.StyleNeon ? 60 : 225), r, Theme.F(3));
             g.SmoothingMode = sm;
             using (var b = Theme.Solid580(Theme.DymoPlates ? Theme.DymoTape(plate) : Theme.TapePlates ? Theme.TapeColor : Theme.DigitalPlates ? Theme.DigitalPlateBg : Theme.Style == Theme.StyleNeon ? fg : plate))

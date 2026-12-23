@@ -257,7 +257,7 @@ namespace Mischpult.UI
         public static readonly string[] CapShapeNames = { "Wie im Design", "Kurz", "Lang", "Rund", "Flach", "Griffmulde" };   // 3.4.6: Griffmulde
 
         /// <summary>Hoehe der Faderkappe (logische Pixel) je nach Form.</summary>
-        public static float CapHeightPx => CapShape == 1 ? 15f : CapShape == 2 ? 28f : CapShape == 4 ? 11f : CapShape == 5 ? 22f : 20f;
+        public static float CapHeightPx => ProLook ? 26 : CapShape == 1 ? 15f : CapShape == 2 ? 28f : CapShape == 4 ? 11f : CapShape == 5 ? 22f : 20f;
 
         /// <summary>Ecken der Faderkappe: rund = Halbkreise, sonst wie im Design.</summary>
         public static float CapRad(float def, RectangleF r) => CapShape == 3 ? Math.Min(r.Width, r.Height) / 2f : def;

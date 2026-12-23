@@ -56,7 +56,8 @@ namespace Mischpult.UI
         private static readonly Color LblBlue = Color.FromArgb(0x9a, 0xa8, 0xc2), EdgeBlue = Color.FromArgb(0x2d, 0x3e, 0x61);
 
         /// <summary>5.3.1: in den Farben des Designs (Panel, Tasten, Display, Akzent) statt im festen Digitalpult-Blau.</summary>
-        public bool DesignColors;
+        public bool DesignColorsSet;
+        public bool DesignColors { get => DesignColorsSet || Theme.ProLook; set => DesignColorsSet = value; }   // 5.13
         private Color Lbl => DesignColors ? Theme.TextDim : LblBlue;
         private Color EdgeC => DesignColors ? Theme.PanelEdge : EdgeBlue;
 
@@ -242,6 +243,14 @@ namespace Mischpult.UI
                 : it.Id == "mall" || it.Id == "rec" || (it.Id != null && it.Id.StartsWith("k:mute:")) ? Theme.MuteRed
                 : Theme.Accent;
             Color top, bot, fg, edge;
+            if (Theme.ProLook)   // 5.13
+            {
+                Theme.ProSideKey(lit, lit == Theme.MuteRed, hov || down, out var pf, out var pe, out fg);
+                Theme.FillRound(g, pf, r, Theme.F(4));
+                Theme.StrokeRound(g, pe, 1f, r, Theme.F(4));
+                KeyText(g, r, it, fg);
+                return;
+            }
             if (lit.IsEmpty)
             {
                 top = hov ? Theme.KeyHoverTop : Theme.KeyTop;

@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.13", "Profi-Look: ruhige, flache Optik über jedem Design – Kanalfarbe nur als Kante, Nummer und Fader-Strich, hell leuchten nur MUTE, SOLO und PEAK. Helles Design: Namen in der Züge-Liste wieder lesbar." },
             new[] { "5.12.1", "ZG01 im Ducking: Regler kommen auch bei kurzen Sprechpausen und nach einem Absturz genau auf den alten Wert zurück. Bass-Boost: Hinweis in der Statuszeile, wenn Windows ihn nicht kann." },
             new[] { "5.12", "Bass-Boost: Taste BASS am MASTER (+4 bis +12 dB, Kanäle wählbar, Sprach-Kanäle zuerst ausgenommen, gegen Übersteuern etwas leiser), auch als Tastenkürzel, Kopfleisten-Taste, im Schnellmenü und im Infobereich." },
             new[] { "5.11", "Stream-Check (Mikro, ZG01, Stream-Mix, Kanäle, Pegel – mit Knopf zum Beheben, auf Wunsch beim Start von OBS), ZG01 im Ducking (GAME/VOICE über ZGDeck), Akku-Sparmodus für Laptops und „Nur Geändertes“ in den OPTIONEN mit „Auf Standard zurück“." },

@@ -44,8 +44,8 @@ namespace Mischpult.UI
             g.SetClip(clip, CombineMode.Intersect);
             float y = r.Y + pad - _listScroll;
             bool first = true;
-            Color txt = DesignColors ? Theme.Text : Color.FromArgb(0xe6, 0xec, 0xf5);
-            Color faint = DesignColors ? Theme.TextFaint : Color.FromArgb(0x5e, 0x6b, 0x80);
+            Color txt = DesignColors ? (Theme.IsLight ? Color.FromArgb(0xe8, 0xeb, 0xef) : Theme.Text) : Color.FromArgb(0xe6, 0xec, 0xf5);
+            Color faint = DesignColors ? (Theme.IsLight ? Color.FromArgb(0x8b, 0x94, 0xa0) : Theme.TextFaint) : Color.FromArgb(0x5e, 0x6b, 0x80);
             foreach (var e in entries)
             {
                 float h = e.Kind == 2 ? HeadH : RowH;

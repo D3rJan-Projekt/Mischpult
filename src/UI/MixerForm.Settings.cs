@@ -129,7 +129,8 @@ namespace Mischpult.UI
             // ------------------------------------------------------------ Aussehen
             p = new SPage("Aussehen", "", "Design, Farben und Aufbau des Pults.");
             p.Section("Design");
-            p.Choice("Design", () => Theme.StyleHints[Math.Max(0, Math.Min(Theme.StyleHints.Length - 1, _settings.UiStyle))],
+            AddProLook5130(p);   // 5.13
+            p.Choice("Design", () => Theme.StyleHints[Math.Max(0, Math.Min(Theme.StyleHints.Length - 1, _settings.UiStyle))] + (_settings.ProLookOn ? " – gerade liegt der Profi-Look darüber" : ""),
                 Theme.StyleNames, () => _settings.UiStyle, i => SetScheme(_settings.ColorScheme, _settings.AccentColor, i));
             p.Choice("Farbschema", () => "Grundfarbe des Pults.", Theme.SchemeNames, () => _settings.ColorScheme, i => SetScheme(i, _settings.AccentColor));
             p.Swatches("Akzentfarbe", Enumerable.Range(0, Theme.AccentNames.Length).Select(Theme.AccentPreview).ToArray(), Theme.AccentNames,

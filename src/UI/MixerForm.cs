@@ -98,6 +98,8 @@ namespace Mischpult.UI
                         settings.Channels[ci].WidthPx = px;
                 }
             }
+            if (demo && DemoOn("PROLOOK")) settings.ProLookOn = true;
+            Theme.ProLook = settings.ProLookOn;   // 5.13
             Theme.ApplyScheme(settings.ColorScheme, settings.AccentColor, settings.UiStyle);
             StripBase.SignalLeds = !settings.SignalLedOff;
             StripBase.PeakLeds = !settings.PeakLedOff;
@@ -2264,6 +2266,7 @@ namespace Mischpult.UI
             m.Items.Add(new ToolStripMenuItem("Alle Züge (Name, Farbe, Icon, Beschreibung) …", null, (s, e) => ShowAllStrips560()));   // 5.6
             AddMenu5110(m);   // 5.11: Stream-Check
             AddMenu5120(m);   // 5.12: Bass-Boost
+            AddMenu5130(m);   // 5.13: Profi-Look
             if (MultiOutput)
             {
                 var outs = new ToolStripMenuItem("Ausgänge anzeigen");

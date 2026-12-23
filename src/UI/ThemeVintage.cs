@@ -150,6 +150,7 @@ namespace Mischpult.UI
         /// <summary>Farbige Einlage in der Faderkappe (wie farbige Kappen am Pult).</summary>
         public static void DrawCapInsert(Graphics g, RectangleF cap, Color c)
         {
+            if (ProLook) { ProCapLine(g, cap, c); return; }   // 5.13
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float h = Math.Max(3f, F(4.2f));
@@ -165,6 +166,7 @@ namespace Mischpult.UI
         /// <summary>Farbige Kappe oben auf einem Drehknopf.</summary>
         public static void DrawKnobCap(Graphics g, PointF c, float knobRadius, Color col)
         {
+            if (ProLook) return;   // 5.13
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float r = knobRadius * 0.42f;

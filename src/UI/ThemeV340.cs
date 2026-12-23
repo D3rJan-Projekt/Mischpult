@@ -461,6 +461,7 @@ namespace Mischpult.UI
         /// <summary>Zweite Kanalfarbe als Verlauf ueber das Namensschild (links Kanalfarbe, rechts zweite Farbe).</summary>
         public static void DrawTwoToneOverlay(Graphics g, RectangleF r, Color c2, float rad)
         {
+            if (ProLook) return;   // 5.13
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var path = Round(r, rad))
@@ -483,6 +484,7 @@ namespace Mischpult.UI
         /// <summary>3.4: Farbige Einlage der Faderkappe in zwei Farben (Verlauf links → rechts).</summary>
         public static void DrawCapInsert2(Graphics g, RectangleF cap, Color c1, Color c2)
         {
+            if (ProLook) { ProCapLine(g, cap, c1); return; }   // 5.13
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float h = Math.Max(3f, F(4.2f));

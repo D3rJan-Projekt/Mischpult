@@ -53,7 +53,7 @@ namespace Mischpult.UI
         {
             WireOwnTitle();
             if (_demo && int.TryParse(Environment.GetEnvironmentVariable("MISCHPULT_DEMO_SEASON"), out int sm)) _settings.SeasonMode = sm;
-            _top.DecoMode = _settings.SeasonMode;
+            _top.DecoMode = Theme.ProLook ? 1 : _settings.SeasonMode;
             _top.RefreshDeco();
             if (_demo && Environment.GetEnvironmentVariable("MISCHPULT_DEMO_OWNTITLE") == "1") _settings.OwnTitleBar = true;
             ApplyOwnTitle();
@@ -129,7 +129,7 @@ namespace Mischpult.UI
         private void SetSeasonMode(int i)
         {
             _settings.SeasonMode = Math.Max(0, Math.Min(SeasonDeco.AllModes - 1, i));   // 4.0: mehr Deko
-            _top.DecoMode = _settings.SeasonMode;
+            _top.DecoMode = Theme.ProLook ? 1 : _settings.SeasonMode;
             _top.RefreshDeco();
             ScheduleSave();
         }

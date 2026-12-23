@@ -409,7 +409,7 @@ namespace Mischpult.UI
             var ntr = NameTextRect(nr);
             float nfw = NameFitWidth(nr);
             DrawSymbol330(g, nr, bg, ref ntr, ref nfw);   // 3.3: Symbol im Namensschild
-            using (var b = Theme.Solid580(Theme.PlateText(bg)))
+            using (var b = Theme.Solid580(Theme.ProLook && Dimmed ? Theme.TextFaint : Theme.PlateText(bg)))
                 Theme.Str(g, Config.Name, Theme.FitPlate(g, Config.Name, nfw, 12.5f, 8.5f), b, ntr, Theme.Center);
             DrawNote330(g);   // 3.3: Notizzettel
 
