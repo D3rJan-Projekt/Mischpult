@@ -108,7 +108,7 @@ namespace Mischpult.UI
 
         private static void ProCap(Graphics g, RectangleF r, bool master, bool hover, Color accent)
         {
-            if (ProDesk) { DeskCap(g, r, master, hover); return; }
+            if (ProDesk) { DeskCap(g, r, master, hover, accent); return; }
             float rad = F(3);
             FillRound(g, Color.FromArgb(90, 0, 0, 0), new RectangleF(r.X, r.Y + F(2), r.Width, r.Height), rad);
             Color a = C(0xd9dce0), b = C(0xaeb3ba);

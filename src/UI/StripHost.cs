@@ -501,9 +501,9 @@ namespace Mischpult.UI
                     right = Math.Max(right, c.Right + Gap); top = Math.Min(top, c.Top); bottom = Math.Max(bottom, c.Bottom);
                 }
             if (top == int.MaxValue) return;
-            using (var b = Theme.Solid580(Theme.DeskGroove)) g.FillRectangle(b, 0, top - Theme.Px(2), DeskBlanksOn ? ClientSize.Width : right, Theme.Px(2));
+            using (var b = Theme.Solid580(Theme.DeskGroove)) g.FillRectangle(b, 0, top - Theme.Px(2), DeskBlanksOn && Theme.DeskBlanksShown ? ClientSize.Width : right, Theme.Px(2));
             if (DeskBlanksOn && right < ClientSize.Width - Theme.Px(6))
-                Theme.DeskBlanks(g, new RectangleF(right, top, ClientSize.Width - right, bottom - top), Theme.Px(110), 0);
+                Theme.DeskFree(g, new RectangleF(right, top, ClientSize.Width - right, bottom - top), Theme.Px(110));   // 5.15
         }
 
         /// <summary>3.4.6: Zug, dessen rechte Kante bzw. Luecke gerade unter der Maus liegt (zum Breiter-Ziehen).</summary>

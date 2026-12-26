@@ -330,7 +330,7 @@ namespace Mischpult.UI
         }
 
         /// <summary>Schriftfarbe auf dem Namensschild.</summary>
-        public static Color PlateText(Color bg) => ProDesk ? LcdText : ProLook ? Text : DymoPlates ? Color.FromArgb(0xf6, 0xf6, 0xf2) : TapePlates ? TapeInk : DigitalPlates ? DigitalInk(bg) : BigConsole ? ConsoleInk : Style == StyleNeon ? Lighten(bg, 0.5f) : TextOn(bg);
+        public static Color PlateText(Color bg) => ProDesk ? (DeskLitOn ? TextOn(bg) : LcdText) : ProLook ? Text : DymoPlates ? Color.FromArgb(0xf6, 0xf6, 0xf2) : TapePlates ? TapeInk : DigitalPlates ? DigitalInk(bg) : BigConsole ? ConsoleInk : Style == StyleNeon ? Lighten(bg, 0.5f) : TextOn(bg);
 
         /// <summary>Vertieftes Feld (Apps, Geraete-Info, Gruppe ...).</summary>
         public static void DrawWell(Graphics g, RectangleF r, bool hover)

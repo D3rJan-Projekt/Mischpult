@@ -276,11 +276,11 @@ namespace Mischpult.UI
             p.Choice("Oberfläche der Kanalzüge", () => _settings.PanelMaterial == 0 ? "Wie das Design es vorsieht." : _settings.PanelMaterial == 1 ? "Carbon-Gewebe mit Klarlack." : _settings.PanelMaterial == 2 ? "Gebürstetes Aluminium." : _settings.PanelMaterial == 3 ? "Holz-Furnier mit Maserung." : "Genarbtes Leder mit Ziernaht.",
                 Theme.MaterialNames, () => _settings.PanelMaterial, i => SetPanelMaterial(i));
             p.Choice("Seitenteile", () => _settings.CheekStyle == 0 ? "Passend: bei Vintage und Retro-Hi-Fi Holz, sonst keine." : _settings.CheekStyle == 1 ? "Keine Seitenteile." : "Links und rechts am Pult – " + Theme.CheekNames[_settings.CheekStyle] + ".",
-                Theme.CheekNames, () => _settings.CheekStyle, i => SetCheekStyle(i));
+                Theme.CheekNames, () => _settings.CheekStyle, i => SetCheekStyle(i)).Enabled = () => !_settings.ProLookOn;   // 5.15: im Profi-Look ohne Wirkung
             p.Choice("Knöpfe", () => _settings.KnobStyle == 0 ? "Wie das Design es vorsieht." : "Alle Drehknöpfe: " + Theme.KnobStyleNames[_settings.KnobStyle] + ".",
-                Theme.KnobStyleNames, () => _settings.KnobStyle, i => SetKnobStyle(i));
-            p.Choice("Faderkappen", () => _settings.CapStyle == 0 ? "Wie das Design es vorsieht." : "Kappen der Kanäle: " + Theme.CapStyleNames[_settings.CapStyle] + " – die MASTER-Kappe bleibt rot.",
-                Theme.CapStyleNames, () => _settings.CapStyle, i => SetCapStyle(i));
+                Theme.KnobStyleNames, () => _settings.KnobStyle, i => SetKnobStyle(i)).Enabled = () => !_settings.ProLookOn;
+            p.Choice("Faderkappen", () => _settings.ProLookOn ? "Im Profi-Look gilt oben „Kappen am Pult“. Ohne Profi-Look: " + Theme.CapStyleNames[_settings.CapStyle] + "." : _settings.CapStyle == 0 ? "Wie das Design es vorsieht." : "Kappen der Kanäle: " + Theme.CapStyleNames[_settings.CapStyle] + " – die MASTER-Kappe bleibt rot.",
+                Theme.CapStyleNames, () => _settings.CapStyle, i => SetCapStyle(i)).Enabled = () => !_settings.ProLookOn;
             AddCapShape310(p);   // 3.1: Kappen-Form
             AddIconColor310(p);  // 3.1: Kanalfarbe aus dem App-Symbol
             AddSeason310(p);     // 3.1: Saison-Deko

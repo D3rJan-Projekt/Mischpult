@@ -1354,9 +1354,9 @@ namespace Mischpult.UI
             if (Theme.ProLook)   // 5.13: Nummer in der Kanalfarbe auf neutralem Schild
             {
                 var pc = Theme.ProTone(plate);
-                Theme.FillRound(g, pc, r, Theme.F(2.5f));
+                Theme.FillRound(g, Theme.DeskLit ? Theme.DeskGlass : pc, r, Theme.F(2.5f));   // 5.15: auf farbigem Display dunkel
                 g.SmoothingMode = sm;
-                using (var b = Theme.Solid580(Theme.TextOn(pc))) Theme.Str(g, t, Theme.Ui(10f, FontStyle.Bold), b, r, Theme.Center);
+                using (var b = Theme.Solid580(Theme.DeskLit ? Theme.Lighten(pc, 0.25f) : Theme.TextOn(pc))) Theme.Str(g, t, Theme.Ui(10f, FontStyle.Bold), b, r, Theme.Center);
                 return;
             }
             Theme.FillRound(g, Theme.Alpha(fg, Theme.Style == Theme.StyleNeon ? 60 : 225), r, Theme.F(3));

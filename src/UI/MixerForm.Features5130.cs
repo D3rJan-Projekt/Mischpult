@@ -35,6 +35,7 @@ namespace Mischpult.UI
                 () => _settings.ProLookOn, v => SetProLook5130(v));
             p.Choice("Art", () => _settings.ProFlatOn ? "Glatte, ruhige Flächen ohne Tiefe, die Kanalfarbe nur als feine Linie." : "Wie echte Hardware: Metall, eingelassene Displays, Tasten mit Leuchtbalken, Regler mit Lichtkranz, hohe Fader-Kappen, Blindplatten.",
                 new[] { "Pult", "Flach" }, () => _settings.ProFlatOn ? 1 : 0, i => SetProFlat5140(i == 1)).Visible = () => _settings.ProLookOn;   // 5.14
+            AddDesk5150(p);   // 5.15: Pult selbst zusammenstellen
         }
 
         private void AddMenu5130(ContextMenuStrip m) =>

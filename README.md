@@ -25,6 +25,19 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.15 – Dein Profipult selbst zusammenstellen
+
+- **Metall und Kappen**: OPTIONEN → Aussehen, direkt unter „Profi-Look“. Metall wie Farbschema, Schwarz, Anthrazit, Silber, Blau oder Champagner; Faderkappen in Silber, Schwarz, Weiß oder in der Kanalfarbe. Die rote Kappe der Ausgänge lässt sich abschalten.
+- **Farbige Displays** (Standard aus): Das Namensdisplay jedes Zugs leuchtet ganz in der Kanalfarbe, wie an großen Digitalpulten.
+- **Blindplatten und Schriftzug** lassen sich abschalten; der Schriftzug kann auch dein eigener Text sein, zum Beispiel der Name deines Studios.
+- **Mini-Pult und Schnell-Fenster** sehen im Profi-Look jetzt aus wie das große Pult: Metall, Displays, Fader-Kappen, LED-Pegel (abschaltbar). Das Mini-Pult braucht dabei in der Messung nur noch etwa ein Zehntel der Zeichenzeit.
+- **Behoben – ZG01 beim versteckten Start**: Startete Mischpult versteckt oder als Mini-Pult, wurde das ZG01 erst beim Öffnen des großen Fensters verbunden. Jetzt sofort.
+- **Behoben – Ansichten mit Profi-Look**: Gespeicherte Ansichten merken sich jetzt auch den Profi-Look. Ältere Ansichten einmal mit „Überschreiben mit jetziger“ neu speichern.
+
+![Pult-Varianten](bilder/pult-varianten.png)
+
+![Mini-Pult im Pult-Look](bilder/mini-pult.png)
+
 ## Neu in 5.14.2 – Profi-Look läuft flüssig
 
 - **Behoben – Pegel stockten im Profi-Look**: War die Pultlampe aus (im Profi-Look ist sie das immer), hielt Mischpult sie viermal pro Sekunde für geändert und zeichnete jedes Mal das ganze Pult neu. Das traf auch jedes andere Design mit ausgeschalteter Lampe. Jetzt wird nur noch gezeichnet, was sich wirklich ändert – in der Messung sinkt die Zeichenzeit im Profi-Look auf etwa ein Viertel bis ein Drittel, das langsamste Bild braucht 5 statt 18 ms.
@@ -487,6 +500,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.15** | Profipult selbst zusammenstellen: Metall, Kappen, farbige Displays, Schriftzug; Mini-Pult im Pult-Look |
 | **5.14.2** | Profi-Look und Pult ohne Lampe zeichnen flüssig, Pegel stocken nicht mehr |
 | **5.14.1** | Pegel laufen nicht mehr hinter dem Ton her, Schalter „Alle Pegel sofort“ |
 | **5.14** | Profi-Look wie ein echtes Pult: Metall, Displays, Leuchtbalken, hohe Fader-Kappen |

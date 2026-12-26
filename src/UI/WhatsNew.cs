@@ -8,7 +8,25 @@ namespace Mischpult.UI
     /// <summary>4.0: "Was ist neu" – nach einem Update einmal zeigen (abschaltbar), sonst ueber die Einstellungen.</summary>
     internal sealed class WhatsNewWindow : Form
     {
-        /// <summary>5.14: Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        /// <summary>5.15 (darunter 5.14): Neuheiten (Titel, dann Paare Name/Erklaerung). Namen wie die Schalter, damit rechts ein Schalter steht.</summary>
+        internal static readonly string[][] Sections5150 =
+        {
+            new[] { "Dein Profipult selbst zusammenstellen",
+                "Metall und Kappen", "OPTIONEN → Aussehen, direkt unter „Profi-Look“: Metall wie Farbschema, Schwarz, Anthrazit, Silber, Blau oder Champagner. Faderkappen in Silber, Schwarz, Weiß oder in der Kanalfarbe. Die rote Kappe der Ausgänge lässt sich abschalten.",
+                "Farbige Displays", "Das Namensdisplay jedes Zugs leuchtet ganz in der Kanalfarbe, wie an großen Digitalpulten – so findest du einen Kanal schneller. Standard aus.",
+                "Blindplatten", "Die verschraubten Platten im freien Bereich lassen sich abschalten – dann bleibt die Fläche glatt.",
+                "Schriftzug auf dem Pult", "Abschaltbar oder mit eigenem Text, zum Beispiel dem Namen deines Studios („Eigener Schriftzug“).",
+                "Mini-Pult und Schnell-Fenster wie das Pult", "Beide bekommen Metall, Displays, Fader-Kappen und LED-Pegel wie das große Pult. Im Mini-Pult zeigt das Display unter der Maus den Wert." },
+            new[] { "Behoben",
+                "ZG01 beim versteckten Start", "Startete Mischpult versteckt oder als Mini-Pult, wurde das ZG01 erst beim Öffnen des großen Fensters verbunden. Jetzt sofort.",
+                "Ansichten mit Profi-Look", "Gespeicherte Ansichten merken sich jetzt auch den Profi-Look mit Metall, Kappen und Displays. Ältere Ansichten einmal mit „Überschreiben mit jetziger“ neu speichern." },
+        };
+
+        internal static int Count5150
+        {
+            get { int n = 0; foreach (var s in Sections5150) n += (s.Length - 1) / 2; return n; }
+        }
+
         internal static readonly string[][] Sections5140 =
         {
             new[] { "5.14.2: Profi-Look läuft flüssig",
@@ -599,15 +617,17 @@ namespace Mischpult.UI
                     var name = Theme.UiSemi(11.5f);
                     var desc = Theme.Ui(11f);
                     _hits.Clear();
-                    for (int part = -14; part < 5; part++)
+                    for (int part = -15; part < 5; part++)
                     {
-                    // 5.14 oben, darunter 5.13, 5.12, 5.11, 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
-                    if (part > -14) y += Theme.F(22);
-                    Theme.Str(g, part == -14 ? "Neu in Mischpult " + Program.Version : part == -13 ? "Aus Version 5.13" : part == -12 ? "Aus Version 5.12" : part == -11 ? "Aus Version 5.11" : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -14 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
-                    y += Theme.F(part == -14 ? 38 : 32);
-                    string sub = part == -14
-                        ? "5.14.2: Der Profi-Look zeichnet flüssig, die Pegel stocken nicht mehr. 5.14.1: Die Pegel laufen nicht mehr hinter dem Ton her. 5.14: Der Profi-Look sieht jetzt aus wie ein echtes Profipult: Metall, eingelassene Displays, Tasten mit Leuchtbalken, hohe Fader-Kappen und Blindplatten. Ist zuerst aus." +
-                          (ToggleFor != null ? " Mit dem Schalter rechts probierst du ihn sofort aus." : "")
+                    // 5.15 oben, darunter 5.14, 5.13, 5.12, 5.11, 5.10, 5.9, 5.8, 5.7, 5.6, 5.5, 5.3/5.4, 5.2 … bis alles aus 4.0
+                    if (part > -15) y += Theme.F(22);
+                    Theme.Str(g, part == -15 ? "Neu in Mischpult " + Program.Version : part == -14 ? "Aus Version 5.14" : part == -13 ? "Aus Version 5.13" : part == -12 ? "Aus Version 5.12" : part == -11 ? "Aus Version 5.11" : part == -10 ? "Aus Version 5.10" : part == -9 ? "Aus Version 5.9" : part == -8 ? "Aus Version 5.8" : part == -7 ? "Aus Version 5.7" : part == -6 ? "Aus Version 5.6" : part == -5 ? "Aus Version 5.5" : part == -4 ? "Aus Version 5.3 und 5.4" : part == -3 ? "Aus Version 5.2" : part == -2 ? "Aus Version 5.1" : part == -1 ? "Aus Version 5.0" : part == 0 ? "Aus Version 4.4 bis 4.9" : part == 1 ? "Aus Version 4.3" : part == 2 ? "Aus Version 4.2" : part == 3 ? "Aus Version 4.1" : "Aus Version 4.0", part == -15 ? big : Theme.Ui(17f, FontStyle.Bold), tb, new RectangleF(x, y, w, Theme.F(34)), Theme.Left);
+                    y += Theme.F(part == -15 ? 38 : 32);
+                    string sub = part == -15
+                        ? "Stell dir dein Profipult selbst zusammen: Metall, Kappen, farbige Displays, Blindplatten und Schriftzug. Mini-Pult und Schnell-Fenster sehen jetzt genauso aus." +
+                          (ToggleFor != null ? " Die Schalter wirken im Profi-Look, Art „Pult“." : "")
+                        : part == -14
+                        ? "5.14.2: Der Profi-Look zeichnet flüssig, die Pegel stocken nicht mehr. 5.14.1: Die Pegel laufen nicht mehr hinter dem Ton her. 5.14: Der Profi-Look sieht jetzt aus wie ein echtes Profipult: Metall, eingelassene Displays, Tasten mit Leuchtbalken, hohe Fader-Kappen und Blindplatten. Ist zuerst aus."
                         : part == -13
                         ? "Der erste Profi-Look: ruhig, flach und klar – ein Schalter, der sich über jedes Design legt. Seit 5.14 unter Art → „Flach“."
                         : part == -12
@@ -661,7 +681,7 @@ namespace Mischpult.UI
                     float sh = g.MeasureString(sub, subF, (int)w).Height;
                     Theme.Str(g, sub, subF, db, new RectangleF(x, y, w, sh + 4), Theme.Wrap);
                     y += sh + Theme.F(14);
-                    foreach (var s in part == -14 ? Sections5140 : part == -13 ? Sections5130 : part == -12 ? Sections5120 : part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
+                    foreach (var s in part == -15 ? Sections5150 : part == -14 ? Sections5140 : part == -13 ? Sections5130 : part == -12 ? Sections5120 : part == -11 ? Sections5110 : part == -10 ? Sections5100 : part == -9 ? Sections59 : part == -8 ? Sections58 : part == -7 ? Sections57 : part == -6 ? Sections56 : part == -5 ? Sections55 : part == -4 ? Sections53 : part == -3 ? Sections52 : part == -2 ? Sections51 : part == -1 ? Sections50 : part == 0 ? Sections44 : part == 1 ? Sections43 : part == 2 ? Sections42 : part == 3 ? Sections41 : Sections)
                     {
                         y += Theme.F(8);
                         Theme.Str(g, s[0].ToUpperInvariant(), head, ab, new RectangleF(x, y, w, Theme.F(24)), Theme.Left);

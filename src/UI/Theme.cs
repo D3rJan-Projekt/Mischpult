@@ -82,7 +82,8 @@ namespace Mischpult.UI
         public static void ApplyScheme(int scheme, int accent, int style)
         {
             Design = Math.Max(0, Math.Min(LastDesign, style));
-            if (ProLook) Design = BaseStyleOf(Design) == StyleLight ? StyleLight : StyleModern;   // 5.13: flache Grundlage
+            if (ProLook) Design = ProDesk && DeskMetal > 0 ? (DeskMetalLight ? StyleLight : StyleModern)   // 5.15: eigenes Metall
+                                : BaseStyleOf(Design) == StyleLight ? StyleLight : StyleModern;   // 5.13: flache Grundlage
               // 4.0: 9 Carbon, 10 Holz & Messing
             Vintage = Design == StyleVintage;
             Style = BaseStyleOf(Design);

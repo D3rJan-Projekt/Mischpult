@@ -25,7 +25,7 @@ namespace Mischpult.UI
     /// Kleines Fenster, immer im Vordergrund: pro Kanal ein waagerechter Regler mit Pegel und Stummschalter,
     /// dazu Mikro und Ausgang.
     /// </summary>
-    internal sealed class MiniForm : Form
+    internal sealed partial class MiniForm : Form
     {
         private readonly MixerForm _mixer;
         private List<MiniRow> _rows = new List<MiniRow>();
@@ -37,7 +37,7 @@ namespace Mischpult.UI
         private readonly ToolTip _tip = PultTip.Make(new ToolTip());
         private string _tipFor;
 
-        private int RowH => Theme.Px(30);
+        private int RowH => Theme.Px(Desk ? 38 : 30);   // 5.15
         private int HeadH => Theme.Px(28);
 
         public MiniForm(MixerForm mixer)
@@ -51,7 +51,7 @@ namespace Mischpult.UI
             BackColor = Theme.MenuBg;
             Text = "Mischpult – Mini";
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-            Size = new Size(Theme.Px(300), HeadH + Theme.Px(8));
+            Size = new Size(WantW, HeadH + Theme.Px(8));
             try { Icon = mixer.Icon; } catch { }
         }
 
@@ -70,7 +70,7 @@ namespace Mischpult.UI
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            using (var p = Theme.Round(new RectangleF(0, 0, Width, Height), Theme.F(10)))
+            using (var p = Theme.Round(new RectangleF(0, 0, Width, Height), Theme.F(Desk ? 4 : 10)))
                 Region = new Region(p);
         }
 
@@ -86,20 +86,22 @@ namespace Mischpult.UI
                 pm.Update(Math.Max(r.PeakL, r.PreL < 0 ? r.PeakL : r.PreL), Math.Max(r.PeakR, r.PreR < 0 ? r.PeakR : r.PreR), dt);
             }
             int h = HeadH + rows.Count * RowH + Theme.Px(8);
-            if (Height != h)
+            int w = WantW;
+            if (Height != h || Width != w)
             {
                 // unten verankert bleiben, wenn das Fenster am unteren Rand sitzt
                 var wa = Screen.FromControl(this).WorkingArea;
                 bool bottom = Bottom >= wa.Bottom - Theme.Px(4);
                 int y = bottom ? Bottom - h : Top;
-                Bounds = new Rectangle(Left, Math.Max(wa.Top, y), Width, h);
+                int x = w != Width && Right >= wa.Right - Theme.Px(4) ? Right - w : Left;   // 5.15: rechts verankert bleiben
+                Bounds = new Rectangle(x, Math.Max(wa.Top, y), w, h);
             }
             Invalidate();
         }
 
         private Rectangle RowRect(int i) => new Rectangle(0, HeadH + i * RowH, Width, RowH);
-        private RectangleF TrackRect(Rectangle row) => new RectangleF(Theme.F(96), row.Y + Theme.F(9), Width - Theme.F(96) - Theme.F(46), Theme.F(10));
-        private RectangleF MuteRect(Rectangle row) => new RectangleF(Width - Theme.F(38), row.Y + Theme.F(5), Theme.F(30), Theme.F(20));
+        private RectangleF TrackRect(Rectangle row) => Desk ? new RectangleF(Theme.F(118), row.Y + Theme.F(8), Width - Theme.F(118) - Theme.F(66), Theme.F(12)) : new RectangleF(Theme.F(96), row.Y + Theme.F(9), Width - Theme.F(96) - Theme.F(46), Theme.F(10));
+        private RectangleF MuteRect(Rectangle row) => Desk ? new RectangleF(Width - Theme.F(41), row.Y + Theme.F(5), Theme.F(33), Theme.F(19)) : new RectangleF(Width - Theme.F(38), row.Y + Theme.F(5), Theme.F(30), Theme.F(20));
         private RectangleF CloseRect => new RectangleF(Width - Theme.F(28), Theme.F(4), Theme.F(22), Theme.F(20));
         private RectangleF ExpandRect => new RectangleF(Width - Theme.F(54), Theme.F(4), Theme.F(22), Theme.F(20));
 
@@ -107,6 +109,7 @@ namespace Mischpult.UI
         {
             var g = e.Graphics;
             Theme.Setup(g);
+            if (Desk) { PaintDesk5150(g); return; }   // 5.15
             g.Clear(Theme.PopupBg);
             Theme.StrokeRound(g, Theme.MenuBorder, Theme.F(1), new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), Theme.F(10));
 
@@ -247,7 +250,8 @@ namespace Mischpult.UI
         private RectangleF TrackHit(Rectangle rr)
         {
             var t = TrackRect(rr);
-            return new RectangleF(t.X - Theme.F(6), rr.Y, t.Width + Theme.F(12), rr.Height);
+            float d = Theme.F(Desk ? 14 : 6);
+            return new RectangleF(t.X - d, rr.Y, t.Width + d * 2, rr.Height);
         }
 
         private void SetFromX(MiniRow row, int x, Rectangle rr)
@@ -322,7 +326,7 @@ namespace Mischpult.UI
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) _tip.Dispose();
+            if (disposing) { _tip.Dispose(); _back5150.Dispose(); }
             base.Dispose(disposing);
         }
     }

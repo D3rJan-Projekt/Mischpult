@@ -307,7 +307,7 @@ namespace Mischpult.UI
                     : _settings.CapShape == 3 ? "Runde Kappen mit Halbkreis-Enden."
                     : _settings.CapShape == 5 ? "Gummierte Kappen mit Griffmulde und Strich in der Kanalfarbe – wie an großen Konsolen."
                     : "Flache, schmale Kappen wie an modernen Digitalpulten.",
-                Theme.CapShapeNames, () => _settings.CapShape, i => SetCapShape(i));
+                Theme.CapShapeNames, () => _settings.CapShape, i => SetCapShape(i)).Enabled = () => !_settings.ProLookOn;   // 5.15
         }
 
         // ================================================================ Tasten-Farben und -Form

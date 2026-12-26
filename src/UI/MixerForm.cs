@@ -100,6 +100,8 @@ namespace Mischpult.UI
             }
             if (demo && DemoOn("PROLOOK")) settings.ProLookOn = true;
             if (demo && DemoOn("PROFLAT")) settings.ProFlatOn = true;
+            if (demo) DeskDemo5150(settings);
+            ApplyDeskStatics5150(settings);   // 5.15
             Theme.ProFlat = settings.ProFlatOn;   // 5.14
             Theme.ProLook = settings.ProLookOn;   // 5.13
             Theme.ApplyScheme(settings.ColorScheme, settings.AccentColor, settings.UiStyle);
@@ -296,6 +298,7 @@ namespace Mischpult.UI
             ApplyHotkeys();
             ApplyPerf();   // Takt: genauer Zeitgeber (sonst der normale Timer), Vorrang, schnelle Pegel
             if (_settings.MiniOn) BeginInvoke(new Action(() => SetMini(true)));
+            if (_startHidden) BeginInvoke(new Action(ApplyZg540));   // 5.15: auch versteckt oder als Mini-Pult gestartet sofort mit dem ZG01 verbinden (OnShown kommt erst beim Oeffnen)
             foreach (var sp in _settings.Sounds) Decode(sp); // Sounds im Hintergrund laden
         }
 

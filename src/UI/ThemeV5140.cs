@@ -23,12 +23,13 @@ namespace Mischpult.UI
         private static void DeskColors(int scheme)
         {
             Color s;
-            if (IsLight) s = C(0xc3c6ca);                 // helles Pult
+            if (DeskMetal > 0 && DeskMetal < DeskMetals.Length) s = C(DeskMetals[DeskMetal]);   // 5.15: eigenes Metall
+            else if (IsLight) s = C(0xc3c6ca);            // helles Pult
             else if (scheme == 1) s = C(0x2b3240);        // Mitternacht
             else if (scheme == 2) s = C(0x4a4c50);        // Graphit
             else s = C(0x34363a);
             bool lt = IsLight;
-            DeskSurf = s;
+            DeskSurf = s; DeskVer++;
             DeskGroove = lt ? C(0x55595e) : Darken(s, 0.78f);
             DeskPrint = lt ? C(0x24282d) : C(0xd3d7dc);
             DeskGlass = C(0x08090b);
@@ -127,6 +128,7 @@ namespace Mischpult.UI
             var r = new RectangleF((float)Math.Round(F(4)), (float)Math.Round(F(6)), (float)Math.Round(panel.Right - F(3)) - (float)Math.Round(F(4)), 0);
             r.Height = (float)Math.Round(bottom) - r.Y;
             DeskInset(g, r, F(3));
+            DeskLitGlass(g, r, col);   // 5.15
         }
 
         /// <summary>Schwarzes Fenster, in die Flaeche eingelassen: oben Schatten, unten Lichtkante.</summary>
@@ -150,6 +152,7 @@ namespace Mischpult.UI
 
         private static void DeskPlateName(Graphics g, RectangleF r, Color bg)
         {
+            if (DeskLit) { DeskLitName(g, r, bg); return; }   // 5.15
             // Lichtband unter dem Namen, wie bei beschreibbaren Anzeigen am grossen Pult
             var band = new RectangleF(r.X, (float)Math.Round(r.Bottom), r.Width, Math.Max(2f, (float)Math.Round(F(3))));
             using (var b = Solid580(bg)) g.FillRectangle(b, band);
@@ -269,15 +272,13 @@ namespace Mischpult.UI
         private static readonly int[] CapGrey = { 0x8d9196, 0xe2e5e8, 0xb9bdc2, 0x6d7176, 0x4c4f53, 0x858a8f, 0xc9cdd1, 0xeef0f2, 0x5e6266 };
         private static readonly int[] CapRed = { 0x8a2a2c, 0xf0908c, 0xd8504c, 0x8e2426, 0x651719, 0xa62d2e, 0xdf5a55, 0xf59b96, 0x5c1517 };
 
-        private static void DeskCap(Graphics g, RectangleF r, bool master, bool hover)
+        private static void DeskCap(Graphics g, RectangleF r, bool master, bool hover, Color accent)
         {
             float rad = F(2.5f);
             // weicher Schatten auf der Pultflaeche
             FillRound(g, Color.FromArgb(38, 0, 0, 0), new RectangleF(r.X - F(1.5f), r.Y + F(2), r.Width + F(3), r.Height + F(4)), rad + F(2));
             FillRound(g, Color.FromArgb(60, 0, 0, 0), new RectangleF(r.X - F(0.5f), r.Y + F(1.5f), r.Width + F(1), r.Height + F(2)), rad + F(1));
-            var src = master ? CapRed : CapGrey;
-            var cols = new Color[src.Length];
-            for (int i = 0; i < cols.Length; i++) cols[i] = hover ? Lighten(C(src[i]), 0.16f) : C(src[i]);
+            var cols = DeskCapColors(master, hover, accent, out Color mark);   // 5.15: Farbe waehlbar
             using (var b = new LinearGradientBrush(new RectangleF(r.X, r.Y - 0.5f, r.Width, r.Height + 1f), cols[0], cols[cols.Length - 1], LinearGradientMode.Vertical))
             {
                 b.InterpolationColors = new ColorBlend { Colors = cols, Positions = CapPos };
@@ -290,8 +291,8 @@ namespace Mischpult.UI
             float h = Math.Max(2f, (float)Math.Round(F(2))), y = (float)Math.Round(r.Y + r.Height / 2f - h / 2f);
             var sm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.None;
-            using (var b = Solid580(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(b, r.X + 1, y - 1, r.Width - 2, h + 2);
-            using (var b = Solid580(Color.White)) g.FillRectangle(b, r.X + 1, y, r.Width - 2, h);
+            using (var b = Solid580(mark.GetBrightness() > 0.5f ? Color.FromArgb(150, 0, 0, 0) : Color.FromArgb(150, 255, 255, 255))) g.FillRectangle(b, r.X + 1, y - 1, r.Width - 2, h + 2);
+            using (var b = Solid580(mark)) g.FillRectangle(b, r.X + 1, y, r.Width - 2, h);
             g.SmoothingMode = sm;
         }
 
@@ -326,7 +327,7 @@ namespace Mischpult.UI
         /// <summary>Blindplatten rechts neben den Zuegen: geschlossen, verschraubt, mit Lueftungsschlitzen – wie bei einem nicht voll bestueckten Pult.</summary>
         public static void DeskBlanks(Graphics g, RectangleF area, float pitch, float seamY)
         {
-            float x = area.X; bool brand = false;
+            float x = area.X; bool brand = !DeskBrandShown;   // 5.15: Schriftzug abschaltbar
             while (x < area.Right - 1)
             {
                 float w = Math.Min(pitch, area.Right - x);
@@ -340,14 +341,18 @@ namespace Mischpult.UI
         /// <summary>Aufgedruckter Schriftzug, senkrecht auf der ersten Blindplatte.</summary>
         private static void DeskBrand(Graphics g, RectangleF r)
         {
-            var f = Ui(17f, FontStyle.Bold); var f2 = UiSemi(9f);
-            float sp = F(5f), sp2 = F(2.2f), w1 = MeasureSpaced(g, "MISCHPULT", f, sp), w2 = MeasureSpaced(g, "D3R_JAN", f2, sp2);
+            // 5.15: eigener Text; lange Texte werden kleiner
+            string big = string.IsNullOrWhiteSpace(DeskBrandText) ? "MISCHPULT" : DeskBrandText.Trim().ToUpperInvariant(), small = string.IsNullOrWhiteSpace(DeskBrandText) ? "D3R_JAN" : "MISCHPULT · D3R_JAN";
+            float px = 17f, sp = F(5f), sp2 = F(2.2f);
+            var f = Ui(px, FontStyle.Bold); var f2 = UiSemi(9f);
+            float w1 = MeasureSpaced(g, big, f, sp), w2 = MeasureSpaced(g, small, f2, sp2), room = r.Height - F(100);
+            while (w1 > room && px > 8f) { px -= 1f; sp *= 0.92f; f = Ui(px, FontStyle.Bold); w1 = MeasureSpaced(g, big, f, sp); }
             var st = g.Save();
             g.TranslateTransform(r.X + r.Width / 2f, r.Bottom - F(44));
             g.RotateTransform(-90);
-            DrawSpaced(g, "MISCHPULT", f, Alpha(DeskPrint, 210), 0, -F(16), sp);
-            DrawSpaced(g, "D3R_JAN", f2, Alpha(DeskPrint, 130), F(1), F(8), sp2);
-            using (var b = Solid580(Accent)) g.FillRectangle(b, w2 + F(8), F(13), Math.Max(F(10), w1 - w2 - F(10)), Math.Max(1f, F(1.5f)));
+            DrawSpaced(g, big, f, Alpha(DeskPrint, 210), 0, -F(16), sp);
+            DrawSpaced(g, small, f2, Alpha(DeskPrint, 130), F(1), F(8), sp2);
+            if (w1 - w2 > F(20)) using (var b = Solid580(Accent)) g.FillRectangle(b, w2 + F(8), F(13), w1 - w2 - F(10), Math.Max(1f, F(1.5f)));
             g.Restore(st);
         }
 

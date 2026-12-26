@@ -105,6 +105,7 @@ namespace Mischpult.UI
             ApplyTrayWheel();
             if (_demo)
             {
+                if (DemoOn("MININOW")) DemoLater(() => SetMini(true));   // 5.15: Mini-Pult mit laufenden Pegeln
                 if (DemoOn("QUICKPOPUPWIN")) DemoLater(() => ShowQuickPopup(new Point(Left + Width - 40, Top + Height - 40)));
                 if (DemoOn("DUSTCOVERWIN")) DemoLater(() => { _demoDust = true; });
                 if (DemoOn("KEYNAVSEL") && _channelStrips.Count > 1) DemoLater(() => StripBase.KeyFocus = _channelStrips[1]);
@@ -504,7 +505,7 @@ namespace Mischpult.UI
         }
 
         /// <summary>Kleines Fenster mit allen Fadern am Symbol im Infobereich (wie der Windows-Lautstaerkeregler).</summary>
-        private sealed class QuickPopup : Form
+        private sealed partial class QuickPopup : Form
         {
             private readonly MixerForm _m;
             private readonly List<object> _items = new List<object>();   // ChannelConfig oder null (= MASTER)
@@ -538,7 +539,7 @@ namespace Mischpult.UI
                 foreach (var c in _m._settings.Channels) if (_m.ChannelShown(c)) _items.Add(c);
                 _items.Add(null);
                 int w = Math.Max(Theme.Px(200), _items.Count * ColW + Theme.Px(16));
-                Size = new Size(w, Theme.Px(310));
+                Size = new Size(w, Theme.Px(Desk ? 350 : 310));   // 5.15
             }
 
             public void ShowNear(Point p)
@@ -554,7 +555,7 @@ namespace Mischpult.UI
             }
 
             private Rectangle Col(int i) => new Rectangle(Theme.Px(8) + i * ColW, Theme.Px(8), ColW, ClientSize.Height - Theme.Px(16) - FootH);
-            private Rectangle Track(int i) { var c = Col(i); return new Rectangle(c.X + c.Width / 2 - Theme.Px(4), c.Y + HeadH + Theme.Px(6), Theme.Px(8), c.Height - HeadH - Theme.Px(54)); }
+            private Rectangle Track(int i) { if (Desk) return DeskTrack(i); var c = Col(i); return new Rectangle(c.X + c.Width / 2 - Theme.Px(4), c.Y + HeadH + Theme.Px(6), Theme.Px(8), c.Height - HeadH - Theme.Px(54)); }
             private Rectangle MuteRect(int i) { var c = Col(i); return new Rectangle(c.X + Theme.Px(6), c.Bottom - Theme.Px(26), c.Width - Theme.Px(12), Theme.Px(20)); }
             private Rectangle OpenRect => new Rectangle(Theme.Px(10), ClientSize.Height - FootH + Theme.Px(4), ClientSize.Width - Theme.Px(20), FootH - Theme.Px(12));
 
@@ -592,6 +593,7 @@ namespace Mischpult.UI
             {
                 var g = e.Graphics;
                 Theme.Setup(g);
+                if (Desk) { PaintDesk5150(g); return; }   // 5.15
                 var all = new Rectangle(0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
                 using (var b = Theme.Grad580(new Rectangle(0, -1, ClientSize.Width, ClientSize.Height + 2), Color.FromArgb(0x22, 0x25, 0x2b), Color.FromArgb(0x14, 0x15, 0x18), LinearGradientMode.Vertical))
                     g.FillRectangle(b, all);

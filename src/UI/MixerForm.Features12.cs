@@ -234,6 +234,8 @@ namespace Mischpult.UI
             "OutputDbOn",
             // 3.4.5
             "DragWidthOff",
+            // 5.15: Profi-Look
+            "ProLookOn", "ProFlatOn", "DeskMetal", "DeskCap", "DeskRedMasterOff", "DeskLitOn", "DeskBlanksOff", "DeskBrandOff", "DeskBrandText", "DeskSmallOff",
         };
 
         private static string ToJson(object v, Type t)

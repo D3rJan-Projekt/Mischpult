@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.15", "Profipult selbst zusammenstellen: Metall, Kappen, farbige Displays, Blindplatten, eigener Schriftzug. Mini-Pult und Schnell-Fenster im Pult-Look. ZG01 verbindet sich auch beim versteckten Start, Ansichten merken sich den Profi-Look." },
             new[] { "5.14.2", "Ohne Pultlampe (und damit im Profi-Look) wurde das ganze Pult viermal pro Sekunde neu gezeichnet, die Pegel stockten – behoben." },
             new[] { "5.14.1", "Pegel laufen nicht mehr hinter dem Ton her: Im Gleichschritt warten die Ausgänge nie mehr auf das ZG01, ZG01-Züge fallen sofort mit ab. Neuer Schalter „Alle Pegel sofort“." },
             new[] { "5.14", "Profi-Look jetzt wie ein echtes Profipult: Metall mit Rillen, eingelassene Displays, Tasten mit Leuchtbalken, Regler mit Lichtkranz, hohe Fader-Kappen, Pegelbrücke hinter Glas, Blindplatten. Die flache Optik aus 5.13 bleibt als Art „Flach“." },

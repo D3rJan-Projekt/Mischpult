@@ -357,7 +357,7 @@ namespace Mischpult.UI
         {
             var dev = _dev;
             float left = PanelRect.X + Theme.F(6), right = PanelRect.Right - Theme.F(6);
-            Theme.DrawColorEdge(g, PanelRect, EdgeColor);
+            Theme.DrawColorEdge(g, PanelRect, Theme.DeskLit && !HasColor560 ? Color.FromArgb(0xdb, 0xdf, 0xe4) : EdgeColor);   // 5.15: Glas wie das Namensdisplay
 
             // Name
             var nr = _nameRect;

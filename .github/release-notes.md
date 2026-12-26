@@ -1,6 +1,16 @@
-**Mischpult 5.14.2** – App-Audio-Mixer für Windows, made by D3r_Jan
+**Mischpult 5.15** – App-Audio-Mixer für Windows, made by D3r_Jan
 
 **Herunterladen:** unten bei „Assets“ auf `Mischpult.exe` klicken, dann starten – das Ein-Klick-Fenster fragt: installieren oder nur ausprobieren. Ein Update geht genauso: neue EXE starten → „Aktualisieren“, deine Einstellungen bleiben.
+
+### Neu in 5.15 – Dein Profipult selbst zusammenstellen
+- **Metall und Kappen**: OPTIONEN → Aussehen, direkt unter „Profi-Look“. Metall wie Farbschema, Schwarz, Anthrazit, Silber, Blau oder Champagner; Faderkappen in Silber, Schwarz, Weiß oder in der Kanalfarbe. Die rote Kappe der Ausgänge lässt sich abschalten.
+- **Farbige Displays** (Standard aus): Das Namensdisplay jedes Zugs leuchtet ganz in der Kanalfarbe, wie an großen Digitalpulten.
+- **Blindplatten und Schriftzug** lassen sich abschalten; der Schriftzug kann auch dein eigener Text sein, zum Beispiel der Name deines Studios.
+- **Mini-Pult und Schnell-Fenster** sehen im Profi-Look jetzt aus wie das große Pult: Metall, Displays, Fader-Kappen, LED-Pegel (abschaltbar). Das Mini-Pult braucht dabei in der Messung nur noch etwa ein Zehntel der Zeichenzeit.
+- **Behoben – ZG01 beim versteckten Start**: Startete Mischpult versteckt oder als Mini-Pult, wurde das ZG01 erst beim Öffnen des großen Fensters verbunden. Jetzt sofort.
+- **Behoben – Ansichten mit Profi-Look**: Gespeicherte Ansichten merken sich jetzt auch den Profi-Look. Ältere Ansichten einmal mit „Überschreiben mit jetziger“ neu speichern.
+
+![Pult-Varianten](https://raw.githubusercontent.com/D3rJan-Projekt/Mischpult/main/bilder/pult-varianten.png)
 
 ### Neu in 5.14.2 – Profi-Look läuft flüssig
 - **Behoben – Pegel stockten im Profi-Look**: War die Pultlampe aus (im Profi-Look ist sie das immer), hielt Mischpult sie viermal pro Sekunde für geändert und zeichnete jedes Mal das ganze Pult neu. Das traf auch jedes andere Design mit ausgeschalteter Lampe. Jetzt wird nur noch gezeichnet, was sich wirklich ändert – in der Messung sinkt die Zeichenzeit im Profi-Look auf etwa ein Viertel bis ein Drittel, das langsamste Bild braucht 5 statt 18 ms.
