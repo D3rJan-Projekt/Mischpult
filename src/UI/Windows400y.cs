@@ -371,6 +371,7 @@ namespace Mischpult.UI
 
         internal static readonly string[][] Chronicle =
         {
+            new[] { "5.16", "Fertige Pulte zum Anklicken. Beim versteckten Start mit Windows laufen Start-Szene, Rauschen, Widget und Co. sofort. Ansichten merken sich die Studio-Oberfläche und alles andere am Pult. Mausrad am Symbol neben der Uhr geht wieder." },
             new[] { "5.15", "Profipult selbst zusammenstellen: Metall, Kappen, farbige Displays, Blindplatten, eigener Schriftzug. Mini-Pult und Schnell-Fenster im Pult-Look. ZG01 verbindet sich auch beim versteckten Start, Ansichten merken sich den Profi-Look." },
             new[] { "5.14.2", "Ohne Pultlampe (und damit im Profi-Look) wurde das ganze Pult viermal pro Sekunde neu gezeichnet, die Pegel stockten – behoben." },
             new[] { "5.14.1", "Pegel laufen nicht mehr hinter dem Ton her: Im Gleichschritt warten die Ausgänge nie mehr auf das ZG01, ZG01-Züge fallen sofort mit ab. Neuer Schalter „Alle Pegel sofort“." },

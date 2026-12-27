@@ -25,6 +25,15 @@ Windows hat nur einen kleinen Lautstärkemixer. Das **Mischpult** macht daraus e
 - **Eine einzige Datei.** EXE herunterladen, starten, fertig. Installieren geht mit einem Klick, ist aber kein Muss.
 - **Alles ist abschaltbar.** Jede Funktion lässt sich einzeln ein- und ausschalten. Neue Funktionen sind erst einmal aus – nur reine Hilfen wie die fertigen Ducking-Vorlagen sind gleich da, und im Studio-Look ist die doppelte Leiste oben gleich weg.
 
+## Neu in 5.16 – Fertige Pulte, Start mit Windows repariert
+
+- **Fertige Pulte**: OPTIONEN → Aussehen → „Fertige Pulte“ oder Rechtsklick auf OPTIONEN. Acht Pulte als kleine Bilder (Klassiker, Studio Schwarz, Rundfunk Silber, Digitalpult bunt, Regie Blau, Champagner, Kanalfarben, Nachtschicht). Ein Klick stellt Metall, Kappen und Displays um, „Wie vorher“ führt zurück; danach lässt sich alles einzeln weiter ändern.
+- **Behoben – Start mit Windows**: Startete Mischpult versteckt oder als Mini-Pult, liefen Start-Szene, Hintergrund-Rauschen, zweiter Ausgang, Gamepad, Mausrad am Symbol, heiße Ecke, Widget, Mini-Player und Schublade erst, wenn das große Fenster aufging – die Start-Szene stellte die Lautstärken dann plötzlich um. Jetzt läuft alles sofort. Die Start-Szene wartet dabei, bis ein Ausgabegerät da ist (höchstens 30 Sekunden).
+- **Behoben – Ansichten**: Gespeicherte Ansichten merken sich jetzt alles, was man am Pult sieht, auch die Studio-Oberfläche und ihren Aufbau, ALLE / EINGÄNGE / AUSGÄNGE, die Reihenfolge der Ausgänge, ausgeblendete Züge und die ZG01-Anzeigen. Ältere Ansichten einmal mit „Überschreiben mit jetziger“ neu speichern.
+- **Behoben – Mausrad am Symbol neben der Uhr**: Seit „Schneller starten“ (5.10) reagierte es nach einem normalen Start nicht mehr.
+
+![Fertige Pulte](bilder/fertige-pulte.png)
+
 ## Neu in 5.15 – Dein Profipult selbst zusammenstellen
 
 - **Metall und Kappen**: OPTIONEN → Aussehen, direkt unter „Profi-Look“. Metall wie Farbschema, Schwarz, Anthrazit, Silber, Blau oder Champagner; Faderkappen in Silber, Schwarz, Weiß oder in der Kanalfarbe. Die rote Kappe der Ausgänge lässt sich abschalten.
@@ -500,6 +509,7 @@ dotnet build -c Release -p:FrameworkPathOverride=/usr/lib/mono/4.8-api
 
 | Version | Neu |
 |---|---|
+| **5.16** | Fertige Pulte zum Anklicken; Start mit Windows, Ansichten und Mausrad am Symbol repariert |
 | **5.15** | Profipult selbst zusammenstellen: Metall, Kappen, farbige Displays, Schriftzug; Mini-Pult im Pult-Look |
 | **5.14.2** | Profi-Look und Pult ohne Lampe zeichnen flüssig, Pegel stocken nicht mehr |
 | **5.14.1** | Pegel laufen nicht mehr hinter dem Ton her, Schalter „Alle Pegel sofort“ |

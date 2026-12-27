@@ -102,9 +102,10 @@ namespace Mischpult.UI
             _channelHost.ShowTypePlate = true;
             _channelHost.Invalidate(false);
             ApplySpeakers();
-            ApplyTrayWheel();
+            StartServices5160(false);   // 5.16: Dienste (laufen beim versteckten Start schon)
             if (_demo)
             {
+                if (DemoOn("DESKGALLERY")) DemoLater(ShowDeskGallery5160);   // 5.16
                 if (DemoOn("MININOW")) DemoLater(() => SetMini(true));   // 5.15: Mini-Pult mit laufenden Pegeln
                 if (DemoOn("QUICKPOPUPWIN")) DemoLater(() => ShowQuickPopup(new Point(Left + Width - 40, Top + Height - 40)));
                 if (DemoOn("DUSTCOVERWIN")) DemoLater(() => { _demoDust = true; });

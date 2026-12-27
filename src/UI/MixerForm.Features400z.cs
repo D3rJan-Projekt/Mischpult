@@ -59,7 +59,6 @@ namespace Mischpult.UI
         private void HookFinal400()
         {
             _top.SongSeek += SeekFrac400;
-            if (_settings.WallpaperOn) SetWallpaper400(true, false);
             LoadGifBg400();
             if (_settings.SkyOn || Theme.DesignBg) { _designBg400 = Theme.DesignBg; _designBgKind420 = Theme.Design; RebuildBgImage(); }
             HookFinalWin400();

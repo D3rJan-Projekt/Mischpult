@@ -50,14 +50,6 @@ namespace Mischpult.UI
             ApplyControlUi346();
             if (_settings.DrawerOn) StartDrawer346(true);
             TaskbarApply346();
-            if (Program.StartCommand != null)
-            {
-                string c = Program.StartCommand;
-                Program.StartCommand = null;
-                var t = new Timer { Interval = 1500 };   // erst wenn Geraete und Apps da sind
-                t.Tick += (s, e) => { t.Stop(); t.Dispose(); RunCommand346(c); };
-                t.Start();
-            }
             if (_demo && DemoFlag(true, "SONGTOAST"))
                 DemoLater(() => ShowSongToast346(new NowPlayingInfo { Title = "Midnight Drive", Artist = "Neon Coast", App = "Spotify", Playing = true }));
         }

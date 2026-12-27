@@ -24,7 +24,6 @@ namespace Mischpult.UI
         private void HookBedienung400()
         {
             RestoreChanWins400();
-            ApplyTrayWheel();
         }
 
         private void TickBedienung400(double now)

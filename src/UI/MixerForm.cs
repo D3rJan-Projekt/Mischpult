@@ -298,6 +298,7 @@ namespace Mischpult.UI
             ApplyHotkeys();
             ApplyPerf();   // Takt: genauer Zeitgeber (sonst der normale Timer), Vorrang, schnelle Pegel
             if (_settings.MiniOn) BeginInvoke(new Action(() => SetMini(true)));
+            if (_startHidden) BeginInvoke(new Action(() => StartServices5160(true)));   // 5.16: Start-Szene, Rauschen, Widget … nicht erst beim Oeffnen
             if (_startHidden) BeginInvoke(new Action(ApplyZg540));   // 5.15: auch versteckt oder als Mini-Pult gestartet sofort mit dem ZG01 verbinden (OnShown kommt erst beim Oeffnen)
             foreach (var sp in _settings.Sounds) Decode(sp); // Sounds im Hintergrund laden
         }
@@ -600,6 +601,7 @@ namespace Mischpult.UI
                 };
             }
             catch { _tray = null; }
+            if (_services5160) ApplyTrayWheel();   // 5.16: das Symbol kommt beim schnellen Start erst nach dem Fenster – jetzt das Mausrad dazu
         }
 
         private void UpdateOutputHostWidth()
@@ -2273,6 +2275,7 @@ namespace Mischpult.UI
             AddMenu5110(m);   // 5.11: Stream-Check
             AddMenu5120(m);   // 5.12: Bass-Boost
             AddMenu5130(m);   // 5.13: Profi-Look
+            AddMenu5160(m);   // 5.16: Fertige Pulte
             AddMenu5141(m);   // 5.14.1: Alle Pegel sofort
             if (MultiOutput)
             {

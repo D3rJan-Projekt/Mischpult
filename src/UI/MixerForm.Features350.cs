@@ -44,10 +44,7 @@ namespace Mischpult.UI
         {
             _channelHost.IsPinned = IsPinnedStrip;
             _top.SceneKeyHover += i => { if (i >= 0 && i < _settings.Scenes.Count) PreviewScene(_settings.Scenes[i]); else ClearScenePreview(); };
-            ApplyGamepad350();
-            PushNoise();
-            PushMirror();
-            LoadStartScene();
+            // 5.16: Gamepad, Rauschen, zweiter Ausgang und Start-Szene stehen in StartServices5160
             if (_demo)
             {
                 if (DemoFlag(true, "SWEEP")) DemoLater(() => StripBase.StartSweep());

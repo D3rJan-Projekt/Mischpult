@@ -225,7 +225,13 @@ namespace Mischpult.UI
             var sc = _settings.Scenes.FirstOrDefault(x => x.Id == _settings.StartScene);
             if (sc == null) return;
             var t = new Timer { Interval = 1500 };   // erst wenn Apps und Geraete da sind
-            t.Tick += (s, e) => { t.Stop(); t.Dispose(); ApplyScene(sc, "Start-Szene"); };
+            int wait = 0;
+            t.Tick += (s, e) =>
+            {
+                if (DefaultDevice == null && ++wait < 20 && !_closing) return;   // 5.16: gleich nach der Anmeldung sind die Geraete manchmal noch nicht da (hoechstens 30 s)
+                t.Stop(); t.Dispose();
+                ApplyScene(sc, "Start-Szene");
+            };
             t.Start();
         }
 

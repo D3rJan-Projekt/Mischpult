@@ -190,9 +190,9 @@ namespace Mischpult.UI
             var badge = new RectangleF(mx, Theme.F(13), w1 + w2 + Theme.F(20), Theme.F(20));
             Theme.FillRound(g, Theme.BadgeBg, badge, Theme.F(10));
             Theme.StrokeRound(g, Theme.BadgeEdge, Theme.F(1), badge, Theme.F(10));
-            using (var b = Theme.Solid580(Theme.TextDim))
+            using (var b = Theme.Solid580(Theme.OnDisp(Theme.TextDim)))   // 5.16: am hellen Pult ist das Schild dunkel
                 Theme.Str(g, "made by", small, b, badge.X + Theme.F(8), badge.Y + Theme.F(4), StringFormat.GenericTypographic);
-            using (var b = Theme.Solid580(Theme.AccentText))
+            using (var b = Theme.Solid580(Theme.ProDesk && Theme.IsLight ? Theme.Accent : Theme.AccentText))
                 Theme.Str(g, Program.Author, author, b, badge.X + Theme.F(12) + w1, badge.Y + Theme.F(3), StringFormat.GenericTypographic);
             _badgeRight = badge.Right;
             if (Deco == SeasonDeco.Halloween)

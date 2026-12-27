@@ -236,6 +236,14 @@ namespace Mischpult.UI
             "DragWidthOff",
             // 5.15: Profi-Look
             "ProLookOn", "ProFlatOn", "DeskMetal", "DeskCap", "DeskRedMasterOff", "DeskLitOn", "DeskBlanksOff", "DeskBrandOff", "DeskBrandText", "DeskSmallOff",
+            // 5.16: alles, was man am Pult sieht und bisher fehlte
+            "StudioUiOn", "StudioUiDesignOff", "StudioUiPrevStyle", "StudioUiTouch", "StudioUiTopOn", "StudioSideLayout", "StudioSideLeft", "StudioSideBlue", "StudioView", "StudioViewKeysOff", "StudioListOff",
+            "OutputOrder", "HiddenStrips", "OutDragOn", "OutWidths", "DescOff", "IconsOff", "Zg01FxOn", "Zg01BridgeOn", "Zg01SideOn", "BassKeyOn", "SceneKeysOn", "TopKeysOn", "StripCustomOn", "StripHide", "TwoRowsOn",
+            "SpecPeak", "SpecBgOn", "GhostPct", "FaderGlowOff", "TimeDayFrom", "TimeNightFrom", "FollowWinTheme", "WinLightStyle", "WinDarkStyle", "PultBright", "PultDimFrom", "PultDimTo",
+            "DekoOn", "CablesOn", "CrtOn", "TubesOn", "DevIconOn", "RadarOn", "MusicBgOn", "CoverBgOn", "KnobViewOn", "NixieBarOn", "GifOn", "MoreDecoOn",
+            "LightShowOn", "NeonOn", "NeonText", "NeonColor", "NeonPulse", "SkyOn", "SongProgressOn", "ImageWashOn", "AnimDecoOn", "BgGifOn", "FaderTrailOn", "DeskMirrorOn", "FrameGlowOn", "FrameGlowMode", "CapIconOn",
+            "SignalLedOff", "PeakLedOff", "LedAfterglowOff", "LedHaloOff", "EqCurveOff", "GrOff", "GlowOff", "MuteBlinkOff", "HoverLightOff", "VuScaleVu", "VuPeakNeedleOff", "VuPeakLedOff",
+            "TruePeakOn", "KScale", "DynamicsOn", "BalanceOn", "HeadroomOn", "BpmOn", "LatencyOn", "DevFormatOn", "HearTimeOn", "ChanStatsOn",
         };
 
         private static string ToJson(object v, Type t)

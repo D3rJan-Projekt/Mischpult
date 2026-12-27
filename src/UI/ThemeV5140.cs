@@ -20,14 +20,14 @@ namespace Mischpult.UI
         public static Color DeskGlass = Color.FromArgb(0x08, 0x09, 0x0b), DeskGroove = Color.FromArgb(0x0c, 0x0d, 0x0e), DeskPrint = Color.FromArgb(0xcf, 0xd3, 0xd8);
         private static Color DeskSurf = Color.FromArgb(0x33, 0x35, 0x39);
 
+        /// <summary>Metall „Wie Farbschema“: helles Pult, Mitternacht, Graphit oder Dunkel.</summary>
+        internal static Color DeskSchemeMetal(int scheme, bool light) => light ? C(0xc3c6ca) : scheme == 1 ? C(0x2b3240) : scheme == 2 ? C(0x4a4c50) : C(0x34363a);
+
         private static void DeskColors(int scheme)
         {
             Color s;
             if (DeskMetal > 0 && DeskMetal < DeskMetals.Length) s = C(DeskMetals[DeskMetal]);   // 5.15: eigenes Metall
-            else if (IsLight) s = C(0xc3c6ca);            // helles Pult
-            else if (scheme == 1) s = C(0x2b3240);        // Mitternacht
-            else if (scheme == 2) s = C(0x4a4c50);        // Graphit
-            else s = C(0x34363a);
+            else s = DeskSchemeMetal(scheme, IsLight);
             bool lt = IsLight;
             DeskSurf = s; DeskVer++;
             DeskGroove = lt ? C(0x55595e) : Darken(s, 0.78f);

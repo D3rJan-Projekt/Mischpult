@@ -67,8 +67,7 @@ namespace Mischpult.UI
             RefreshTopKeys400();
             ApplyRows400();
             HookBedienung400();
-            HookWindows400();
-            HookExtern400();
+            // 5.16: Widget, Mini-Player, Statistik und Verbindungen stehen in StartServices5160
             HookFinal400();
             HookUpdate410();   // 4.1
             HookLook420();     // 4.2
